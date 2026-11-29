@@ -90,38 +90,30 @@ const steps = [
   <div class="dm__scrolly container">
       <!-- Sculpture -->
       <div class="dm__stage" data-stage>
-        <div class="dm__plate">
-          <p class="dm__plate-label t-meta" aria-hidden="true">
-            <span>Les lignes de tension</span>
-            <span data-count>01 / 04</span>
+        <canvas
+          class="dm__canvas"
+          role="img"
+          aria-label="En arrière-plan, une sculpture de fils tendus entre un banc et un portique. Elle change de forme à chaque temps de la démarche ; chaque temps est décrit dans le texte."
+        ></canvas>
+        <div class="dm__bottom">
+          <p class="dm__dd">
+            <DoubleDiamond phase={0} data-dd />
+            <span>Double diamant</span>
           </p>
-          <canvas
-            class="dm__canvas"
-            role="img"
-            aria-label="Sculpture de fils tendus entre un banc et un portique. Elle change de forme à chaque temps de la démarche ; chaque temps est décrit dans le texte."
-          ></canvas>
-          <p class="dm__caption" data-caption aria-hidden="true">{steps[0].shape}</p>
-          <div class="dm__bottom">
-            <p class="dm__dd">
-              <DoubleDiamond phase={0} data-dd />
-              <span>Double diamant</span>
-            </p>
-            <nav class="dm__rail" aria-label="Les quatre temps">
-              <ol role="list">
-                {
-                  steps.map((s) => (
-                    <li>
-                      <a href={`#${s.id}`} data-rail={s.id}>
-                        <span class="dm__rail-n">{s.n}</span>
-                        <span class="dm__rail-name">{s.verb}</span>
-                        <span class="dm__rail-mode">{s.mode}</span>
-                      </a>
-                    </li>
-                  ))
-                }
-              </ol>
-            </nav>
-          </div>
+          <nav class="dm__rail" aria-label="Les quatre temps">
+            <ol role="list">
+              {
+                steps.map((s) => (
+                  <li>
+                    <a href={`#${s.id}`} data-rail={s.id}>
+                      <span class="dm__rail-n">{s.n}</span>
+                      <span class="dm__rail-name">{s.verb}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
         </div>
       </div>
 
@@ -272,8 +264,8 @@ const steps = [
   function progress(): number {
     const wide = window.matchMedia('(min-width: 900px)').matches;
     // Sur téléphone la sculpture occupe le haut de l'écran : la ligne de lecture est plus basse.
-    const focus = window.innerHeight * (wide ? 0.5 : 0.62);
-    const [hold, span] = wide ? [0.38, 0.5] : [0.55, 0.4];
+    const focus = window.innerHeight * 0.5;
+    const [hold, span] = wide ? [0.38, 0.5] : [0.45, 0.45];
     const anchors = stepEls.map((el) => (el.firstElementChild ?? el).getBoundingClientRect().top);
     if (focus <= anchors[0]) return 0;
     for (let i = 0; i < anchors.length - 1; i++) {
@@ -347,69 +339,56 @@ const steps = [
     padding-top: var(--space-xl);
   }
 
-  /* ---- Défilement ------------------------------------------------------ */
+  /* ---- Défilement : la sculpture est un fond, le texte passe devant ---- */
   .dm__stage {
     display: none;
+  }
+
+  .dm__scrolly {
+    position: relative;
   }
 
   .is-3d .dm__stage {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 0;
     display: block;
-    /* Le haut de la scène reste libre pour l'en-tête, qui revient quand on remonte. */
-    height: calc(44svh + var(--header-h));
-    min-height: 17rem;
-    padding-top: var(--header-h);
+    height: 100svh;
+    /* Le calque ne prend pas de place : les étapes défilent par-dessus. */
+    margin-bottom: -100svh;
     margin-inline: calc(var(--gutter) * -1);
-    background: var(--bg);
-  }
-
-  /* La planche : un fond teinté qui cadre la sculpture. */
-  .dm__plate {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: var(--space-2xs) var(--gutter) 0;
-    border-block: 1px solid var(--border);
-    background: var(--bg-raised);
-  }
-
-  .dm__plate-label,
-  .dm__caption {
-    display: none;
+    pointer-events: none;
   }
 
   .dm__canvas {
+    position: absolute;
+    inset: 18svh 0 auto;
     display: block;
-    flex: 1 1 0;
     width: 100%;
-    min-height: 0;
+    height: 48svh;
+    opacity: 0.2;
   }
 
+  .dm__steps {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Repère discret : double diamant et quatre temps (grand écran seulement). */
   .dm__bottom {
-    display: flex;
-    gap: var(--space-s);
-    align-items: flex-start;
+    display: none;
   }
 
   .dm__dd {
     display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding-top: var(--space-2xs);
+    gap: var(--space-xs);
+    align-items: center;
     color: var(--fg-subtle);
     font-family: var(--font-mono);
     font-size: var(--step--2);
     letter-spacing: var(--tracking-caps);
-    line-height: 1.2;
     text-transform: uppercase;
     white-space: nowrap;
-  }
-
-  .dm__dd span {
-    display: none;
   }
 
   .dm__method {
@@ -421,35 +400,22 @@ const steps = [
     font-size: var(--step--1);
   }
 
-  /* Repères des quatre temps */
-  .dm__rail {
-    flex: 1;
-    min-width: 0;
-  }
-
   .dm__rail ol {
     display: flex;
     gap: var(--space-2xs);
   }
 
-  .dm__rail li {
-    flex: 1;
-    min-width: 0;
-  }
-
   .dm__rail a {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.5em;
-    align-content: flex-start;
+    gap: 0.5em;
+    min-width: 6.5rem;
     min-height: 2.75rem;
     padding-top: var(--space-2xs);
-    border-top: 2px solid var(--border-strong);
+    border-top: 2px solid var(--border);
     color: var(--fg-subtle);
     font-family: var(--font-mono);
     font-size: var(--step--2);
     letter-spacing: var(--tracking-caps);
-    line-height: 1.5;
     text-decoration: none;
     text-transform: uppercase;
     transition:
@@ -457,30 +423,9 @@ const steps = [
       border-color 0.3s;
   }
 
-  .dm__rail a:not([aria-current]) {
-    border-color: var(--border);
-  }
-
   .dm__rail a[aria-current] {
     border-color: var(--accent);
     color: var(--fg);
-  }
-
-  .dm__rail-name,
-  .dm__rail-mode {
-    display: none;
-  }
-
-  .dm__rail-mode {
-    flex-basis: 100%;
-    opacity: 0.75;
-  }
-
-  @media (min-width: 480px) {
-    .dm__rail-name,
-    .dm__dd span {
-      display: inline;
-    }
   }
 
   /* ---- Étapes ---------------------------------------------------------- */
@@ -493,10 +438,11 @@ const steps = [
   .is-3d .step {
     display: flex;
     align-items: flex-start;
-    min-height: 82svh;
-    padding-block: var(--space-l) var(--space-xl);
+    min-height: 90svh;
+    align-items: center;
+    padding-block: var(--space-xl);
     border-top: 0;
-    scroll-margin-top: calc(42svh + var(--header-h));
+    scroll-margin-top: -1px;
   }
 
   .step__inner {
@@ -701,74 +647,40 @@ const steps = [
     letter-spacing: var(--tracking-title);
   }
 
-  /* ---- Grand écran : texte à gauche, sculpture fixe à droite ------------ */
+  /* ---- Grand écran : texte à gauche, sculpture en fond à droite -------- */
   @media (min-width: 900px) {
-    .is-3d .dm__scrolly {
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: var(--space-l);
-    }
-
-    .is-3d .dm__steps {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .is-3d .dm__stage {
-      grid-column: 2;
-      grid-row: 1;
-      align-self: start;
-      height: 100svh;
-      padding-block: var(--space-m);
-      /* La planche va jusqu'au bord droit de l'écran. */
-      margin-inline: 0 calc(var(--gutter) * -1);
-      background: none;
-    }
-
-    .dm__plate {
-      padding: var(--space-s) var(--space-m) var(--space-s);
-      border: 0;
-    }
-
-    .dm__plate-label {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .dm__caption {
-      display: block;
-      min-height: 2.6em;
-      margin-bottom: var(--space-s);
-      max-width: 24ch;
-      font-family: var(--font-serif);
-      font-size: var(--step-2);
-      font-style: italic;
-      line-height: 1.15;
+    .dm__canvas {
+      inset: 6svh auto auto 36%;
+      width: 64%;
+      height: 80svh;
+      opacity: 0.5;
+      /* Le bord gauche s'efface sous le texte. */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 28%);
+      mask-image: linear-gradient(to right, transparent, #000 28%);
     }
 
     .dm__bottom {
-      gap: var(--space-m);
-    }
-
-    .dm__rail-mode {
-      display: block;
-    }
-
-    /* La phrase qui décrit la forme est affichée sous la sculpture. */
-    .is-3d .step__shape {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+      right: var(--gutter);
+      bottom: var(--space-m);
+      display: flex;
+      gap: var(--space-m);
+      align-items: flex-start;
+      pointer-events: auto;
+    }
+
+    .dm__dd {
+      padding-top: var(--space-2xs);
     }
 
     .is-3d .step {
-      align-items: center;
       min-height: 100svh;
       padding-block: var(--space-xl);
       scroll-margin-top: 0;
+    }
+
+    .step__inner {
+      max-width: 36rem;
     }
 
     .step__title {
