@@ -7,6 +7,7 @@ import idfCover from '@/assets/projects/idf/visuels/cover.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
 import renaultCover from '@/assets/projects/renault-copilote/je-vous-ecoute.png';
 import renaultCompagnon from '@/assets/crops/renault-compagnon.jpg';
+import laposteScenario from '@/assets/projects/la-poste/visuels/scenario-usage.webp';
 
 /**
  * Projets — contenu extrait des planches de présentation originales
@@ -173,13 +174,13 @@ export const projects: Project[] = [
       '15 entretiens',
       'Analyse de l’arborescence du site',
       'Principes d’une IA éthique',
-      'Mascotte et storyboard',
+      'Mascotte et scénario d’usage',
       'Prototype web',
     ],
     theme: 'laposte',
-    cover: slide(laposteDeck, 26),
+    cover: laposteScenario,
     coverAlt:
-      'Storyboard illustré : un usager perdu devant le site de La Poste, puis Post-it apparaît à l’écran et l’accompagne jusqu’à sa demande.',
+      'Scénario d’usage illustré : un homme âgé cherche le suivi de son colis sur laposte.fr ; Post-it lui ouvre la page de suivi, puis celle du bureau de poste le plus proche.',
     thumb: laposteMascot,
     thumbAlt: 'Post-it, la mascotte de l’assistant IA : un oiseau bleu à crête jaune, dérivé du logo de La Poste.',
     deck: laposteDeck,

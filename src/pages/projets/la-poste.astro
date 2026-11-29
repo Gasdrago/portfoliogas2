@@ -11,6 +11,7 @@ import Video from '@/components/case/Video.astro';
 import Figure from '@/components/Figure.astro';
 import { decks, slide, getProject } from '@/data/projects';
 import poster from '@/assets/crops/laposte-logo-poster.jpg';
+import scenario from '@/assets/projects/la-poste/visuels/scenario-usage.webp';
 
 const project = getProject('la-poste');
 const s = (n: number) => slide(decks.laposte, n);
@@ -248,11 +249,12 @@ const lb = 'la-poste';
     />
   </CaseSection>
 
-  <!-- 10 — Storyboard -------------------------------------------------- -->
-  <CaseSection index="10" label="Storyboard" title="De la frustration au soulagement." layout="full" id="storyboard">
+  <!-- 10 — Scénario d’usage --------------------------------------------- -->
+  <CaseSection index="10" label="Scénario d’usage" title="Du colis introuvable à la bonne page." layout="full" id="storyboard">
     <Figure
-      src={s(26)}
-      alt="Storyboard illustré : un usager perdu et agacé devant le site, puis Post-it apparaît à l’écran, l’accompagne et valide sa demande ; l’usager repart satisfait."
+      src={scenario}
+      alt="Scénario d’usage en six cases. Un homme âgé, un avis de passage à côté de lui, cherche le suivi de son colis sur laposte.fr et ne sait pas où cliquer dans les menus. Il ouvre « Besoin d’aide ? » : Post-it lui ouvre la page « Suivre un envoi », où il saisit son numéro de suivi. Il demande ensuite le bureau de poste le plus proche ; Post-it l’y emmène, et il trouve les horaires et l’itinéraire."
+      caption="Suivre un colis, puis trouver un bureau de poste : Post-it ouvre directement la bonne page."
       sizes="(min-width: 1680px) 1600px, 100vw"
       framed
       lightbox={lb}
