@@ -90,6 +90,7 @@ const steps = [
   <div class="dm__scrolly container">
       <!-- Sculpture -->
       <div class="dm__stage" data-stage>
+        <div class="dm__sticky">
         <canvas
           class="dm__canvas"
           role="img"
@@ -114,6 +115,7 @@ const steps = [
               }
             </ol>
           </nav>
+        </div>
         </div>
       </div>
 
@@ -348,16 +350,21 @@ const steps = [
     position: relative;
   }
 
+  /* Le calque couvre exactement la zone des étapes (il ne prend pas de place) ;
+     son contenu reste collé en haut de l'écran puis repart avec la dernière étape,
+     sans jamais déborder sur la section suivante. */
   .is-3d .dm__stage {
-    position: sticky;
-    top: 0;
+    position: absolute;
+    inset: 0;
     z-index: 0;
     display: block;
-    height: 100svh;
-    /* Le calque ne prend pas de place : les étapes défilent par-dessus. */
-    margin-bottom: -100svh;
-    margin-inline: calc(var(--gutter) * -1);
     pointer-events: none;
+  }
+
+  .dm__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
   }
 
   .dm__canvas {
