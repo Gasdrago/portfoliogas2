@@ -5,8 +5,8 @@ import earthCover from '@/assets/crops/earth-evobim.jpg';
 import earthBim from '@/assets/crops/earth-bim.jpg';
 import idfCover from '@/assets/projects/idf/visuels/cover.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
-import renaultCover from '@/assets/projects/renault-copilote/je-vous-ecoute.png';
-import renaultCompagnon from '@/assets/crops/renault-compagnon.jpg';
+import renaultCover from '@/assets/projects/renault-copilote/ecoute.jpg';
+import renaultCompagnon from '@/assets/crops/renault-boule.jpg';
 import laposteScenario from '@/assets/projects/la-poste/visuels/scenario-usage.webp';
 
 /**
@@ -145,10 +145,10 @@ export const projects: Project[] = [
     theme: 'renault',
     cover: renaultCover,
     coverAlt:
-      'Le copilote Main levée : une boule noire au logo Renault posée sur la planche de bord, à côté d’un bandeau d’écran qui affiche « Je vous écoute ».',
+      'Le copilote Main levée, rendu Blender : la boule en écoute, une onde sonore sur son visage, à côté de l’écran qui affiche « Je vous écoute » et « Je préfère un trajet plus tranquille ».',
     thumb: renaultCompagnon,
     thumbAlt:
-      'La boule-compagnon sur la planche de bord, visage lumineux souriant ; l’écran affiche « Bonjour Mélina, où allons-nous ? ».',
+      'La boule du copilote en gros plan, rendu Blender : deux yeux et un sourire lumineux derrière le verre fumé.',
     // Dossier : recherche (1–11), volant (29–33), puis le copilote Main levée.
     deck: [
       ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 29, 30, 31, 32, 33].map((n) => slide(renaultDeck, n)),

@@ -11,9 +11,8 @@ import Figure from '@/components/Figure.astro';
 import { decks, slide, getProject } from '@/data/projects';
 import volant from '@/assets/crops/renault-volant.jpg';
 import poster from '@/assets/crops/main-levee-poster.jpg';
-import habitacleEtats from '@/assets/projects/renault-copilote/habitacle-etats.png';
-import volantDetails from '@/assets/projects/renault-copilote/volant-details.png';
-import compagnon from '@/assets/projects/renault-copilote/compagnon.png';
+import habitacle from '@/assets/projects/renault-copilote/habitacle.jpg';
+import integration from '@/assets/projects/renault-copilote/integration.jpg';
 import role from '@/assets/projects/renault-copilote/role.jpg';
 import supportBoule from '@/assets/projects/renault-copilote/support-boule.jpg';
 import supportEcran from '@/assets/projects/renault-copilote/support-ecran.jpg';
@@ -233,9 +232,9 @@ const sources = [
       </div>
     </div>
     <Figure
-      src={habitacleEtats}
-      alt="L’habitacle avec le copilote sur la planche de bord et un bandeau qui propose « Un trajet plus calme ? » (Accepter, Plus tard) ; en dessous, la boule en gros plan et ses états : veille, écoute, proposition."
-      caption="L’habitacle et la boule : veille, écoute, proposition"
+      src={habitacle}
+      alt="Rendu Blender de l’habitacle : le volant et ses touches Oui et Non, la boule souriante posée sur le bandeau de la planche de bord, et l’écran qui affiche l’arrivée prévue à 18:42."
+      caption="L’habitacle : la boule sur le bandeau, l’écran, le volant"
       sizes="100vw"
       class="bleed"
       lightbox={lb}
@@ -303,9 +302,9 @@ const sources = [
         lightbox={lb}
       />
       <Figure
-        src={volantDetails}
-        alt="Le volant et ses commandes, l’intégration de la boule sur le bandeau en aluminium, et les matières : cuir surpiqué, aluminium brossé, filet lumineux."
-        caption="Intégration, matières et finitions"
+        src={integration}
+        alt="La boule sur le bandeau, à côté de l’écran qui confirme « Trajet mis à jour » ; un filet lumineux souligne la planche de bord."
+        caption="Intégration sur le bandeau"
         sizes="(min-width: 768px) 50vw, 100vw"
         lightbox={lb}
       />
@@ -326,22 +325,13 @@ const sources = [
         ))
       }
     </ul>
-    <div class="split">
-      <Figure
-        src={themeBague}
-        alt="À l’arrêt, l’écran de personnalisation montre les trois apparences ; la boule affiche l’aperçu de l’onde."
-        caption="La bague parcourt les thèmes ; la boule montre l’aperçu tout de suite"
-        sizes="(min-width: 768px) 50vw, 100vw"
-        lightbox={lb}
-      />
-      <Figure
-        src={compagnon}
-        alt="Le copilote en apparence Compagnon : « Bonjour Mélina, où allons-nous ? » à l’écran ; vignettes écouter, proposer, se personnaliser à l’arrêt."
-        caption="Une présence personnalisable"
-        sizes="(min-width: 768px) 50vw, 100vw"
-        lightbox={lb}
-      />
-    </div>
+    <Figure
+      src={themeBague}
+      alt="À l’arrêt, l’écran de personnalisation montre les trois apparences ; la boule affiche l’aperçu de l’onde."
+      caption="La bague parcourt les thèmes ; la boule montre l’aperçu tout de suite"
+      sizes="(min-width: 1680px) 1600px, 100vw"
+      lightbox={lb}
+    />
     <p class="t-meta" data-reveal>Les teintes sont limitées, et la signification des états reste identique d’un thème à l’autre.</p>
   </CaseSection>
 
