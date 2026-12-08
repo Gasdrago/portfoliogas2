@@ -10,20 +10,28 @@ import portrait from '@/assets/brand/portrait.jpg';
 const skills = [
   {
     title: 'Design',
-    items: ['Suite Adobe — Photoshop, Illustrator, After Effects, Premiere Pro, InDesign', 'Sketch', '3D — Blender, 3ds Max', 'Prototypage UX/UI — Figma'],
+    items: ['Figma, prototypage UX/UI', 'Sketch', '3D — Blender, 3ds Max', 'Photoshop, Illustrator, InDesign', 'After Effects, Premiere Pro'],
   },
   {
     title: 'Informatique',
-    items: ['Python', 'HTML / CSS', 'JavaScript', 'C', 'MySQL'],
+    items: ['Python, C, JavaScript', 'HTML / CSS, MySQL', 'Robotique — ROS2, Webots', 'Raspberry Pi, OpenCV', 'Android, Firebase', 'A*, réseaux de neurones'],
   },
   {
     title: 'Méthodes',
-    items: ['User research', 'Design thinking / double diamant', 'Méthodes agiles — Scrum, Kanban', 'Gestion de projet & leadership', 'Communication & présentation'],
+    items: ['Recherche utilisateur, entretiens', 'Design thinking, double diamant', 'POC, tests utilisateurs', 'Agile — Scrum, Kanban', 'Gestion de projet et leadership'],
   },
   {
     title: 'Langue',
-    items: ['Anglais professionnel'],
+    items: ['Anglais B2, niveau professionnel'],
   },
+];
+
+// Projets d'ingénierie — repris du CV.
+const engineering = [
+  { name: 'Tournoi de robots', tools: 'Webots, Python, ROS2', text: 'Robot codé en Python : parcours d’obstacles, combat en 1 contre 1, pilotage ROS2.' },
+  { name: 'Système d’alarme et de surveillance', tools: 'Projet d’équipe', text: 'Détection de mouvement par caméra et alertes Android via Firebase.' },
+  { name: 'Intelligence artificielle', tools: 'A* et réseau de neurones', text: 'Plus court chemin avec A* et création d’un réseau de neurones.' },
+  { name: 'Robot suiveur de lumière', tools: 'Robotique', text: 'Robot autonome qui repère une source lumineuse et la suit.' },
 ];
 
 // Parcours — du plus récent au plus ancien.
@@ -61,14 +69,12 @@ const companyProjects = [
       </h1>
       <div class="about__body" data-reveal="load" style="--i: 2">
         <p class="t-lead">
-          Étudiant en ingénierie informatique et en design global, je suis passionné par l’innovation
-          et la création.
+          Je relie recherche utilisateur, conception et prototypage technique, du terrain au POC.
         </p>
         <p class="t-body">
-          Mon double cursus à {site.education.schools} me permet d’aborder un projet par ses deux
-          bouts : comprendre les usages sur le terrain, puis concevoir des solutions créatives et
-          fonctionnelles — et savoir comment elles se construisent. J’ai participé à {site.companyProjects} projets
-          d’entreprise, de l’habitacle automobile à la plateforme web.
+          Élève ingénieur informatique et designer global ({site.education.schools}), j’ai fait un stage
+          de développement, {site.companyProjects} projets en entreprise et un semestre d’échange à Monash
+          University Malaysia. {site.availability}
         </p>
       </div>
       <ul role="list" class="about__actions" data-reveal="load" style="--i: 3">
@@ -101,17 +107,24 @@ const companyProjects = [
             </div>
           </li>
           <li class="timeline__row" data-reveal>
-            <span class="t-meta">2023 — 2024</span>
+            <span class="t-meta">2026</span>
             <div>
-              <h3 class="timeline__title">Postier</h3>
-              <p class="t-muted">La Poste, Clamart</p>
+              <h3 class="timeline__title">Semestre d’échange international</h3>
+              <p class="t-muted">Monash University Malaysia — gestion de projet, analyse et conception de systèmes d’information, pratique professionnelle</p>
             </div>
           </li>
           <li class="timeline__row" data-reveal>
-            <span class="t-meta">2021</span>
+            <span class="t-meta">Avril — juillet 2024</span>
             <div>
-              <h3 class="timeline__title">Baccalauréat</h3>
-              <p class="t-muted">Mention assez bien</p>
+              <h3 class="timeline__title">Stage de développement</h3>
+              <p class="t-muted">CY École de Design, auprès de Dominique Sciamma — application de gestion des présences des étudiants</p>
+            </div>
+          </li>
+          <li class="timeline__row" data-reveal>
+            <span class="t-meta">2023 — 2024</span>
+            <div>
+              <h3 class="timeline__title">Postier, emploi étudiant</h3>
+              <p class="t-muted">La Poste, Clamart</p>
             </div>
           </li>
         </ol>
@@ -125,6 +138,21 @@ const companyProjects = [
                   <span class="t-meta">{p.year}</span>
                   <span class="projects-list__name">{p.name}</span>
                   <span class="t-muted">{p.discipline}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="projects-list" data-reveal>
+          <p class="t-meta">Projets d’ingénierie</p>
+          <ul role="list">
+            {
+              engineering.map((p) => (
+                <li>
+                  <span class="t-meta">{p.tools}</span>
+                  <span class="projects-list__name">{p.name}</span>
+                  <span class="t-muted">{p.text}</span>
                 </li>
               ))
             }
