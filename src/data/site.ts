@@ -10,15 +10,17 @@ export const site = {
     'Portfolio de Gaspard Bayle — double cursus Designer global et Ingénieur informatique (CY École de Design × CY Tech). Design d’innovation, UX/UI, design produit : de la recherche terrain à l’interface.',
   lang: 'fr',
   locale: 'fr_FR',
-  email: 'gas.d.bayle@gmail.com',
+  email: 'gaspard.bayle.pro@gmail.com',
   linkedin: 'https://www.linkedin.com/in/gaspard-bayle-67171a301',
   cv: 'cv/gaspard-bayle-cv.pdf',
   education: {
-    degree: 'Master Designer global & Ingénieur informatique',
-    schools: 'CY École de Design × CY Tech',
+    degree: 'Double diplôme : ingénieur en informatique & Master Designer global',
+    schools: 'CY Tech × CY École de Design',
     period: '2021 — 2027',
   },
   companyProjects: 16,
+  /** Recherche en cours, telle qu'annoncée dans le CV. */
+  availability: 'Je cherche mon stage de fin d’études de 6 mois, à partir de mai 2027.',
 } as const;
 
 export const nav = [
