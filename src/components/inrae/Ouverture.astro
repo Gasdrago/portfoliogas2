@@ -1,0 +1,160 @@
+---
+/**
+ * Ouverture de l'étude de cas INRAE : le titre est désherbé dans un champ de
+ * salades, qui se regroupent au défilement pour écrire « non. ».
+ */
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const lignes = ['Technologies', 'à portée', 'de main'];
+---
+
+<header class="ouv" data-ouv data-surface="dark">
+  <div class="ouv__scene" data-ouv-scene>
+    <canvas class="ouv__champ" aria-hidden="true"></canvas>
+
+    <div class="ouv__copie container" data-ouv-copie>
+      <nav class="ouv__fil t-meta" aria-label="Fil d’Ariane">
+        <span data-libre>
+          <a class="link link--quiet" href={href('projets/')}>Projets</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{project.index} — {project.client}</span>
+        </span>
+      </nav>
+      <h1 class="ouv__titre">
+        <span class="sr-only">{project.client} — </span>
+        {lignes.map((l) => <span class="ouv__ligne"><span data-libre>{l}</span>{' '}</span>)}
+      </h1>
+      <p class="ouv__question"><span data-libre>{project.question}</span></p>
+    </div>
+
+    <figure class="ouv__refus" data-ouv-refus>
+      <span class="ouv__non" aria-hidden="true">non.</span>
+      <blockquote>« Je ne suis pas pour le numérique. »</blockquote>
+      <figcaption>Mustafa, maraîcher, 57 ans. Avant de dessiner un écran, il fallait écouter ce refus.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<style>
+  .ouv {
+    position: relative;
+    background: var(--bg);
+  }
+
+  .ouv__scene {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(min(100svh, 60rem), auto) auto;
+    overflow: hidden;
+  }
+
+  .ouv__champ {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ouv__copie {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-l);
+    padding-block: calc(var(--header-h) + var(--space-m)) var(--space-xl);
+  }
+
+  .ouv__fil {
+    color: var(--fg);
+  }
+
+  .ouv__titre {
+    font-size: clamp(3.4rem, min(1rem + 10.6vw, 21svh), 12rem);
+    font-weight: 600;
+    font-stretch: 76%;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .ouv__ligne {
+    display: block;
+  }
+
+  .ouv__question {
+    max-width: 27ch;
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .ouv__refus {
+    position: relative;
+    margin: 0;
+    padding: var(--space-xl) var(--gutter);
+    background: var(--bg);
+    text-align: center;
+  }
+
+  .ouv__non {
+    display: block;
+    font-size: clamp(8rem, 34vw, 30rem);
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    padding-bottom: 0.1em;
+    color: #b7e26a;
+  }
+
+  .ouv__refus blockquote {
+    margin: 0;
+    font-size: var(--step-3);
+    font-weight: 600;
+    font-stretch: 84%;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .ouv__refus figcaption {
+    max-width: 46ch;
+    margin: var(--space-s) auto 0;
+    color: var(--fg-muted);
+  }
+
+  /* Version animée : une seule scène collante, le mot s'écrit en salades. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ouv {
+      height: 330svh;
+    }
+
+    :global(.js) .ouv__scene {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      grid-template-rows: 1fr;
+    }
+
+    :global(.js) .ouv__non {
+      display: none;
+    }
+
+    :global(.js) .ouv__refus {
+      position: absolute;
+      inset: auto 0 0;
+      padding-bottom: clamp(2rem, 7svh, 5rem);
+      background: none;
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { initOuverture } from '@/scripts/inrae/ouverture';
+  initOuverture();
+</script>

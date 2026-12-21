@@ -1,6 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import mobotixPortrait from '@/assets/crops/mobotix-app-portrait.jpg';
 import laposteMascot from '@/assets/crops/laposte-postit.jpg';
+import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
+import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
 import earthCover from '@/assets/crops/earth-evobim.jpg';
 import earthBim from '@/assets/crops/earth-bim.jpg';
 import idfCover from '@/assets/projects/idf/visuels/cover.jpg';
@@ -318,11 +320,12 @@ export const projects: Project[] = [
       'Maquette de site',
     ],
     theme: 'inrae',
-    cover: slide(inraeDeck, 26),
+    cover: inraeCouverture,
     coverAlt:
-      'Page d’accueil de la maquette : « Bienvenue sur INRAE » en grand sur une photographie aérienne de rangs de cultures.',
-    thumb: slide(inraeDeck, 30),
-    thumbAlt: 'Écran « Produit pour vous » de la maquette, sur une photographie de serre.',
+      'Interface redessinée posée sur un champ de salades vu du ciel : « Que faites-vous sur votre ferme ? », avec quatre cultures à toucher.',
+    thumb: inraeVignette,
+    thumbAlt:
+      'Écran de proposition : un robot de désherbage recommandé pour 12 hectares, pendant que la machine suit son rang dans le champ.',
     deck: inraeDeck,
   },
 ];

@@ -1,0 +1,310 @@
+import { catalogue, cultures, recommander, type Activite, type Priorite, type Proposition } from './catalogue';
+import { creerChamp } from './champ';
+import { paint } from './dessin';
+import { avancement, clamp, type Rect } from './outils';
+import { reducedMotion } from '../motion';
+
+const NIVEAUX = ['faible', 'moyen', 'élevé'];
+
+const arrondir = (x: number): number => {
+  const v = 10 ** (x * 3);
+  if (v < 20) return Math.round(v);
+  if (v < 100) return Math.round(v / 5) * 5;
+  return Math.round(v / 50) * 50;
+};
+
+export const initParcours = (): void => {
+  const racine = document.querySelector<HTMLElement>('[data-parcours]');
+  if (!racine) return;
+  const un = <T extends HTMLElement>(s: string) => racine.querySelector<T>(s)!;
+  const tous = <T extends HTMLElement>(s: string) => Array.from(racine.querySelectorAll<T>(s));
+
+  const piste = un('[data-par-piste]');
+  const scene = un('[data-par-scene]');
+  const texte = un('[data-par-texte]');
+  const ecran = un('[data-par-ecran]');
+  const vues = tous('[data-par-vue]');
+  const legendes = tous('[data-par-legende]');
+  const surface = un<HTMLInputElement>('[data-par-surface]');
+  const choix = un('[data-par-choix]');
+  const recherche = un('[data-par-recherche]');
+  const boutonChercher = un('[data-par-chercher]');
+  const radios = (nom: string) => tous<HTMLInputElement>(`input[name="${nom}"]`);
+
+  tous<HTMLCanvasElement>('canvas[data-dessin]').forEach(paint);
+
+  const boite = (el: HTMLElement): Rect => {
+    const o = scene.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+  };
+  let zonesEnCache: ReturnType<typeof mesurer> | null = null;
+  const mesurer = () => {
+    const t = boite(texte);
+    const e = boite(ecran);
+    const w = scene.clientWidth;
+    const h = scene.clientHeight;
+    const couche = window.innerWidth < 900;
+    const libre = couche
+      ? { x: 0, y: t.y + t.h, w, h: Math.max(40, e.y - t.y - t.h) }
+      : { x: e.x + e.w, y: 0, w: Math.max(80, w - e.x - e.w), h };
+    const zoneTexte = couche ? { x: 0, y: -40, w, h: t.y + t.h + 24 } : { ...t, x: t.x - 10, w: t.w - 10 };
+    return { texte: zoneTexte, ecran: e, libre, couche };
+  };
+  const zones = () => (zonesEnCache ??= mesurer());
+  const oublier = () => (zonesEnCache = null);
+  window.addEventListener('resize', oublier);
+  void document.fonts.ready.then(oublier);
+  new ResizeObserver(oublier).observe(scene);
+
+  const champ = creerChamp(scene, un<HTMLCanvasElement>('[data-par-champ]'), zones);
+
+  // ---- Réponses ----------------------------------------------------------
+  let activite: Activite = 'Maraîchage';
+  let ha = 12;
+  let priorite: Priorite = 'penibilite';
+  let liste: Proposition[] = [];
+  let choisie: Proposition;
+  let avec = false;
+  let etape = -1;
+  let basculeTouchee = false;
+
+  const montrerChamp = () =>
+    champ.regler({ plante: cultures[activite].plante, ha, tech: etape >= 3 ? choisie : null, avec: etape === 3 || (etape >= 4 && avec) });
+
+  const remplirFiche = () => {
+    un('[data-par-nom]').textContent = choisie.nom;
+    un('[data-par-quoi]').textContent = choisie.quoi;
+    un('[data-par-cout]').textContent = NIVEAUX[choisie.cout - 1];
+    const image = un<HTMLCanvasElement>('[data-par-image]');
+    image.dataset.dessin = choisie.id;
+    paint(image);
+    remplirEffet();
+  };
+
+  const remplirEffet = () => {
+    un('[data-par-effet]').textContent = avec ? choisie.avec : choisie.sans;
+    radios('par-avec').forEach((r) => (r.checked = (r.value === 'avec') === avec));
+  };
+
+  const span = (classe: string, texteSpan = '') => {
+    const s = document.createElement('span');
+    s.className = classe;
+    s.textContent = texteSpan;
+    return s;
+  };
+
+  const carte = (t: Proposition) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tech';
+    b.dataset.tech = t.id;
+    b.setAttribute('aria-pressed', String(t.id === choisie.id));
+    const image = document.createElement('canvas');
+    image.dataset.dessin = t.id;
+    image.setAttribute('aria-hidden', 'true');
+    paint(image);
+    const cout = span('tech__cout');
+    cout.setAttribute('role', 'img');
+    cout.setAttribute('aria-label', `Investissement ${NIVEAUX[t.cout - 1]}`);
+    for (let n = 1; n <= 3; n++) {
+      const i = document.createElement('i');
+      i.textContent = '€';
+      if (n <= t.cout) i.className = 'on';
+      cout.append(i);
+    }
+    const raisons = span('tech__raisons');
+    t.raisons.forEach((r) => raisons.append(span(r.ok ? 'ok' : '', r.texte)));
+    b.append(image, span('tech__nom', t.nom), cout, raisons);
+    return b;
+  };
+
+  const choisir = (id: string) => {
+    choisie = liste.find((t) => t.id === id) ?? liste[0];
+    avec = false;
+    basculeTouchee = false;
+    tous('[data-tech]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tech === choisie.id)));
+    remplirFiche();
+    oublierDecision();
+    montrerChamp();
+  };
+
+  const recalculer = (voulu?: string) => {
+    liste = recommander(activite, ha, priorite);
+    choisie = liste.find((t) => t.id === voulu) ?? liste[0];
+    un('[data-par-recap]').textContent = `Pour ${ha.toLocaleString('fr-FR')} ha ${cultures[activite].de}`;
+    choix.replaceChildren(...liste.map(carte));
+    choisir(choisie.id);
+  };
+
+  radios('par-activite').forEach((r) =>
+    r.addEventListener('change', () => {
+      activite = r.value as Activite;
+      recalculer();
+    }),
+  );
+  radios('par-priorite').forEach((r) =>
+    r.addEventListener('change', () => {
+      priorite = r.value as Priorite;
+      recalculer();
+    }),
+  );
+  surface.addEventListener('input', () => {
+    ha = Math.max(1, arrondir(Number(surface.value) / 100));
+    un('[data-par-ha]').textContent = ha.toLocaleString('fr-FR');
+    surface.setAttribute('aria-valuetext', `${ha} hectare${ha > 1 ? 's' : ''}`);
+    surface.style.setProperty('--p', `${surface.value}%`);
+    recalculer();
+  });
+  choix.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tech]');
+    if (b?.dataset.tech) choisir(b.dataset.tech);
+  });
+  radios('par-avec').forEach((r) =>
+    r.addEventListener('change', () => {
+      basculeTouchee = true;
+      avec = r.value === 'avec';
+      remplirEffet();
+      montrerChamp();
+    }),
+  );
+
+  // ---- Décision ----------------------------------------------------------
+  const bilans: Record<string, string> = {
+    essayer: 'Une visite chez un agriculteur équipé est proposée. Rien n’est acheté.',
+    parler: 'Un conseiller rappelle, la fiche sous les yeux. Rien n’est acheté.',
+    attendre: 'C’est noté. La fiche reste là. Refuser est aussi une décision éclairée.',
+  };
+  const bilan = un('[data-par-bilan]');
+  const bilanDepart = bilan.textContent ?? '';
+  const oublierDecision = () => {
+    tous('[data-par-decision]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    bilan.textContent = bilanDepart;
+  };
+  tous('[data-par-decision]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const d = b.dataset.parDecision!;
+      tous('[data-par-decision]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      bilan.textContent = bilans[d];
+      // « Pas maintenant » : la machine quitte le champ.
+      champ.regler({ tech: d === 'attendre' ? null : choisie, avec: true });
+    }),
+  );
+
+  // ---- Défilement --------------------------------------------------------
+  const N = vues.length;
+  const placer = (i: number) => {
+    if (i === etape) return;
+    etape = i;
+    vues.forEach((v, k) => {
+      v.classList.toggle('est-la', k === i);
+      v.classList.toggle('est-passee', k < i);
+      v.inert = k !== i;
+    });
+    legendes.forEach((l, k) => l.classList.toggle('est-la', k === i));
+    tous('.par__etapes [data-par-aller]').forEach((b, k) => {
+      if (k === i) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    if (i !== 0) fermer(false);
+    if (i === 5) avec = true;
+    montrerChamp();
+  };
+
+  const lire = () => {
+    const p = avancement(piste) * N;
+    const i = clamp(Math.floor(p), 0, N - 1);
+    placer(i);
+    // Sans intervention, la comparaison bascule d'elle-même à mi-écran.
+    if (i === 4 && !basculeTouchee) {
+      const v = p - 4 > 0.5;
+      if (v !== avec) {
+        avec = v;
+        remplirEffet();
+        montrerChamp();
+      }
+    }
+  };
+
+  const aller = (i: number) => {
+    const r = piste.getBoundingClientRect();
+    const course = r.height - window.innerHeight;
+    window.scrollTo({
+      top: window.scrollY + r.top + ((i + (i === 4 ? 0.2 : 0.4)) / N) * course,
+      behavior: reducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+  racine.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-par-aller]');
+    if (b) aller(Number(b.dataset.parAller));
+  });
+  document.querySelectorAll<HTMLElement>('[data-vers-ecran]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      aller(Number(a.dataset.versEcran));
+    }),
+  );
+
+  let attente = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (attente) return;
+      attente = true;
+      requestAnimationFrame(() => {
+        attente = false;
+        lire();
+      });
+    },
+    { passive: true },
+  );
+
+  // ---- Recherche ---------------------------------------------------------
+  const requete = un<HTMLInputElement>('[data-par-requete]');
+  const vide = un('[data-par-vide]');
+  const simplifier = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const filtrer = () => {
+    const q = simplifier(requete.value.trim());
+    let n = 0;
+    tous('[data-mots]').forEach((li) => {
+      const ok = simplifier(li.dataset.mots ?? '').includes(q);
+      li.hidden = !ok;
+      if (ok) n++;
+    });
+    vide.hidden = n > 0;
+  };
+  function fermer(rendreFocus = true) {
+    if (recherche.hidden) return;
+    recherche.hidden = true;
+    boutonChercher.setAttribute('aria-expanded', 'false');
+    vues[0].inert = etape !== 0;
+    if (rendreFocus) boutonChercher.focus({ preventScroll: true });
+  }
+  boutonChercher.addEventListener('click', () => {
+    recherche.hidden = false;
+    boutonChercher.setAttribute('aria-expanded', 'true');
+    vues[0].inert = true;
+    requete.value = '';
+    filtrer();
+    requete.focus({ preventScroll: true });
+  });
+  requete.addEventListener('input', filtrer);
+  un('[data-par-fermer]').addEventListener('click', () => fermer());
+  recherche.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fermer();
+  });
+  tous('[data-par-trouver]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const id = b.dataset.parTrouver!;
+      // On garde l'activité en cours si elle propose déjà cet équipement.
+      if (!catalogue[activite].some((t) => t.id === id)) activite = b.dataset.activite as Activite;
+      radios('par-activite').forEach((r) => (r.checked = r.value === activite));
+      recalculer(id);
+      fermer(false);
+      aller(4);
+    }),
+  );
+
+  recalculer();
+  lire();
+};

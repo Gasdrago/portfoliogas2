@@ -28,7 +28,10 @@ const next = getNextProject(slug);
 >
   <div class="progress" aria-hidden="true"></div>
   <article class="case" data-surface={surface} style={frameBg ? `--frame-bg: ${frameBg}` : undefined}>
-    <CaseHero project={project} position={heroPosition} />
+    {/* Une étude de cas peut fournir sa propre ouverture. */}
+    <slot name="hero">
+      <CaseHero project={project} position={heroPosition} />
+    </slot>
     <slot />
     <PrototypeLink project={project} />
     <DeckGallery project={project} />

@@ -1,0 +1,232 @@
+---
+/** Quatre rencontres, en travelling latéral le long d'un rang. */
+import { Image } from 'astro:assets';
+import halle from '@/assets/crops/inrae-chaudronnerie-halle.jpg';
+import facade from '@/assets/crops/inrae-chaudronnerie-facade.jpg';
+import serre from '@/assets/crops/inrae-mustafa-serre.jpg';
+import plant from '@/assets/crops/inrae-mustafa-plant.jpg';
+import marche from '@/assets/crops/inrae-sandra-marche.jpg';
+import etal from '@/assets/crops/inrae-sandra-etal.jpg';
+
+const suite = [
+  { photo: halle, alt: 'Le grand hall industriel de La Chaudronnerie, à Montreuil, avec ses ponts roulants jaunes.', grand: true },
+  {
+    texte: 'C’est un sujet vaste mais, dans l’absolu, ce serait une erreur de dire non.',
+    qui: 'Adel',
+    profil: 'Conseiller et ingénieur agronome, 15 ans d’expérience. La Chaudronnerie.',
+  },
+  { photo: facade, alt: 'Façade en brique des Chaudronneries de Montreuil.', bas: true },
+  {
+    texte: 'Cela dépendrait de son utilisation et de son coût.',
+    qui: 'Bao Anh',
+    profil: 'Ingénieur et designer. La Chaudronnerie.',
+  },
+  { photo: serre, alt: 'Mustafa, maraîcher, penché sur un rang de jeunes salades sous serre.', grand: true },
+  {
+    texte: 'Être agriculteur, c’est garder le contact physique avec la nature.',
+    qui: 'Mustafa',
+    profil: 'Maraîcher, 57 ans. Ancien professeur de sport, dans l’agriculture depuis 7 ans.',
+  },
+  { photo: plant, alt: 'Deux mains se passent un jeune plant pendant l’entretien.', bas: true },
+  {
+    texte: 'Les nouveaux agriculteurs ont une vision différente de ceux qui sont nés dedans et ont grandi avec.',
+    qui: 'Mustafa',
+    long: true,
+  },
+  { photo: marche, alt: 'Étal de fruits sur un marché couvert, la foule en arrière-plan.', grand: true },
+  {
+    texte: 'Les agriculteurs ont du mal à s’en sortir.',
+    qui: 'Sandra',
+    profil: 'Marchande indépendante, 50 ans. Dans le métier depuis toute jeune.',
+  },
+  { photo: etal, alt: 'L’étal de Sandra : raisins, avocats, citrons et oignons rouges dans des cagettes.', bas: true },
+];
+---
+
+<section class="ter" data-terrain data-theme="inrae-light" data-surface="light" aria-labelledby="terrain-titre">
+  <div class="ter__scene">
+    <div class="ter__fenetre">
+      <div class="ter__bande" data-terrain-bande>
+        <div class="ter__intro">
+          <h2 id="terrain-titre">Quatre rencontres avant le premier écran.</h2>
+          <p>
+            Le sujet tient dans un instant précis : celui où un agriculteur envisage d’adopter une technologie. Pour le
+            comprendre, il fallait aller sous la serre et sur le marché.
+          </p>
+        </div>
+        {
+          suite.map((s) =>
+            s.photo ? (
+              <figure class:list={['ter__photo', { 'ter__photo--grand': s.grand, 'ter__photo--bas': s.bas }]}>
+                <Image
+                  src={s.photo}
+                  alt={s.alt}
+                  widths={s.grand ? [480, 769] : [474]}
+                  sizes={s.grand ? '(min-width: 768px) 60vw, 170vw' : '(min-width: 768px) 30vw, 90vw'}
+                  format="webp"
+                  quality={86}
+                  loading="lazy"
+                />
+              </figure>
+            ) : (
+              <figure class:list={['ter__mot', { 'ter__mot--long': s.long }]}>
+                <blockquote>« {s.texte} »</blockquote>
+                <figcaption>
+                  <strong>{s.qui}</strong>
+                  {s.profil && <span>{s.profil}</span>}
+                </figcaption>
+              </figure>
+            ),
+          )
+        }
+      </div>
+    </div>
+    <canvas class="ter__rang" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<style>
+  .ter {
+    position: relative;
+  }
+
+  .ter__scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  /* Sans JS ou en mouvement réduit : la bande se parcourt à la main. */
+  .ter__fenetre {
+    overflow-x: auto;
+    padding-block: var(--space-xl);
+  }
+
+  .ter__bande {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+    width: max-content;
+    height: clamp(24rem, 68svh, 46rem);
+    padding-inline: var(--gutter) clamp(3rem, 12vw, 14rem);
+  }
+
+  .ter__intro {
+    display: grid;
+    align-content: center;
+    gap: var(--space-m);
+    width: min(84vw, 40rem);
+  }
+
+  .ter__intro h2 {
+    font-size: var(--step-4);
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .ter__intro p {
+    max-width: 42ch;
+    font-size: var(--step-1);
+    line-height: 1.42;
+    color: var(--fg-muted);
+  }
+
+  .ter__photo {
+    margin: 0;
+    height: 68%;
+    aspect-ratio: 474 / 446;
+  }
+
+  .ter__photo--grand {
+    height: 100%;
+    aspect-ratio: 769 / 446;
+  }
+
+  .ter__photo--bas {
+    align-self: flex-end;
+  }
+
+  .ter__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ter__mot {
+    display: grid;
+    align-content: center;
+    gap: var(--space-m);
+    width: min(80vw, 33rem);
+    margin: 0;
+  }
+
+  .ter__mot--long {
+    width: min(84vw, 40rem);
+  }
+
+  .ter__mot blockquote {
+    margin: 0;
+    font-size: var(--step-3);
+    font-weight: 600;
+    font-stretch: 82%;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .ter__mot figcaption {
+    display: grid;
+    max-width: 36ch;
+    color: var(--fg-muted);
+  }
+
+  .ter__mot strong {
+    color: var(--fg);
+  }
+
+  .ter__rang {
+    display: none;
+    width: 100%;
+    height: clamp(5rem, 14svh, 8.5rem);
+    background: #173f40;
+  }
+
+  @media (max-width: 767px) {
+    .ter__photo--grand {
+      height: 78%;
+      align-self: center;
+    }
+
+    .ter__photo:not(.ter__photo--grand) {
+      height: 56%;
+    }
+  }
+
+  .ter:global(.est-anime) .ter__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .ter:global(.est-anime) .ter__fenetre {
+    display: grid;
+    align-items: center;
+    overflow: visible;
+    padding-block: var(--space-m);
+  }
+
+  .ter:global(.est-anime) .ter__bande {
+    will-change: transform;
+  }
+
+  .ter:global(.est-anime) .ter__rang {
+    display: block;
+  }
+</style>
+
+<script>
+  import { initTerrain } from '@/scripts/inrae/terrain';
+  initTerrain();
+</script>

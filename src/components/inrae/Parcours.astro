@@ -1,0 +1,1193 @@
+---
+/**
+ * La solution redessinée. Une interface manipulable posée sur un champ : le
+ * défilement change d'écran, chaque réponse transforme le champ.
+ * Technologies génériques et ordres de grandeur fictifs (voir catalogue.ts).
+ */
+import Icone from './Icone.astro';
+import { catalogue, recommander, type Tech } from '@/scripts/inrae/catalogue';
+
+const etapes = [
+  {
+    nom: 'Accueil',
+    titre: 'La ferme d’abord, la machine ensuite.',
+    texte:
+      'La maquette d’origine ouvrait sur quatre entrées de menu. Ici, une seule grande porte : parler de son exploitation. La recherche reste là pour qui sait déjà ce qu’il veut.',
+  },
+  {
+    nom: 'Activité',
+    titre: 'Touchez une culture, le champ se replante.',
+    texte:
+      'Le questionnaire d’origine empilait des cases à cocher. Une question, quatre images, de grandes zones à toucher : on répond d’un pouce, même dehors.',
+  },
+  {
+    nom: 'Surface',
+    titre: 'Dix hectares ou mille : ce n’est pas la même ferme.',
+    texte:
+      'Faites glisser le curseur, le point de vue prend de la hauteur. La surface et la priorité décident de ce qui vaut la peine d’être proposé.',
+  },
+  {
+    nom: 'Proposition',
+    titre: 'Un choix, et ses raisons.',
+    texte:
+      'Chaque proposition dit pourquoi elle est là, et quand elle ne convient pas. Le niveau d’investissement se lit tout de suite : la dette est le frein que le terrain nomme le plus durement.',
+  },
+  {
+    nom: 'Comprendre',
+    titre: 'Voir plutôt que lire.',
+    texte:
+      'La fiche d’origine expliquait la technologie par six pictogrammes et un schéma numéroté. Un geste les remplace : le même champ, sans, puis avec.',
+  },
+  {
+    nom: 'Décider',
+    titre: '« Pas maintenant » est une réponse.',
+    texte:
+      'Accompagner une décision, ce n’est pas pousser à l’achat. La communauté prévue à l’origine arrive ici, au moment où elle sert : aller voir la machine chez quelqu’un qui l’utilise.',
+  },
+];
+
+const activites = [
+  ['Céréales', 'ble'],
+  ['Maraîchage', 'salade'],
+  ['Élevage', 'herbe'],
+  ['Viticulture', 'vigne'],
+] as const;
+
+const buts = [
+  ['temps', 'Gagner du temps', 'temps'],
+  ['penibilite', 'Réduire la pénibilité', 'dos'],
+  ['cout', 'Limiter l’investissement', 'euro'],
+] as const;
+
+const decisions = [
+  ['essayer', 'Essayer d’abord', 'Voir la machine chez un agriculteur équipé', 'visite'],
+  ['parler', 'En parler', 'Être rappelé par un conseiller', 'appel'],
+  ['attendre', 'Pas maintenant', 'Garder la fiche, y revenir quand je veux', 'garder'],
+] as const;
+
+// Toutes les technologies, une seule fois chacune, pour la recherche.
+const toutes = new Map<string, Tech & { activite: string }>();
+for (const [activite, liste] of Object.entries(catalogue))
+  for (const t of liste) if (!toutes.has(t.id)) toutes.set(t.id, { ...t, activite });
+
+const depart = recommander('Maraîchage', 12, 'penibilite');
+---
+
+<section class="par" id="solution" data-parcours data-surface="dark" aria-labelledby="solution-titre">
+  <div class="par__intro container">
+    <h2 id="solution-titre">La solution, posée dans un champ.</h2>
+    <p>
+      Même concept, même parcours, interface redessinée en 2026 pour le portfolio. Répondez dans l’écran ou défilez : le
+      champ suit vos réponses. Les données sont fictives.
+    </p>
+  </div>
+
+  <div class="par__piste" data-par-piste>
+    <div class="par__scene" data-par-scene>
+      <canvas class="par__champ" data-par-champ aria-hidden="true"></canvas>
+
+      <div class="par__cadre container">
+        <div class="par__texte" data-par-texte>
+          <div class="par__legendes">
+            {
+              etapes.map((e, i) => (
+                <div class="par__legende" data-par-legende={i}>
+                  <h3>{e.titre}</h3>
+                  <p>{e.texte}</p>
+                </div>
+              ))
+            }
+          </div>
+          <ol role="list" class="par__etapes" aria-label="Écrans du parcours">
+            {
+              etapes.map((e, i) => (
+                <li>
+                  <button type="button" data-par-aller={i}>
+                    <span>{e.nom}</span>
+                  </button>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="tel" data-par-ecran role="group" aria-label="Interface redessinée, manipulable">
+          <div class="app">
+            <!-- 1. Accueil -->
+            <div class="vue vue--accueil" data-par-vue="0">
+              <p class="app__marque"><canvas data-dessin="salade" aria-hidden="true"></canvas>À portée de main</p>
+              <p class="vue__geant">Parlons de votre ferme.</p>
+              <p class="vue__sous">Trois questions, puis des équipements qui lui ressemblent.</p>
+              <button type="button" class="app__go" data-par-aller="1">Commencer <Icone nom="fleche" /></button>
+              <button type="button" class="app__second" data-par-chercher aria-expanded="false" aria-controls="par-recherche">
+                <Icone nom="loupe" /> Chercher un équipement
+              </button>
+            </div>
+
+            <!-- 2. Activité -->
+            <div class="vue" data-par-vue="1">
+              <fieldset class="vue__plein">
+                <legend class="vue__titre">Que faites-vous sur votre ferme ?</legend>
+                <div class="tuiles">
+                  {
+                    activites.map(([nom, dessin]) => (
+                      <label class="tuile">
+                        <input type="radio" name="par-activite" value={nom} checked={nom === 'Maraîchage'} />
+                        <canvas data-dessin={dessin} data-motif="rang" aria-hidden="true" />
+                        <span>{nom}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </fieldset>
+              <button type="button" class="app__go" data-par-aller="2">Continuer <Icone nom="fleche" /></button>
+            </div>
+
+            <!-- 3. Surface et priorité -->
+            <div class="vue" data-par-vue="2">
+              <div class="surface">
+                <label class="vue__titre" for="par-surface">Sur quelle surface ?</label>
+                <output class="surface__ha" for="par-surface"><b data-par-ha>12</b> ha</output>
+                <input id="par-surface" type="range" min="0" max="100" value="36" step="1" data-par-surface aria-valuetext="12 hectares" />
+                <p class="surface__bornes" aria-hidden="true"><span>1 ha</span><span>1 000 ha</span></p>
+              </div>
+              <fieldset class="vue__plein">
+                <legend class="vue__titre vue__titre--petit">Ce qui compte le plus</legend>
+                <div class="buts">
+                  {
+                    buts.map(([v, l, ico]) => (
+                      <label class="but">
+                        <input type="radio" name="par-priorite" value={v} checked={v === 'penibilite'} />
+                        <span><Icone nom={ico} /> {l}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </fieldset>
+              <button type="button" class="app__go" data-par-aller="3">Voir ma proposition <Icone nom="fleche" /></button>
+            </div>
+
+            <!-- 4. Proposition -->
+            <div class="vue" data-par-vue="3">
+              <p class="vue__titre" data-par-recap>Pour 12 ha de maraîchage</p>
+              <div class="choix" data-par-choix aria-live="polite">
+                {
+                  depart.map((t, i) => (
+                    <button type="button" class="tech" data-tech={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                      <canvas data-dessin={t.id} aria-hidden="true" />
+                      <span class="tech__nom">{t.nom}</span>
+                      <span class="tech__cout" aria-label={`Investissement ${['faible', 'moyen', 'élevé'][t.cout - 1]}`}>
+                        {[1, 2, 3].map((n) => <i class:list={{ on: n <= t.cout }}>€</i>)}
+                      </span>
+                      <span class="tech__raisons">
+                        {t.raisons.map((r) => <span class:list={{ ok: r.ok }}>{r.texte}</span>)}
+                      </span>
+                    </button>
+                  ))
+                }
+              </div>
+              <button type="button" class="app__go" data-par-aller="4">Voir ce que ça change <Icone nom="fleche" /></button>
+            </div>
+
+            <!-- 5. Comprendre -->
+            <div class="vue" data-par-vue="4">
+              <div class="fiche">
+                <canvas data-dessin={depart[0].id} data-par-image aria-hidden="true"></canvas>
+                <div>
+                  <p class="vue__titre" data-par-nom>{depart[0].nom}</p>
+                  <p class="fiche__quoi" data-par-quoi>{depart[0].quoi}</p>
+                </div>
+              </div>
+              <fieldset class="bascule">
+                <legend class="sr-only">Comparer le champ</legend>
+                <label><input type="radio" name="par-avec" value="sans" checked /><span>Sans</span></label>
+                <label><input type="radio" name="par-avec" value="avec" /><span>Avec</span></label>
+              </fieldset>
+              <p class="fiche__effet" data-par-effet aria-live="polite">{depart[0].sans}</p>
+              <p class="fiche__cout">Investissement <strong data-par-cout>élevé</strong></p>
+              <button type="button" class="app__go" data-par-aller="5">Décider <Icone nom="fleche" /></button>
+            </div>
+
+            <!-- 6. Décider -->
+            <div class="vue" data-par-vue="5">
+              <p class="vue__titre">Et maintenant ?</p>
+              <div class="decisions">
+                {
+                  decisions.map(([v, t, d, ico]) => (
+                    <button type="button" class="decision" data-par-decision={v} aria-pressed="false">
+                      <Icone nom={ico} />
+                      <span>
+                        <strong>{t}</strong>
+                        {d}
+                      </span>
+                    </button>
+                  ))
+                }
+              </div>
+              <p class="vue__bilan" data-par-bilan aria-live="polite">Aucune de ces réponses n’engage un achat.</p>
+              <button type="button" class="app__second" data-par-aller="1"><Icone nom="retour" /> Changer mes réponses</button>
+            </div>
+
+            <!-- Recherche -->
+            <div class="recherche" id="par-recherche" data-par-recherche hidden>
+              <div class="recherche__barre">
+                <Icone nom="loupe" />
+                <input type="search" placeholder="Robot, arrosage, vache…" aria-label="Chercher un équipement" data-par-requete />
+                <button type="button" data-par-fermer aria-label="Fermer la recherche"><Icone nom="fermer" /></button>
+              </div>
+              <ul role="list">
+                {
+                  [...toutes.values()].map((t) => (
+                    <li data-mots={`${t.nom} ${t.quoi} ${t.activite}`.toLowerCase()}>
+                      <button type="button" data-par-trouver={t.id} data-activite={t.activite}>
+                        <canvas data-dessin={t.id} aria-hidden="true" />
+                        <span>
+                          <strong>{t.nom}</strong>
+                          {t.activite}
+                        </span>
+                      </button>
+                    </li>
+                  ))
+                }
+              </ul>
+              <p data-par-vide hidden>Rien à ce nom. Essayez « robot » ou « météo ».</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initParcours } from '@/scripts/inrae/parcours';
+  initParcours();
+</script>
+
+<style>
+  .par {
+    position: relative;
+    background: var(--bg);
+  }
+
+  .par__intro {
+    display: grid;
+    gap: var(--space-m) var(--col-gap);
+    align-items: end;
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .par__intro h2 {
+    max-width: 12ch;
+    font-size: var(--step-4);
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .par__intro p {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.42;
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .par__intro {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
+  .par__scene {
+    position: relative;
+  }
+
+  .par__champ {
+    display: none;
+  }
+
+  .par__cadre {
+    position: relative;
+  }
+
+  .par__legende h3 {
+    font-size: var(--step-3);
+    font-stretch: 82%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .par__legende p {
+    max-width: 40ch;
+    margin-top: var(--space-s);
+    color: var(--fg-muted);
+  }
+
+  .par__legendes {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .par__etapes {
+    display: none;
+  }
+
+  /* ---- L'appareil ------------------------------------------------------ */
+  .tel {
+    container-type: size;
+    width: min(100%, 23.5rem);
+    height: 45rem;
+    overflow: hidden;
+    border-radius: 2.6rem;
+    border: 0.55rem solid #0a2223;
+    background: #f5f9ec;
+    box-shadow:
+      0 2px 4px rgb(3 20 20 / 0.3),
+      0 2.5rem 4rem -1rem rgb(3 20 20 / 0.6);
+  }
+
+  .app {
+    /* Une unité = un pixel sur un écran de 355 × 560 */
+    --u: min(100cqw / 355, 100cqh / 560);
+    --encre: #0f2b2c;
+    --encre-2: #3d5755;
+    --clair: #f5f9ec;
+    --pousse: #dcefb4;
+    --soleil: #ffc629;
+    position: relative;
+    height: 100cqh;
+    color: var(--encre);
+    font-size: calc(16 * var(--u));
+    line-height: 1.32;
+    color-scheme: light;
+    --focus: #0f2b2c;
+  }
+
+  .app ::selection {
+    background: var(--soleil);
+  }
+
+  .vue {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    padding: calc(24 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));
+    background: var(--clair);
+  }
+
+  .vue__titre {
+    padding: 0;
+    font-size: calc(27 * var(--u));
+    font-weight: 650;
+    font-stretch: 86%;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .vue__titre--petit {
+    font-size: calc(19 * var(--u));
+    letter-spacing: -0.015em;
+  }
+
+  .vue__plein {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(12 * var(--u));
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .vue__plein legend {
+    margin-bottom: calc(14 * var(--u));
+  }
+
+  .app__go {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(60 * var(--u));
+    margin-top: auto;
+    padding: calc(12 * var(--u)) calc(20 * var(--u));
+    border-radius: calc(18 * var(--u));
+    background: var(--soleil);
+    font-size: calc(18 * var(--u));
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-align: left;
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      background var(--dur-1);
+  }
+
+  .app__second {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    min-height: calc(48 * var(--u));
+    padding-inline: calc(6 * var(--u));
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .app button:active,
+  .tuile:active,
+  .but:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .app__go:hover {
+      background: #ffd55e;
+    }
+
+    .app__second:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* Accueil */
+  .vue--accueil {
+    background: var(--pousse);
+  }
+
+  .app__marque {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    font-weight: 650;
+  }
+
+  .app__marque canvas {
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
+  }
+
+  .vue__geant {
+    margin-top: auto;
+    font-size: calc(62 * var(--u));
+    font-weight: 650;
+    font-stretch: 78%;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .vue__sous {
+    max-width: 24ch;
+    margin-bottom: calc(10 * var(--u));
+    font-size: calc(19 * var(--u));
+    line-height: 1.3;
+  }
+
+  .vue--accueil .app__go {
+    margin-top: 0;
+  }
+
+  /* Tuiles d'activité */
+  .tuiles {
+    display: grid;
+    flex: 1;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    gap: calc(10 * var(--u));
+    min-height: 0;
+  }
+
+  .tuile {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(18 * var(--u));
+    background: #173f40;
+    cursor: pointer;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .tuile canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  .tuile span {
+    position: absolute;
+    inset: auto calc(7 * var(--u)) calc(7 * var(--u));
+    padding: calc(7 * var(--u)) calc(11 * var(--u));
+    border-radius: calc(12 * var(--u));
+    background: var(--clair);
+    font-weight: 650;
+  }
+
+  .tuile input,
+  .but input,
+  .bascule input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .tuile:has(input:checked) {
+    box-shadow:
+      0 0 0 calc(3 * var(--u)) var(--clair),
+      0 0 0 calc(7 * var(--u)) var(--encre);
+  }
+
+  .tuile:has(input:checked) canvas {
+    transform: scale(1.16);
+  }
+
+  .tuile input:checked ~ span {
+    background: var(--soleil);
+  }
+
+  .tuile:has(input:focus-visible),
+  .but input:focus-visible + span,
+  .bascule input:focus-visible + span {
+    outline: 3px solid var(--encre);
+    outline-offset: 3px;
+  }
+
+  /* Surface */
+  .surface {
+    display: grid;
+  }
+
+  .surface__ha {
+    font-size: calc(32 * var(--u));
+    font-weight: 600;
+    font-stretch: 80%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .surface__ha b {
+    font-size: calc(92 * var(--u));
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+  }
+
+  .surface input {
+    appearance: none;
+    width: 100%;
+    height: calc(48 * var(--u));
+    margin: 0;
+    background: none;
+    cursor: grab;
+  }
+
+  .surface input::-webkit-slider-runnable-track {
+    height: calc(12 * var(--u));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--encre) var(--p, 36%), #cfdccb var(--p, 36%));
+  }
+
+  .surface input::-moz-range-track {
+    height: calc(12 * var(--u));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--encre) var(--p, 36%), #cfdccb var(--p, 36%));
+  }
+
+  .surface input::-webkit-slider-thumb {
+    appearance: none;
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    margin-top: calc(-14 * var(--u));
+    border: calc(5 * var(--u)) solid var(--encre);
+    border-radius: 50%;
+    background: var(--soleil);
+  }
+
+  .surface input::-moz-range-thumb {
+    width: calc(30 * var(--u));
+    height: calc(30 * var(--u));
+    border: calc(5 * var(--u)) solid var(--encre);
+    border-radius: 50%;
+    background: var(--soleil);
+  }
+
+  .surface__bornes {
+    display: flex;
+    justify-content: space-between;
+    font-size: calc(14 * var(--u));
+    color: var(--encre-2);
+  }
+
+  .buts {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: minmax(0, 1fr);
+    min-height: 0;
+    gap: calc(8 * var(--u));
+  }
+
+  .but {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .but span {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    height: 100%;
+    padding: calc(6 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(14 * var(--u));
+    background: #e6efd8;
+    font-weight: 600;
+    transition: background var(--dur-1);
+  }
+
+  .but input:checked + span {
+    background: var(--encre);
+    color: var(--clair);
+  }
+
+  /* Proposition */
+  .choix {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    min-height: 0;
+  }
+
+  .choix :global(.tech) {
+    display: grid;
+    grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr) auto;
+    gap: 0 calc(12 * var(--u));
+    align-items: center;
+    padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u));
+    border-radius: calc(16 * var(--u));
+    background: #e6efd8;
+    text-align: left;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .choix :global(.tech canvas) {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: calc(12 * var(--u));
+    background: #173f40;
+  }
+
+  .choix :global(.tech__nom) {
+    font-weight: 650;
+    line-height: 1.12;
+  }
+
+  .choix :global(.tech__cout) {
+    display: flex;
+    gap: 0.08em;
+    font-weight: 700;
+  }
+
+  .choix :global(.tech__cout i) {
+    font-style: normal;
+    opacity: 0.28;
+  }
+
+  .choix :global(.tech__cout i.on) {
+    opacity: 1;
+  }
+
+  .choix :global(.tech__raisons) {
+    display: none;
+  }
+
+  .choix :global(.tech[aria-pressed='true']) {
+    flex: 1;
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
+    min-height: 0;
+    gap: calc(8 * var(--u)) calc(12 * var(--u));
+    padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+    background: var(--encre);
+    color: var(--clair);
+  }
+
+  .choix :global(.tech[aria-pressed='true'] canvas) {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: calc(11 * var(--u));
+    background: #5c9f47;
+  }
+
+  .choix :global(.tech[aria-pressed='true'] .tech__nom) {
+    padding-left: calc(8 * var(--u));
+    font-size: calc(21 * var(--u));
+    font-stretch: 88%;
+    letter-spacing: -0.015em;
+  }
+
+  .choix :global(.tech[aria-pressed='true'] .tech__cout) {
+    padding-right: calc(8 * var(--u));
+    font-size: calc(19 * var(--u));
+    color: var(--soleil);
+  }
+
+  .choix :global(.tech[aria-pressed='true'] .tech__raisons) {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: calc(4 * var(--u));
+    padding-inline: calc(8 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+
+  .choix :global(.tech__raisons span) {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .choix :global(.tech__raisons span::before) {
+    content: '';
+    flex: none;
+    width: 0.7em;
+    height: 0.7em;
+    border: 2px solid var(--soleil);
+    border-radius: 50%;
+  }
+
+  .choix :global(.tech__raisons span.ok::before) {
+    background: var(--soleil);
+  }
+
+  /* Comprendre */
+  .fiche {
+    display: grid;
+    flex: 1 1 calc(210 * var(--u));
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: calc(14 * var(--u));
+    min-height: 0;
+  }
+
+  .fiche canvas {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: calc(16 * var(--u));
+    background: #5c9f47;
+  }
+
+  .fiche__quoi {
+    margin-top: calc(5 * var(--u));
+    color: var(--encre-2);
+  }
+
+  .bascule {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: calc(5 * var(--u));
+    margin: 0;
+    border: 0;
+    border-radius: calc(18 * var(--u));
+    background: #dbe6cf;
+  }
+
+  .bascule label {
+    position: relative;
+  }
+
+  .bascule span {
+    display: grid;
+    place-items: center;
+    min-height: calc(50 * var(--u));
+    border-radius: calc(14 * var(--u));
+    font-size: calc(19 * var(--u));
+    font-weight: 650;
+    transition: background var(--dur-2) var(--ease-out);
+  }
+
+  .bascule input:checked + span {
+    background: var(--encre);
+    color: var(--clair);
+  }
+
+  .bascule input[value='avec']:checked + span {
+    background: var(--soleil);
+    color: var(--encre);
+  }
+
+  .fiche__effet {
+    min-height: 3.9em;
+    font-size: calc(17 * var(--u));
+    font-weight: 500;
+  }
+
+  .fiche__cout {
+    margin-top: auto;
+    color: var(--encre-2);
+  }
+
+  .fiche__cout strong {
+    color: var(--encre);
+  }
+
+  .fiche__cout + .app__go {
+    margin-top: 0;
+  }
+
+  /* Décider */
+  .decisions {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: 1fr;
+    min-height: 0;
+    gap: calc(8 * var(--u));
+  }
+
+  .decision {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    min-height: calc(86 * var(--u));
+    padding: calc(10 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(18 * var(--u));
+    background: #e6efd8;
+    font-size: calc(15 * var(--u));
+    text-align: left;
+    transition:
+      background var(--dur-1),
+      transform var(--dur-1) var(--ease-out);
+  }
+
+  .decision :global(.ico) {
+    width: calc(30 * var(--u));
+    height: calc(30 * var(--u));
+  }
+
+  .decision strong {
+    display: block;
+    font-size: calc(20 * var(--u));
+    letter-spacing: -0.015em;
+  }
+
+  .decision[aria-pressed='true'] {
+    background: var(--soleil);
+  }
+
+  .vue__bilan {
+    min-height: 2.7em;
+    font-weight: 500;
+  }
+
+  .vue__bilan + .app__second {
+    margin-top: auto;
+  }
+
+  /* Recherche */
+  .recherche {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--u));
+    padding: calc(20 * var(--u)) calc(14 * var(--u)) 0;
+    background: var(--clair);
+  }
+
+  .recherche__barre {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    padding-left: calc(14 * var(--u));
+    border-radius: calc(16 * var(--u));
+    background: #e1ebd2;
+  }
+
+  .recherche__barre input {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(54 * var(--u));
+    border: 0;
+    outline: 0;
+    background: none;
+    caret-color: #0b6f64;
+    font-size: max(16px, calc(17 * var(--u)));
+  }
+
+  .recherche__barre:focus-within {
+    outline: 3px solid var(--encre);
+  }
+
+  .recherche__barre input::placeholder {
+    color: var(--encre-2);
+    opacity: 1;
+  }
+
+  .recherche__barre button {
+    display: grid;
+    place-items: center;
+    width: calc(50 * var(--u));
+    height: calc(50 * var(--u));
+  }
+
+  .recherche ul {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #8fb09a transparent;
+    padding-bottom: calc(14 * var(--u));
+  }
+
+  .recherche li button {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    width: 100%;
+    padding: calc(6 * var(--u));
+    border-radius: calc(14 * var(--u));
+    font-size: calc(14 * var(--u));
+    text-align: left;
+  }
+
+  .recherche li button:hover {
+    background: #e6efd8;
+  }
+
+  .recherche li canvas {
+    width: calc(52 * var(--u));
+    height: calc(52 * var(--u));
+    border-radius: calc(12 * var(--u));
+    background: #173f40;
+  }
+
+  .recherche li strong {
+    display: block;
+    font-size: calc(16 * var(--u));
+  }
+
+  .recherche > p {
+    padding: calc(12 * var(--u));
+  }
+
+  /* ---- Scène collante (avec JS) ---------------------------------------- */
+  :global(.js) .par__piste {
+    height: 560svh;
+  }
+
+  :global(.js) .par__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  :global(.js) .par__champ {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(.js) .par__cadre {
+    display: grid;
+    height: 100%;
+  }
+
+  :global(.js) .par__legendes {
+    display: grid;
+    gap: 0;
+  }
+
+  :global(.js) .par__legende {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1.25rem);
+    transition:
+      opacity 220ms var(--ease-out),
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s 220ms;
+  }
+
+  :global(.js) .par__legende:global(.est-la) {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 120ms, 120ms, 0s;
+  }
+
+  :global(.js) .vue {
+    visibility: hidden;
+    transform: translateX(100%);
+    transition:
+      transform 620ms var(--ease-out),
+      visibility 0s 620ms;
+  }
+
+  :global(.js) .vue:global(.est-passee) {
+    transform: translateX(-32%);
+  }
+
+  :global(.js) .vue:global(.est-la) {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  :global(.js) .vue:not(:global(.est-passee)) {
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .vue,
+    :global(.js) .par__legende {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    :global(.js) .par__cadre {
+      grid-template-columns: minmax(0, 5fr) auto minmax(0, 3.4fr);
+      gap: clamp(2rem, 5vw, 6rem);
+      align-items: center;
+    }
+
+    :global(.js) .par__texte {
+      display: grid;
+      gap: var(--space-l);
+    }
+
+    :global(.js) .tel {
+      width: auto;
+      height: min(47rem, calc(100svh - 5rem));
+      aspect-ratio: 0.5;
+    }
+
+    :global(.js) .par__legende {
+      align-self: end;
+    }
+
+    :global(.js) .par__etapes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.95rem;
+      font-size: var(--step--1);
+    }
+
+    .par__etapes button {
+      min-height: 2.25rem;
+      border-bottom: 2px solid transparent;
+      color: var(--fg-muted);
+      transition:
+        color var(--dur-1),
+        border-color var(--dur-2);
+    }
+
+    .par__etapes button:hover {
+      color: var(--fg);
+    }
+
+    .par__etapes button[aria-current='step'] {
+      border-color: #ffc629;
+      color: var(--fg);
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 899px) {
+    :global(.js) .par__cadre {
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 64svh);
+      padding-block: 1rem 0.75rem;
+    }
+
+    :global(.js) .tel {
+      grid-row: 3;
+      justify-self: center;
+      width: min(100%, 26rem);
+      height: 100%;
+      border-width: 0.35rem;
+      border-radius: 1.9rem;
+    }
+
+    .par__legende h3 {
+      font-size: 1.55rem;
+    }
+
+    :global(.js) .par__legende p {
+      display: none;
+    }
+
+    :global(.js) .par__etapes {
+      display: flex;
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+    }
+
+    .par__etapes li {
+      flex: 1;
+    }
+
+    .par__etapes button {
+      position: relative;
+      width: 100%;
+      height: 1.75rem;
+    }
+
+    .par__etapes button::before {
+      content: '';
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--fg);
+      opacity: 0.35;
+    }
+
+    .par__etapes button[aria-current='step']::before {
+      background: #ffc629;
+      opacity: 1;
+    }
+
+    .par__etapes span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Fenêtres basses : l'interface prend la place, le texte reste lisible. */
+  @media (min-width: 900px) and (max-height: 720px) {
+    :global(.js) .tel {
+      height: calc(100svh - 2rem);
+      aspect-ratio: 0.56;
+    }
+  }
+
+  @media (max-width: 899px) and (max-height: 720px) {
+    :global(.js) .par__cadre {
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 72svh);
+    }
+
+    .par__legende h3 {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Sans JS : les écrans se suivent, lisibles un par un. */
+  :global(html:not(.js)) .tel {
+    display: none;
+  }
+</style>
