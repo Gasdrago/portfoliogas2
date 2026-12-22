@@ -6,6 +6,19 @@
 const tel = (nom, style = '') => `<div class="tel" style="background-image:url(images/tel-${nom}.jpg);${style}"></div>`;
 const img = (nom, style = '') => `<div class="img" style="background-image:url(images/${nom}.jpg);${style}"></div>`;
 const rang = (n) => `<div class="rang" style="background-image:url(images/rang-${n}.jpg)"></div>`;
+/** Pictogramme en volume, posé sur la couleur de sa case (generer.mjs prépare l'image). */
+const pic = (nom, fond) => `<i class="pic" style="background-color:#${fond};background-image:url(images/pic-${nom}-${fond}.jpg)"></i>`;
+const BLEU = 'cfe0f7', JAUNE = 'ffc629', VERT = 'bfdf7a', CORAIL = 'ffd2c4', CLAIR = 'eef3ef';
+const etapes = ['Recherche', 'Objectif', 'Solution'];
+/** Ouverture d'une partie : un mot, une phrase, un objet. */
+const partie = (n, fond, objet, phrase) => ({
+  alt: `Partie « ${etapes[n]} » : ${phrase.replaceAll('&nbsp;', ' ')}`,
+  html: `<section class="partie" style="background:#${fond}">${pic(objet, fond)}
+        <h2 class="geant">${etapes[n]}</h2>
+        <p class="corps">${phrase}</p>
+        <ol class="fil">${etapes.map((e, i) => `<li${i === n ? ' class="ici"' : ''}>${e}</li>`).join('')}</ol>
+      </section>`,
+});
 const cote = (p) => (p * 0.75).toFixed(2);
 
 export const planches = ({ icones, reperes }) => {
@@ -39,25 +52,37 @@ export const planches = ({ icones, reperes }) => {
       </section>`,
     },
     {
+      alt: 'Le projet en une planche. Recherche : quatre rencontres, trois freins. Objectif : faire comprendre et donner envie. Solution : un parcours qui part de la ferme.',
+      html: `<section class="clair">
+        <h2 class="titre" style="left:110px;top:90px;width:1700px">De la rencontre à la&nbsp;décision.</h2>
+        <div class="chemin">
+          <div style="background:#${BLEU}">${pic('loupe', BLEU)}<h3>Recherche</h3><p>Quatre rencontres, trois freins&nbsp;relevés.</p></div>
+          <div style="background:#${JAUNE}">${pic('cible', JAUNE)}<h3>Objectif</h3><p>Faciliter la compréhension et l’intérêt, pour permettre&nbsp;l’adoption.</p></div>
+          <div style="background:#${VERT}">${pic('robot', VERT)}<h3>Solution</h3><p>Un parcours qui part de la ferme, puis propose la&nbsp;machine.</p></div>
+        </div>
+      </section>`,
+    },
+    partie(0, BLEU, 'loupe', 'Comprendre le sujet, puis aller voir ceux qui le&nbsp;vivent.'),
+    {
       alt: 'Carte du problème : accompagner, agriculteur et technologie numérique, avec leurs ramifications.',
       html: `<section class="clair">
-        <h2 class="titre" style="left:110px;top:100px;width:1500px">Trois mots à éclaircir. On commence par celui du milieu.</h2>
+        <h2 class="titre" style="left:110px;top:90px;width:1500px">Trois mots à éclaircir. On commence par celui du milieu.</h2>
         <div class="mots">
-          <div><h3>Accompagner</h3><ul><li>Numériquement</li><li>Physiquement</li><li>Par l’expérience</li></ul></div>
-          <div class="vif"><h3>Agriculteur</h3><ul><li>Seul ou en groupe</li><li>Indépendant ou non</li><li>Avec quel budget</li></ul></div>
-          <div><h3>Technologie numérique</h3><ul><li>Tracteurs autoguidés</li><li>Robot de traite</li><li>Intelligence artificielle</li></ul></div>
+          <div style="background:#${BLEU}">${pic('panneau', BLEU)}<h3>Accompagner</h3><ul><li>Numériquement</li><li>Physiquement</li><li>Par l’expérience</li></ul></div>
+          <div style="background:#${JAUNE}">${pic('laitue', JAUNE)}<h3>Agriculteur</h3><ul><li>Seul ou en groupe</li><li>Indépendant ou non</li><li>Avec quel budget</li></ul></div>
+          <div style="background:#${CORAIL}">${pic('robot', CORAIL)}<h3>Technologie numérique</h3><ul><li>Tracteurs autoguidés</li><li>Robot de traite</li><li>Intelligence artificielle</li></ul></div>
         </div>
       </section>`,
     },
     {
-      alt: 'Quatre rencontres : Adel, Bao Anh, Mustafa et Sandra, avec leur métier.',
+      alt: 'Quatre rencontres : Adel, Bao Anh, Mustafa et Sandra, avec leur métier et un objet qui le représente.',
       html: `<section class="clair">
-        <h2 class="titre" style="left:110px;top:100px;width:1300px">Quatre rencontres avant le premier&nbsp;écran.</h2>
+        <h2 class="titre" style="left:110px;top:90px;width:1700px">Quatre rencontres avant le premier&nbsp;écran.</h2>
         <div class="gens">
-          <div><h3>Adel</h3><p>Conseiller et ingénieur agronome, 15&nbsp;ans d’expérience. La&nbsp;Chaudronnerie.</p></div>
-          <div><h3>Bao Anh</h3><p>Ingénieur et designer. La&nbsp;Chaudronnerie.</p></div>
-          <div><h3>Mustafa</h3><p>Maraîcher, 57&nbsp;ans. Ancien professeur de sport, dans l’agriculture depuis 7&nbsp;ans.</p></div>
-          <div><h3>Sandra</h3><p>Marchande indépendante, 50&nbsp;ans. Dans le métier depuis toute jeune.</p></div>
+          <div>${pic('epi', BLEU)}<h3>Adel</h3><p>Conseiller et ingénieur agronome, 15&nbsp;ans d’expérience. La&nbsp;Chaudronnerie.</p></div>
+          <div>${pic('crayon', VERT)}<h3>Bao Anh</h3><p>Ingénieur et designer. La&nbsp;Chaudronnerie.</p></div>
+          <div>${pic('laitue', JAUNE)}<h3>Mustafa</h3><p>Maraîcher, 57&nbsp;ans. Ancien professeur de sport, dans l’agriculture depuis 7&nbsp;ans.</p></div>
+          <div>${pic('cagette', CORAIL)}<h3>Sandra</h3><p>Marchande indépendante, 50&nbsp;ans. Dans le métier depuis toute jeune.</p></div>
         </div>
         ${rang(1)}
       </section>`,
@@ -106,34 +131,35 @@ export const planches = ({ icones, reperes }) => {
     {
       alt: 'Trois freins relevés : la réticence, la méconnaissance, l’endettement.',
       html: `<section class="nuit">
-        <h2 class="titre" style="left:110px;top:100px;width:1700px">Trois freins. Un sujet de conduite du&nbsp;changement.</h2>
-        <div class="lignes trois">
-          <div><h3>La réticence</h3><p>Des réserves face au numérique, qui vont parfois jusqu’au&nbsp;rejet.</p></div>
-          <div><h3>La méconnaissance</h3><p>Trop peu d’information sur les outils qui&nbsp;existent.</p></div>
-          <div><h3>L’endettement</h3><p>Une technologie de pointe engage souvent sur le long&nbsp;terme.</p></div>
+        <h2 class="titre" style="left:110px;top:90px;width:1700px">Trois freins. Un sujet de conduite du&nbsp;changement.</h2>
+        <div class="cartes">
+          <div style="background:#${VERT}">${pic('barriere', VERT)}<h3>La réticence</h3><p>Des réserves face au numérique, qui vont parfois jusqu’au&nbsp;rejet.</p></div>
+          <div style="background:#${BLEU}">${pic('question', BLEU)}<h3>La méconnaissance</h3><p>Trop peu d’information sur les outils qui&nbsp;existent.</p></div>
+          <div style="background:#${CORAIL}">${pic('pieces', CORAIL)}<h3>L’endettement</h3><p>Une technologie de pointe engage souvent sur le long&nbsp;terme.</p></div>
         </div>
       </section>`,
     },
+    partie(1, JAUNE, 'cible', 'Transformer trois freins en une question à laquelle on peut&nbsp;répondre.'),
     {
       alt: 'La question recentrée : « Comment faciliter la compréhension et l’intérêt des technologies numériques, pour permettre leur adoption ? » et trois objectifs.',
       html: `<section class="vert">
         <h2 class="grand" style="left:110px;top:120px;width:1640px">Comment faciliter la compréhension et l’intérêt des technologies numériques, pour permettre leur adoption&nbsp;?</h2>
-        <div class="colonnes" style="bottom:110px">
-          <div><h3>Rendre l’information accessible</h3></div>
-          <div><h3>La rendre facile à comprendre</h3></div>
-          <div><h3>Accompagner du début à la fin</h3></div>
+        <div class="buts">
+          <div style="background:#${VERT}">${pic('livre', VERT)}<h3>Rendre l’information accessible</h3></div>
+          <div style="background:#${BLEU}">${pic('ampoule', BLEU)}<h3>La rendre facile à&nbsp;comprendre</h3></div>
+          <div style="background:#${CORAIL}">${pic('panneau', CORAIL)}<h3>Accompagner du début à la&nbsp;fin</h3></div>
         </div>
       </section>`,
     },
     {
       alt: 'Le postulat : choisir un tracteur comme on choisit un ordinateur, en demandant conseil, en regardant des vidéos et en comparant.',
       html: `<section class="jaune">
-        <h2 class="geant" style="left:110px;top:110px;width:1700px;font-size:176px">Choisir un tracteur, comme on choisit un&nbsp;ordinateur.</h2>
-        <p class="corps" style="left:114px;top:600px;width:1300px">Un étudiant qui change d’ordinateur a trois réflexes. Un agriculteur peut avoir les mêmes, si quelqu’un traduit la&nbsp;technique.</p>
-        <div class="colonnes" style="bottom:110px">
-          <div><h3>Demander quel produit est fait pour&nbsp;lui</h3></div>
-          <div><h3>Regarder des vidéos qui&nbsp;expliquent</h3></div>
-          <div><h3>Comparer pour trouver le plus&nbsp;adapté</h3></div>
+        <h2 class="geant" style="left:110px;top:90px;width:1700px;font-size:160px">Choisir un tracteur, comme on choisit un&nbsp;ordinateur.</h2>
+        <p class="corps" style="left:114px;top:416px;width:1300px">Un étudiant qui change d’ordinateur a trois réflexes. Un agriculteur peut avoir les mêmes, si quelqu’un traduit la&nbsp;technique.</p>
+        <div class="buts">
+          <div style="background:#${CLAIR}">${pic('bulle', CLAIR)}<h3>Demander quel produit est fait pour&nbsp;lui</h3></div>
+          <div style="background:#${CLAIR}">${pic('lecture', CLAIR)}<h3>Regarder des vidéos qui&nbsp;expliquent</h3></div>
+          <div style="background:#${CLAIR}">${pic('balance', CLAIR)}<h3>Comparer pour trouver le plus&nbsp;adapté</h3></div>
         </div>
       </section>`,
     },
@@ -158,6 +184,7 @@ export const planches = ({ icones, reperes }) => {
         </div>
       </section>`,
     },
+    partie(2, VERT, 'robot', 'Un parcours sur téléphone, qui part de la ferme avant de parler&nbsp;machine.'),
     {
       alt: 'Le parti pris : « Ne rien vendre. Aider à décider. », dans l’objectif de la caméra du tracteur.',
       html: `<section class="plein sombre">${img('film-081')}
@@ -248,13 +275,15 @@ export const planches = ({ icones, reperes }) => {
       </section>`,
     },
     {
-      alt: 'Chaque frein du terrain et la réponse qu’il reçoit dans le parcours.',
-      html: `<section class="vert">
-        <h2 class="titre" style="left:110px;top:100px;width:1500px">Trois freins, trois&nbsp;réponses.</h2>
-        <div class="lignes quatre">
-          <div><h3>La réticence</h3><p class="cite">«&nbsp;Je n’utilise pas du tout de technologie.&nbsp;»</p><p>Partir de la ferme, pas de l’outil. Trois questions simples, posées en&nbsp;images.</p></div>
-          <div><h3>La méconnaissance</h3><p class="cite">«&nbsp;Cela dépendrait de son utilisation et de son&nbsp;coût.&nbsp;»</p><p>Montrer l’effet dans un champ, sans puis avec, au lieu d’une fiche&nbsp;technique.</p></div>
-          <div><h3>L’endettement</h3><p class="cite">«&nbsp;Ils passent leur vie à rembourser leur&nbsp;dette.&nbsp;»</p><p>Annoncer l’investissement d’emblée, et faire de «&nbsp;pas maintenant&nbsp;» une vraie&nbsp;réponse.</p></div>
+      alt: 'De la recherche à la solution, frein par frein. Réticence : partir de la ferme. Méconnaissance : montrer l’effet dans un champ. Endettement : annoncer l’investissement et accepter « pas maintenant ».',
+      html: `<section class="clair">
+        <div class="tableau">
+          <h2>Recherche</h2><h2>Objectif</h2><h2>Solution</h2>
+          ${[
+            ['barriere', 'La réticence', '«&nbsp;Je n’utilise pas du tout de technologie.&nbsp;»', 'panneau', 'Accompagner du début à la&nbsp;fin', 'Partir de la ferme, pas de l’outil. Trois questions simples, posées en&nbsp;images.'],
+            ['question', 'La méconnaissance', '«&nbsp;Cela dépendrait de son utilisation et de son&nbsp;coût.&nbsp;»', 'ampoule', 'La rendre facile à&nbsp;comprendre', 'Montrer l’effet dans un champ, sans puis avec, au lieu d’une fiche&nbsp;technique.'],
+            ['pieces', 'L’endettement', '«&nbsp;Ils passent leur vie à rembourser leur&nbsp;dette.&nbsp;»', 'livre', 'Rendre l’information accessible', 'Annoncer l’investissement d’emblée, et faire de «&nbsp;pas maintenant&nbsp;» une vraie&nbsp;réponse.'],
+          ].map(([a, frein, mot, b, but, rep]) => `<div style="background:#${BLEU}">${pic(a, BLEU)}<div><h3>${frein}</h3><p>${mot}</p></div></div><div style="background:#${JAUNE}">${pic(b, JAUNE)}<h3>${but}</h3></div><div style="background:#${VERT}"><p>${rep}</p></div>`).join('\n          ')}
         </div>
       </section>`,
     },
