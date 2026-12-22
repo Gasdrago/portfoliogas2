@@ -24,6 +24,7 @@ for (const v of vues) {
   await page.goto(url, { waitUntil: 'load' });
   await page.addStyleTag({
     content: `
+      .par__scene::before { display: none !important; }
       .par__texte { position: absolute !important; left: -999rem; }
       .js .par__cadre { grid-template-columns: auto !important; justify-content: center; }
       .js .tel { height: min(46rem, calc(100svh - 7rem)) !important; }

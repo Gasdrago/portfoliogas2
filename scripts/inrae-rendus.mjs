@@ -11,10 +11,11 @@ const lister = (d) => (existsSync(`${source}/${d}`) ? readdirSync(`${source}/${d
 const nomDe = (f) => f.replace(/\.\w+$/, '');
 
 // Film : une image par cran de défilement.
-for (const [de, vers, qualite] of [['film-l', 'l', 58], ['film-p', 'p', 56]]) {
+// Les dernières images, déjà dans la lentille, ne sont pas jouées (voir film.ts).
+for (const [de, vers, qualite, n] of [['film-l', 'l', 58, 82], ['film-p', 'p', 56, 63]]) {
   const cible = dossier(`public/media/inrae/${vers}`);
   await Promise.all(
-    lister(de).map((f) => sharp(`${source}/${de}/${f}`).webp({ quality: qualite, effort: 5 }).toFile(`${cible}/${nomDe(f)}.webp`)),
+    lister(de).slice(0, n).map((f) => sharp(`${source}/${de}/${f}`).webp({ quality: qualite, effort: 5 }).toFile(`${cible}/${nomDe(f)}.webp`)),
   );
 }
 

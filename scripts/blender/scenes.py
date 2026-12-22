@@ -53,8 +53,8 @@ def vignes(xs, y0=-4, y1=22):
 
 
 def s_tracteur():
-    terre(0.41)
-    salades([k * 1.84 + r * 0.41 for k in range(-4, 5) for r in (-1, 0, 1)], -5, 16)
+    # Dans le blé, entre les deux passages de roues que la caméra suit.
+    champ_ble(5.5, -2.6, 15, 3600, [(-1.35, -0.5), (0.5, 1.35)])
     poser(tracteur(), (0, 1.4, 0), (0, 0, 180))
     haie(26, 70, 3, ech=0.9)
     return ((-2.9, -4.6, 1.75), (0.0, 0.7, 1.28), 47)
@@ -218,7 +218,7 @@ def f_terre():
 
 
 def f_pre():
-    pre(9000, 4.6, -3.2, 3.2)
+    pre(2800, 4.2, -2.8, 2.8)
     return None
 
 
