@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { Project } from '@/data/projects';
 import { href } from '@/lib/url';
 import { EXEMPLE, PHOTO } from '@/scripts/pli/deplier';
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const oiseau3d = await getImage({ src: oiseau, width: 596, format: 'webp', quality: 88 });
+const bonjour = 'Bonjour, je suis Pli, l’IA qui suit votre courrier. Qu’est-ce qui vous arrive ?';
 const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est abîmé et je pars demain'];
 ---
 
@@ -20,14 +20,14 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
   data-centre
   data-surface="light"
   data-base={href('media/laposte/')}
-  data-oiseau={oiseau3d.src}
 >
   <script is:inline>
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('est-anime');
   </script>
-  <div class="centre__scene" aria-hidden="true">
+  <div class="centre__scene">
     <Image class="centre__fixe" src={machine} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 900px) 62vw, 100vw" loading="lazy" />
-    <canvas></canvas>
+    <canvas aria-hidden="true"></canvas>
+    <div class="bulle" data-bulle><p data-parole aria-live="polite">{bonjour}</p></div>
   </div>
 
   <div class="centre__etapes">
@@ -101,7 +101,11 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
 
     <div class="etape etape--demo" data-etape id="demo">
       <div class="feuille feuille--demo">
-        <h2>À vous d’écrire.</h2>
+        <h2>Racontez à Pli.</h2>
+        <div class="compagnon">
+          <Image src={oiseau} alt="" width={150} loading="lazy" />
+          <p data-parole aria-live="polite">{bonjour}</p>
+        </div>
         <noscript>La démonstration a besoin de JavaScript.</noscript>
         <form novalidate>
           <label for="pli-demande">Votre situation, avec vos mots</label>
@@ -133,7 +137,8 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
         <div class="recu" data-recu>
           <p class="recu__vide">Pli affichera ici ce qu’il a préparé, avant que vous signiez.</p>
           <div class="recu__corps">
-            <ol role="list" data-actions aria-live="polite"></ol>
+            <p class="consigne" data-consigne></p>
+            <ol role="list" data-actions></ol>
             <div class="signature">
               <button type="button" class="bouton" data-signer>Signer le pli</button>
               <p data-signe role="status"></p>
@@ -148,6 +153,7 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
                 <text x="100" y="120" class="cachet__date" data-cachet-date></text>
               </svg>
             </div>
+            <button type="button" class="bouton bouton--suite" data-suite>Trois jours plus tard</button>
           </div>
         </div>
         <p id="pli-note" class="note">
@@ -397,6 +403,74 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
   }
 
   /* ---- Démonstration ---- */
+  /* Ce que dit l'oiseau : posé au-dessus de sa tête, à l'endroit que donne la scène. */
+  .bulle {
+    display: none;
+  }
+
+  .est-pret .bulle {
+    display: block;
+    position: absolute;
+    left: var(--x, 80%);
+    bottom: calc(100% - var(--y, 40%) + 1.1rem);
+    width: clamp(11.5rem, 19vw, 18rem);
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% 0;
+    transition: opacity 0.25s var(--ease-out), visibility 0.25s;
+  }
+
+  .est-pret .bulle.est-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .bulle p {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0.9rem 1.1rem;
+    border-radius: 1rem;
+    background: var(--papier);
+    color: var(--bleu);
+    box-shadow: 0 1rem 2rem -1rem rgb(110 60 0 / 0.55);
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: pretty;
+    transform-origin: 50% 100%;
+  }
+
+  .bulle::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: calc(50% + var(--pointe, 0px));
+    width: 1.5rem;
+    height: 0.9rem;
+    translate: -50% 0;
+    background: var(--papier);
+    clip-path: polygon(0 0, 100% 0, 38% 100%);
+  }
+
+  .compagnon {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: center;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .compagnon :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .est-anime .compagnon {
+    display: none;
+  }
+
   .feuille--demo {
     width: min(100%, 31rem);
   }
@@ -489,17 +563,47 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
     gap: 0.9rem;
   }
 
-  .recu ol {
-    display: grid;
-    gap: 0.55rem;
+  .consigne {
+    font-weight: 600;
   }
 
-  .recu ol :global(li) {
+  .recu ol {
+    display: grid;
+    gap: 0.15rem;
+    margin-inline: -0.6rem;
+  }
+
+  .recu ol :global(button) {
+    width: 100%;
+    padding: 0.35rem 0.6rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s var(--ease-out);
     display: grid;
     grid-template-columns: 1.7rem minmax(0, 1fr);
     column-gap: 0.7rem;
     align-items: start;
     line-height: 1.3;
+  }
+
+  .recu ol :global(button:hover) {
+    background: rgb(255 204 0 / 0.35);
+  }
+
+  .recu ol :global(button[aria-expanded='true']) {
+    background: var(--jaune);
+  }
+
+  .recu ol :global(.pourquoi) {
+    padding: 0.3rem 0.6rem 0.6rem 3rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--bleu);
   }
 
   .recu ol :global(svg) {
@@ -534,8 +638,14 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
     color: var(--teinte);
   }
 
-  /* Sur grand écran, le détail se lit sur le pli en 3D ; ici, on garde l'essentiel. */
   @media (min-width: 900px) {
+    .est-pret .recu ol :global(.pourquoi) {
+      display: none;
+    }
+  }
+
+  /* Sur grand écran, le détail se lit sur le pli en 3D ; ici, on garde l'essentiel. */
+  @media (min-width: 1200px) {
     .est-pret .recu ol :global(.detail) {
       position: absolute;
       width: 1px;
@@ -563,7 +673,17 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
     min-height: 7.6rem;
   }
 
-  .est-signe [data-signer] {
+  .est-signe [data-signer],
+  .recu:not(.est-signe) .bouton--suite {
+    display: none;
+  }
+
+  .bouton--suite {
+    justify-self: start;
+    margin-top: 0.4rem;
+  }
+
+  .bouton--suite[hidden] {
     display: none;
   }
 
@@ -638,6 +758,17 @@ const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est a
     .feuille {
       width: 100%;
       gap: 0.6rem;
+    }
+
+    .est-pret .bulle {
+      width: 42vw;
+    }
+
+    .bulle p {
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.8rem;
+      font-size: 0.95rem;
+      line-height: 1.25;
     }
 
     /* La machine reste visible au-dessus du formulaire. */
