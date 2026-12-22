@@ -1,4 +1,5 @@
 import { reducedMotion } from '../motion';
+import { planche } from './planche';
 
 /**
  * Le cahier s'anime au défilement. Chaque scène [data-scene] reçoit --p (0 → 1) ;
@@ -86,78 +87,6 @@ const feuilles = (el: HTMLElement): { mesure: () => number; applique: (p: number
   };
 };
 
-/* ---- Manette : le défilement choisit l'image du rendu Blender ------------- */
-const IMAGES = 96;
-const film = (el: HTMLElement): ((p: number) => void) => {
-  const canvas = el.querySelector('canvas')!;
-  const g = canvas.getContext('2d')!;
-  const etiquette = el.querySelector<HTMLElement>('[data-etiquette]')!;
-  const parties = Array.from(el.querySelectorAll<HTMLElement>('[data-partie]'));
-  const images: (HTMLImageElement | undefined)[] = new Array(IMAGES);
-  const ordre: number[] = [];
-  for (let s = 16; s >= 1; s /= 2) for (let i = 0; i < IMAGES; i += s) if (!ordre.includes(i)) ordre.push(i);
-  let cible = 0;
-  let trace = '';
-
-  const dessiner = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let i = -1;
-    for (let d = 0; d < IMAGES && i < 0; d++) i = images[cible - d] ? cible - d : images[cible + d] ? cible + d : -1;
-    if (i < 0) return;
-    const cle = `${i}/${w}/${h}`;
-    if (cle === trace) return;
-    trace = cle;
-    if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
-    if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
-    const im = images[i]!;
-    // Calée en bas à gauche : l'étiquette doit toujours recouvrir la légende d'origine.
-    const k = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
-    const ih = im.naturalHeight * k;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(im, 0, canvas.height - ih, im.naturalWidth * k, ih);
-    const u = (im.naturalWidth * k) / dpr / 960;
-    etiquette.style.left = `${16 * u}px`;
-    etiquette.style.bottom = `${2 * u}px`;
-    etiquette.style.width = `${478 * u}px`;
-    etiquette.style.height = `${138 * u}px`;
-    canvas.classList.add('est-pret');
-  };
-
-  const charger = async () => {
-    for (let n = ordre.shift(); n !== undefined; n = ordre.shift()) {
-      const im = new Image();
-      im.src = `${el.dataset.base}${String(n).padStart(3, '0')}.webp`;
-      const i = n;
-      await im.decode().then(
-        () => (images[i] = im),
-        () => undefined,
-      );
-      if (Math.abs(i - cible) < 17) dessiner();
-    }
-  };
-  new IntersectionObserver(
-    (e, obs) => {
-      if (!e.some((x) => x.isIntersecting)) return;
-      obs.disconnect();
-      for (let k = 0; k < 4; k++) void charger();
-    },
-    { rootMargin: '150% 0px' },
-  ).observe(el);
-  window.addEventListener('resize', dessiner);
-
-  return (p) => {
-    const q = clamp((p - 0.04) / 0.9);
-    cible = Math.round(q * (IMAGES - 1));
-    dessiner();
-    const s = q * 8;
-    const partie = s < 1.5 ? -1 : s < 3.85 ? 0 : s < 5.8 ? 1 : s < 7.3 ? 2 : 3;
-    etiquette.classList.toggle('est-posee', partie >= 0);
-    parties.forEach((x, i) => x.classList.toggle('est-active', i === Math.max(0, partie)));
-  };
-};
-
 export const initScenes = (): void => {
   const racine = document.querySelector<HTMLElement>('[data-cahier]');
   if (!racine || reducedMotion()) return;
@@ -166,7 +95,7 @@ export const initScenes = (): void => {
   const scenes: Scene[] = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]')).map((el) => {
     const type = el.dataset.scene;
     if (type === 'feuilles') return { el, p: NaN, ...feuilles(el) };
-    const extra = type === 'couverture' ? couverture(el) : type === 'film' ? film(el) : undefined;
+    const extra = type === 'couverture' ? couverture(el) : type === 'eclate' ? planche(el) : undefined;
     return {
       el,
       p: NaN,

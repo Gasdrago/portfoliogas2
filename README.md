@@ -62,6 +62,7 @@ src/
 public/
   cv/              CV PDF
   media/           vidéo d'ambiance compressée
+scripts/manette/   modèle 3D de la manette en pièces détachées (source de public/media/idf/eclate/manette.glb)
 sources/           originaux non publiés (vidéos brutes, visuels écartés)
 ```
 
