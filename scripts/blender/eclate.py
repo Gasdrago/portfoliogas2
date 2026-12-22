@@ -353,7 +353,7 @@ for f in range(N):
         y = {"bague": -0.050, "joint": -0.0445, "vitre": -0.0435, "fut": -0.0230, "capteur": 0, "boitier": 0.014}.get(k, 0)
         m = o.matrix_world
         for bout, z in (("h", 1), ("b", -1)):
-            v = world_to_camera_view(s, cam, m @ (Vector((0, y, z * RAYON[k])) if forme == "l" else Vector((z * RAYON[k], y, 0))))
+            v = world_to_camera_view(s, cam, m @ Vector((0, y, z * RAYON[k])))
             r[k + "-" + bout] = [round(v.x, 4), round(1 - v.y, 4)]
     reperes.append(r)
     ch = f"{dossier}/{f:03d}.png"

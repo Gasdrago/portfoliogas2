@@ -107,6 +107,7 @@ const pieces = [
     inset: 0;
     width: 100%;
     height: 100%;
+    transform-origin: 50% 0;
     opacity: 0;
   }
 
@@ -142,7 +143,7 @@ const pieces = [
     position: absolute;
     top: 0;
     left: 0;
-    font-size: clamp(0.8125rem, 0.6rem + 0.5vw, 1.125rem);
+    font-size: clamp(0.8125rem, 0.57rem + 1vw, 1.125rem);
     font-weight: 600;
     line-height: 1.1;
     white-space: nowrap;
@@ -177,11 +178,11 @@ const pieces = [
     }
 
     .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) p {
-      max-width: none;
+      max-width: 38rem;
       padding: 1rem 1.25rem;
       border-radius: 1rem;
       background: var(--marine);
-      font-size: 0.9375rem;
+      font-size: clamp(0.9375rem, 0.75rem + 0.8vw, 1.125rem);
     }
   }
 </style>

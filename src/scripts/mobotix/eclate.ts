@@ -1,4 +1,4 @@
-import { clamp, smooth } from '../recit/outils';
+import { clamp, lerp, smooth } from '../recit/outils';
 import { montrer, scene } from '../recit/scene';
 import { creerSuite, echelle } from '../recit/suite';
 
@@ -24,12 +24,22 @@ export const initEclate = (): void =>
     let reperes: Reperes = [];
     let dernier = 0;
 
+    // Sur téléphone, l'image remonte quand un texte s'affiche dessous.
+    let [s, dy] = [1, 0];
+    const cadrer = (t: number) => {
+      if (nom === 'l') return;
+      const e = 1 - smooth(t, 0.1, 0.2) + smooth(t, 0.34, 0.46) * (1 - smooth(t, 0.64, 0.74)) + smooth(t, 0.9, 0.98);
+      s = lerp(1, 0.92, e);
+      dy = -0.09 * canvas.clientHeight * e;
+      canvas.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+    };
+
     const legender = (i: number, a: number) => {
       const r = reperes[Math.round(i)];
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      const k = echelle(w, h, f.w, f.h, f.zoom);
-      const [ox, oy] = [(w - f.w * k) / 2, (h - f.h * k) / 2];
+      const k = echelle(w, h, f.w, f.h, f.zoom) * s;
+      const [ox, oy] = [(w - f.w * k) / 2, (h * s - f.h * k) / 2 + dy];
       pieces.forEach((p, rang) => {
         const id = p.dataset.ePiece!;
         const trait = traits.get(id)!;
@@ -62,6 +72,7 @@ export const initEclate = (): void =>
       const i = clamp((p - 0.05) / 0.87) * (f.n - 1);
       suite.dessiner(i);
       const t = i / (f.n - 1);
+      cadrer(t);
       montrer(temps[0], 1 - smooth(t, 0.12, 0.2), -40 * smooth(t, 0.12, 0.2));
       montrer(temps[1], smooth(t, 0.46, 0.53) * (1 - smooth(t, 0.7, 0.75)), 30 * (1 - smooth(t, 0.46, 0.53)));
       montrer(temps[2], smooth(t, 0.92, 0.99), 40 * (1 - smooth(t, 0.92, 0.99)));
