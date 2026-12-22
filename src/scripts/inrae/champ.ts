@@ -1,6 +1,7 @@
 import type { Tech } from './catalogue';
-import { VARIANTES, hash, stamp, type Plante } from './dessin';
-import { ajuster, boucle, clamp, distRect, lerp, palier, pointeur, smooth, type Rect } from './outils';
+import { hash, poser, surImage, type Plante } from './dessin';
+import { scene as sceneUrl } from './scenes';
+import { ajuster, boucle, clamp, distRect, lerp, pointeur, smooth, type Rect } from './outils';
 
 /**
  * Le champ de la solution : vu du ciel, il se replante selon l'activité,
@@ -26,10 +27,10 @@ export interface Zones {
 }
 
 const forme: Record<Plante, { pas: number; taille: number; jeu: number; tourne: number }> = {
-  salade: { pas: 1, taille: 1, jeu: 0.12, tourne: 6.28 },
-  ble: { pas: 0.72, taille: 1.45, jeu: 0.3, tourne: 0.5 },
-  vigne: { pas: 0.62, taille: 1.02, jeu: 0.1, tourne: 0.4 },
-  herbe: { pas: 0.95, taille: 0.82, jeu: 0.95, tourne: 6.28 },
+  salade: { pas: 0.98, taille: 1.04, jeu: 0.1, tourne: 0.5 },
+  ble: { pas: 0.6, taille: 1.3, jeu: 0.3, tourne: 0.4 },
+  vigne: { pas: 0.8, taille: 1.05, jeu: 0.08, tourne: 0.12 },
+  herbe: { pas: 1.5, taille: 1, jeu: 1.2, tourne: 0.6 },
 };
 
 interface Vache {
@@ -53,6 +54,20 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
   let pause = 0;
   let vaches: Vache[] = [];
   let cle = '';
+  const sols = (['sol-terre', 'sol-pre'] as const).map((nom) => {
+    const im = new Image();
+    im.src = sceneUrl(nom);
+    return im;
+  });
+
+  /** Sol photographié, cadré comme `object-fit: cover`. */
+  const etaler = (g: CanvasRenderingContext2D, im: HTMLImageElement, w: number, h: number, a: number) => {
+    if (a < 0.01 || !im.complete || !im.naturalWidth) return;
+    const k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    g.globalAlpha = a;
+    g.drawImage(im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+    g.globalAlpha = 1;
+  };
 
   const maille = (ha: number, w: number) => {
     const k = clamp(Math.log10(Math.max(1, ha)) / 3);
@@ -107,10 +122,14 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
     const route = (a: number) =>
       axe + amp * cell * (0.8 * Math.sin(a / (cell * 1.9)) + 0.28 * Math.sin(a / (cell * 0.83) + 1.3));
 
+    const vert = etat.plante === 'herbe' ? onde : ancienne === 'herbe' && onde < 1 ? 1 - onde : 0;
+    etaler(g, sols[0], w, h, 1);
+    etaler(g, sols[1], w, h, vert);
+
     // Planches de culture
     if (etat.plante !== 'herbe' || onde < 1) {
       const f = etat.plante === 'herbe' ? 1 - onde : ancienne === 'herbe' ? onde : 1;
-      g.fillStyle = `rgb(9 38 38 / ${0.4 * f})`;
+      g.fillStyle = `rgb(18 10 5 / ${0.34 * f})`;
       for (let k = Math.floor(-axe / cell); axe + (k - 1) * cell < travers; k++) {
         const c = axe + k * cell - cell * 0.32;
         if (z.couche) g.fillRect(0, c, w, cell * 0.64);
@@ -193,7 +212,8 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
           const co = Math.cos(rot) * dpr;
           const si = Math.sin(rot) * dpr;
           g.setTransform(co, si, -si, co, x * dpr, y * dpr);
-          g.drawImage(stamp(plante, Math.floor(h2 * VARIANTES), palier(s * dpr)), -s / 2, -s / 2, s, s);
+          // Une salade rouge de temps en temps.
+          poser(g, plante, h1 > 0.96 ? 7 : Math.floor(h2 * 7), s, dpr);
           g.setTransform(dpr, 0, 0, dpr, 0, 0);
           g.globalAlpha = 1;
 
@@ -222,7 +242,7 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
     if (effet === 'passage' && presence > 0 && front > 0) {
       g.lineCap = 'butt';
       g.lineWidth = Math.max(3, cell * 0.2);
-      g.strokeStyle = `rgb(6 27 27 / ${0.6 * presence * (1 - efface)})`;
+      g.strokeStyle = `rgb(12 7 4 / ${0.6 * presence * (1 - efface)})`;
       g.setLineDash([Math.max(3, cell * 0.09), Math.max(2, cell * 0.06)]);
       for (const c of [-1, 1]) {
         g.beginPath();
@@ -299,7 +319,7 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
         g.rotate(v.a + Math.sin(t * 1.4 + i) * 0.03);
         const s = T * n;
         const nom = affichee?.id === 'collier' && presence > 0.5 && etat.avec ? 'collier' : 'vache';
-        g.drawImage(stamp(nom, nom === 'collier' ? 0 : i % 3, 256), -s / 2, -s / 2, s, s);
+        poser(g, nom, nom === 'collier' ? 0 : i % 3, s, dpr);
         g.restore();
       });
     } else cle = '';
@@ -338,7 +358,7 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
         g.rotate((z.couche ? Math.PI / 2 : 0) + pente);
         // Sans la technologie, c'est l'ancien tracteur qui passe.
         const nom = effet === 'passage' && derive > 0.5 ? 'ancien' : affichee.id;
-        g.drawImage(stamp(nom, 0, 256), -M / 2, -M / 2, M, M);
+        poser(g, nom, 0, M, dpr);
         g.restore();
       } else if (affichee.id !== 'collier') {
         // Sans : l'étable à la place du robot ; pas de capteur ni de station.
@@ -348,7 +368,7 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
         g.save();
         g.globalAlpha = la;
         g.translate(poste[0], poste[1]);
-        g.drawImage(stamp(traite && derive > 0.5 ? 'etable' : affichee.id, 0, 256), -M / 2, -M / 2, M, M);
+        poser(g, traite && derive > 0.5 ? 'etable' : affichee.id, 0, M, dpr);
         g.restore();
         if (!traite) {
           const p = (t * 0.35) % 1;
@@ -364,6 +384,8 @@ export const creerChamp = (scene: HTMLElement, canvas: HTMLCanvasElement, zones:
 
   const b = boucle(scene, dessiner);
   window.addEventListener('resize', b.redessiner);
+  surImage(b.redessiner);
+  sols.forEach((im) => im.addEventListener('load', b.redessiner));
 
   return {
     regler(suite: Partial<Etat>) {

@@ -1,0 +1,249 @@
+---
+/**
+ * Ouverture de l'étude de cas INRAE : un plan-séquence rendu sous Blender,
+ * avancé par le défilement. Du ciel au rang, du rang à la machine, puis dans
+ * l'objectif de sa caméra. Les paroles du terrain y répondent au « non ».
+ */
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const titre = ['Technologies', 'à portée', 'de main'];
+const image = (serie: string, n: number) => href(`media/inrae/${serie}/${String(n).padStart(3, '0')}.webp`);
+
+// Début et fin de chaque parole, en part du film.
+const paroles = [
+  {
+    de: 0.2,
+    a: 0.38,
+    texte: 'Je ne suis pas pour le numérique.',
+    qui: 'Mustafa, maraîcher, 57 ans',
+  },
+  {
+    de: 0.42,
+    a: 0.58,
+    texte: 'Être agriculteur, c’est garder le contact physique avec la nature.',
+    qui: 'Mustafa',
+  },
+  {
+    de: 0.62,
+    a: 0.8,
+    texte: 'C’est un sujet vaste mais, dans l’absolu, ce serait une erreur de dire non.',
+    qui: 'Adel, conseiller et ingénieur agronome',
+    long: true,
+  },
+];
+---
+
+<header class="film" data-film data-film-base={href('media/inrae/')} data-surface="dark">
+  <div class="film__scene" data-film-scene>
+    <div class="film__image">
+      <picture>
+        <source media="(max-aspect-ratio: 9/10)" srcset={image('p', 0)} />
+        <img src={image('l', 0)} alt="" width="1280" height="720" fetchpriority="high" />
+      </picture>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+
+    <div class="film__titre container" data-film-titre>
+      <nav class="film__fil t-meta" aria-label="Fil d’Ariane">
+        <a class="link link--quiet" href={href('projets/')}>Projets</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.index} — {project.client}</span>
+      </nav>
+      <div>
+        <h1>
+          <span class="sr-only">{project.client} — </span>
+          {titre.map((l) => <span class="film__ligne">{l} </span>)}
+        </h1>
+        <p class="film__question">{project.question}</p>
+      </div>
+    </div>
+
+    <div class="film__paroles">
+      {
+        paroles.map((p) => (
+          <figure class:list={['film__parole container', { 'film__parole--long': p.long }]} data-film-parole data-de={p.de} data-a={p.a}>
+            <blockquote>« {p.texte} »</blockquote>
+            <figcaption>{p.qui}</figcaption>
+          </figure>
+        ))
+      }
+      <div class="film__these" data-film-parole data-de="0.95" data-a="2">
+        <p class="film__gros">Ne rien vendre. Aider à décider.</p>
+        <p>
+          On peut garder les mains dans la terre et choisir la machine qui aide. C’est ce que ce projet dessine.
+        </p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .film {
+    position: relative;
+    background: #0d1d17;
+    color: #fff;
+  }
+
+  .film__scene {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .film__image {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .film__image img,
+  .film__image canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .film__image canvas {
+    opacity: 0;
+  }
+
+  .film__image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(9 22 16 / 0.72), rgb(9 22 16 / 0) 26%),
+      linear-gradient(to top, rgb(9 22 16 / 0.82), rgb(9 22 16 / 0.5) 34%, rgb(9 22 16 / 0) 66%);
+    opacity: var(--voile, 1);
+  }
+
+  .film__titre {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    min-height: 100svh;
+    gap: var(--space-l);
+    padding-block: calc(var(--header-h) + var(--space-m)) clamp(1.75rem, 6svh, 4rem);
+  }
+
+  .film h1 {
+    font-size: clamp(3.4rem, min(1rem + 11.4vw, 23svh), 13rem);
+    font-weight: 600;
+    font-stretch: 76%;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+  }
+
+  .film__ligne {
+    display: block;
+  }
+
+  .film__question {
+    max-width: 34ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .film__paroles {
+    display: grid;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl);
+  }
+
+  .film__parole {
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .film blockquote,
+  .film__gros {
+    margin: 0;
+    max-width: 17ch;
+    font-size: clamp(2.3rem, min(0.8rem + 5.4vw, 12svh), 6.6rem);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .film .film__parole--long blockquote {
+    max-width: 21ch;
+    font-size: clamp(2rem, min(0.8rem + 4.1vw, 9svh), 5rem);
+  }
+
+  .film figcaption {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  .film__these {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    padding-inline: var(--gutter);
+    text-align: center;
+  }
+
+  .film__gros {
+    text-shadow: 0 0 2rem rgb(9 22 16 / 0.6);
+  }
+
+  .film__these p:last-child {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    text-shadow: 0 0 1rem rgb(9 22 16 / 0.9);
+    line-height: 1.4;
+  }
+
+  /* Le film : une scène collante, les paroles se relaient. */
+  .film:global(.est-anime) {
+    height: 640svh;
+  }
+
+  .film:global(.est-anime) .film__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .film:global(.est-anime) .film__image {
+    height: 100%;
+  }
+
+  .film:global(.est-anime) .film__paroles {
+    padding: 0;
+  }
+
+  .film:global(.est-anime) [data-film-parole] {
+    position: absolute;
+    inset: auto 0 0;
+    padding-bottom: clamp(1.75rem, 7svh, 4.5rem);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .film:global(.est-anime) .film__these {
+    inset: 0;
+    align-content: center;
+    padding-block: 0;
+  }
+
+</style>
+
+<script>
+  import { initFilm } from '@/scripts/inrae/film';
+  initFilm();
+</script>

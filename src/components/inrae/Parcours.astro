@@ -6,6 +6,7 @@
  */
 import Icone from './Icone.astro';
 import { catalogue, recommander, type Tech } from '@/scripts/inrae/catalogue';
+import { scene } from '@/scripts/inrae/scenes';
 
 const etapes = [
   {
@@ -34,9 +35,9 @@ const etapes = [
   },
   {
     nom: 'Comprendre',
-    titre: 'Voir plutôt que lire.',
+    titre: 'Voir ce qu’elle voit. Garder ce qui compte.',
     texte:
-      'La fiche d’origine expliquait la technologie par six pictogrammes et un schéma numéroté. Un geste les remplace : le même champ, sans, puis avec.',
+      'La fiche d’origine expliquait la technologie par six pictogrammes et un schéma numéroté. Un geste les remplace : le même champ, sans, puis avec. Et une ligne que personne n’écrit jamais : ce qui reste entre les mains de l’agriculteur.',
   },
   {
     nom: 'Décider',
@@ -75,10 +76,11 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
 
 <section class="par" id="solution" data-parcours data-surface="dark" aria-labelledby="solution-titre">
   <div class="par__intro container">
-    <h2 id="solution-titre">La solution, posée dans un champ.</h2>
+    <h2 id="solution-titre">La machine passe. La main reste.</h2>
     <p>
-      Même concept, même parcours, interface redessinée en 2026 pour le portfolio. Répondez dans l’écran ou défilez : le
-      champ suit vos réponses. Les données sont fictives.
+      Une réponse à Mustafa : l’outil ne demande pas d’aimer le numérique, il dit ce que chaque machine change, et ce
+      qu’elle laisse. Répondez dans l’écran ou défilez, le champ suit. Interface redessinée en 2026 pour le portfolio,
+      données fictives.
     </p>
   </div>
 
@@ -115,7 +117,8 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
           <div class="app">
             <!-- 1. Accueil -->
             <div class="vue vue--accueil" data-par-vue="0">
-              <p class="app__marque"><canvas data-dessin="salade" aria-hidden="true"></canvas>À portée de main</p>
+              <img class="accueil__fond" src={scene('accueil')} alt="" width="760" height="1200" loading="lazy" decoding="async" />
+              <p class="app__marque">À portée de main</p>
               <p class="vue__geant">Parlons de votre ferme.</p>
               <p class="vue__sous">Trois questions, puis des équipements qui lui ressemblent.</p>
               <button type="button" class="app__go" data-par-aller="1">Commencer <Icone nom="fleche" /></button>
@@ -133,7 +136,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
                     activites.map(([nom, dessin]) => (
                       <label class="tuile">
                         <input type="radio" name="par-activite" value={nom} checked={nom === 'Maraîchage'} />
-                        <canvas data-dessin={dessin} data-motif="rang" aria-hidden="true" />
+                        <img src={scene(dessin)} alt="" width="560" height="640" loading="lazy" decoding="async" />
                         <span>{nom}</span>
                       </label>
                     ))
@@ -174,7 +177,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
                 {
                   depart.map((t, i) => (
                     <button type="button" class="tech" data-tech={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                      <canvas data-dessin={t.id} aria-hidden="true" />
+                      <img src={scene(t.id)} alt="" width="960" height="720" loading="lazy" decoding="async" />
                       <span class="tech__nom">{t.nom}</span>
                       <span class="tech__cout" aria-label={`Investissement ${['faible', 'moyen', 'élevé'][t.cout - 1]}`}>
                         {[1, 2, 3].map((n) => <i class:list={{ on: n <= t.cout }}>€</i>)}
@@ -192,7 +195,15 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
             <!-- 5. Comprendre -->
             <div class="vue" data-par-vue="4">
               <div class="fiche">
-                <canvas data-dessin={depart[0].id} data-par-image aria-hidden="true"></canvas>
+                <div class="fiche__image" data-par-image data-tech-image={depart[0].id}>
+                  <img src={scene(depart[0].id)} alt="" width="960" height="720" decoding="async" data-par-photo />
+                  <div class="oeil" data-par-oeil hidden>
+                    <img alt="" width="960" height="720" decoding="async" />
+                    <svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+                    <p>Vu par la caméra</p>
+                  </div>
+                  <p class="fiche__cout">Investissement <strong data-par-cout>élevé</strong></p>
+                </div>
                 <div>
                   <p class="vue__titre" data-par-nom>{depart[0].nom}</p>
                   <p class="fiche__quoi" data-par-quoi>{depart[0].quoi}</p>
@@ -204,7 +215,10 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
                 <label><input type="radio" name="par-avec" value="avec" /><span>Avec</span></label>
               </fieldset>
               <p class="fiche__effet" data-par-effet aria-live="polite">{depart[0].sans}</p>
-              <p class="fiche__cout">Investissement <strong data-par-cout>élevé</strong></p>
+              <p class="fiche__reste">
+                <Icone nom="main" />
+                <span><strong>Ce qui reste entre vos mains</strong> <span data-par-reste>{depart[0].reste}</span></span>
+              </p>
               <button type="button" class="app__go" data-par-aller="5">Décider <Icone nom="fleche" /></button>
             </div>
 
@@ -240,7 +254,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
                   [...toutes.values()].map((t) => (
                     <li data-mots={`${t.nom} ${t.quoi} ${t.activite}`.toLowerCase()}>
                       <button type="button" data-par-trouver={t.id} data-activite={t.activite}>
-                        <canvas data-dessin={t.id} aria-hidden="true" />
+                        <img src={scene(t.id)} alt="" width="960" height="720" loading="lazy" decoding="async" />
                         <span>
                           <strong>{t.nom}</strong>
                           {t.activite}
@@ -308,6 +322,26 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
 
   .par__cadre {
     position: relative;
+  }
+
+  /* Le texte se lit sur la terre, le blé ou l'herbe. */
+  :global(.js) .par__scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgb(14 20 12 / 0.86), rgb(14 20 12 / 0.6) 30%, rgb(14 20 12 / 0) 46%);
+    pointer-events: none;
+  }
+
+  :global(.js) .par__cadre {
+    z-index: 2;
+  }
+
+  @media (max-width: 899px) {
+    :global(.js) .par__scene::before {
+      background: linear-gradient(rgb(14 20 12 / 0.88), rgb(14 20 12 / 0.7) 16%, rgb(14 20 12 / 0) 30%);
+    }
   }
 
   .par__legende h3 {
@@ -455,7 +489,8 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
 
   /* Accueil */
   .vue--accueil {
-    background: var(--pousse);
+    isolation: isolate;
+    background: #d9cdb8;
   }
 
   .app__marque {
@@ -465,13 +500,28 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     font-weight: 650;
   }
 
-  .app__marque canvas {
-    width: calc(34 * var(--u));
-    height: calc(34 * var(--u));
+  .accueil__fond {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .vue--accueil .vue__sous {
+    font-weight: 550;
+    margin-bottom: auto;
+  }
+
+  .vue--accueil .app__second {
+    justify-content: center;
+    border-radius: calc(18 * var(--u));
+    background: var(--clair);
   }
 
   .vue__geant {
-    margin-top: auto;
     font-size: calc(62 * var(--u));
     font-weight: 650;
     font-stretch: 78%;
@@ -508,7 +558,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     transition: transform var(--dur-1) var(--ease-out);
   }
 
-  .tuile canvas {
+  .tuile img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -544,7 +594,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
       0 0 0 calc(7 * var(--u)) var(--encre);
   }
 
-  .tuile:has(input:checked) canvas {
+  .tuile:has(input:checked) img {
     transform: scale(1.16);
   }
 
@@ -676,11 +726,11 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     transition: transform var(--dur-1) var(--ease-out);
   }
 
-  .choix :global(.tech canvas) {
+  .choix :global(.tech img) {
     width: 100%;
     aspect-ratio: 1;
+    object-fit: cover;
     border-radius: calc(12 * var(--u));
-    background: #173f40;
   }
 
   .choix :global(.tech__nom) {
@@ -717,14 +767,12 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     color: var(--clair);
   }
 
-  .choix :global(.tech[aria-pressed='true'] canvas) {
+  .choix :global(.tech[aria-pressed='true'] img) {
     grid-column: 1 / -1;
     aspect-ratio: auto;
     height: 100%;
     min-height: 0;
-    object-fit: contain;
     border-radius: calc(11 * var(--u));
-    background: #5c9f47;
   }
 
   .choix :global(.tech[aria-pressed='true'] .tech__nom) {
@@ -776,13 +824,90 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     min-height: 0;
   }
 
-  .fiche canvas {
+  .fiche__image {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: calc(16 * var(--u));
+    background: #2f2219;
+  }
+
+  .fiche__image img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 0;
-    object-fit: contain;
+    object-fit: cover;
+  }
+
+  /* L'œil de la machine : l'image s'ouvre comme un diaphragme. */
+  .oeil {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(0% at 62% 40%);
+    transition: clip-path 700ms var(--ease-out);
+  }
+
+  .oeil:global(.est-ouvert) {
+    clip-path: circle(100% at 62% 40%);
+  }
+
+  .oeil svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .oeil p,
+  .fiche__cout {
+    position: absolute;
+    left: calc(8 * var(--u));
+    padding: calc(4 * var(--u)) calc(9 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: var(--encre);
+    color: var(--clair);
+    font-size: calc(14 * var(--u));
+    font-weight: 600;
+  }
+
+  .oeil p {
+    top: calc(8 * var(--u));
+    background: var(--soleil);
+    color: var(--encre);
+  }
+
+  .fiche__cout {
+    bottom: calc(8 * var(--u));
+    font-weight: 500;
+  }
+
+  .fiche__reste {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(12 * var(--u));
+    align-items: center;
+    min-height: calc(66 * var(--u));
+    padding: calc(10 * var(--u)) calc(14 * var(--u));
     border-radius: calc(16 * var(--u));
-    background: #5c9f47;
+    background: var(--pousse);
+    font-size: calc(16 * var(--u));
+    line-height: 1.25;
+  }
+
+  .fiche__reste :global(.ico) {
+    width: calc(30 * var(--u));
+    height: calc(30 * var(--u));
+  }
+
+  .fiche__reste strong {
+    display: block;
+    font-size: calc(14 * var(--u));
+    font-weight: 650;
+  }
+
+  .fiche__reste + .app__go {
+    margin-top: 0;
   }
 
   .fiche__quoi {
@@ -825,22 +950,9 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
   }
 
   .fiche__effet {
-    min-height: 3.9em;
-    font-size: calc(17 * var(--u));
+    min-height: 2.65em;
+    font-size: calc(16.5 * var(--u));
     font-weight: 500;
-  }
-
-  .fiche__cout {
-    margin-top: auto;
-    color: var(--encre-2);
-  }
-
-  .fiche__cout strong {
-    color: var(--encre);
-  }
-
-  .fiche__cout + .app__go {
-    margin-top: 0;
   }
 
   /* Décider */
@@ -963,11 +1075,11 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     background: #e6efd8;
   }
 
-  .recherche li canvas {
-    width: calc(52 * var(--u));
+  .recherche li img {
+    width: calc(60 * var(--u));
     height: calc(52 * var(--u));
+    object-fit: cover;
     border-radius: calc(12 * var(--u));
-    background: #173f40;
   }
 
   .recherche li strong {
@@ -1187,6 +1299,10 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
   }
 
   /* Sans JS : les écrans se suivent, lisibles un par un. */
+  :global(html:not(.js)) .par__cadre {
+    padding-bottom: var(--space-2xl);
+  }
+
   :global(html:not(.js)) .tel {
     display: none;
   }

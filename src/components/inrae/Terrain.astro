@@ -11,8 +11,7 @@ import etal from '@/assets/crops/inrae-sandra-etal.jpg';
 const suite = [
   { photo: halle, alt: 'Le grand hall industriel de La Chaudronnerie, à Montreuil, avec ses ponts roulants jaunes.', grand: true },
   {
-    texte: 'C’est un sujet vaste mais, dans l’absolu, ce serait une erreur de dire non.',
-    qui: 'Adel',
+    nom: 'Adel',
     profil: 'Conseiller et ingénieur agronome, 15 ans d’expérience. La Chaudronnerie.',
   },
   { photo: facade, alt: 'Façade en brique des Chaudronneries de Montreuil.', bas: true },
@@ -23,8 +22,7 @@ const suite = [
   },
   { photo: serre, alt: 'Mustafa, maraîcher, penché sur un rang de jeunes salades sous serre.', grand: true },
   {
-    texte: 'Être agriculteur, c’est garder le contact physique avec la nature.',
-    qui: 'Mustafa',
+    nom: 'Mustafa',
     profil: 'Maraîcher, 57 ans. Ancien professeur de sport, dans l’agriculture depuis 7 ans.',
   },
   { photo: plant, alt: 'Deux mains se passent un jeune plant pendant l’entretien.', bas: true },
@@ -68,6 +66,11 @@ const suite = [
                   loading="lazy"
                 />
               </figure>
+            ) : s.nom ? (
+              <div class="ter__nom">
+                <p>{s.nom}</p>
+                <p>{s.profil}</p>
+              </div>
             ) : (
               <figure class:list={['ter__mot', { 'ter__mot--long': s.long }]}>
                 <blockquote>« {s.texte} »</blockquote>
@@ -162,6 +165,28 @@ const suite = [
     margin: 0;
   }
 
+  .ter__nom {
+    display: grid;
+    align-content: center;
+    gap: var(--space-s);
+    width: min(74vw, 26rem);
+  }
+
+  .ter__nom p:first-child {
+    font-size: var(--step-5, var(--step-4));
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .ter__nom p:last-child {
+    max-width: 26ch;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    color: var(--fg-muted);
+  }
+
   .ter__mot--long {
     width: min(84vw, 40rem);
   }
@@ -190,7 +215,7 @@ const suite = [
     display: none;
     width: 100%;
     height: clamp(5rem, 14svh, 8.5rem);
-    background: #173f40;
+    background: #2f2219;
   }
 
   @media (max-width: 767px) {

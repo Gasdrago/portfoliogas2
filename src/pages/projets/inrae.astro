@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import CaseStudy from '@/layouts/CaseStudy.astro';
 import Figure from '@/components/Figure.astro';
-import Ouverture from '@/components/inrae/Ouverture.astro';
+import Film from '@/components/inrae/Film.astro';
 import Terrain from '@/components/inrae/Terrain.astro';
 import Parcours from '@/components/inrae/Parcours.astro';
 import { decks, slide, getProject } from '@/data/projects';
@@ -89,7 +89,7 @@ const reprises = [
 ---
 
 <CaseStudy slug={project.slug} surface="dark" frameBg="#ffffff">
-  <Ouverture slot="hero" project={project} />
+  <Film slot="hero" project={project} />
 
   <section class="fiche-projet container" aria-label="Le projet en bref">
     <p class="fiche-projet__resume">

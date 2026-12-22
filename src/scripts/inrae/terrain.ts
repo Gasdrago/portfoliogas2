@@ -1,5 +1,5 @@
-import { VARIANTES, hash, stamp } from './dessin';
-import { ajuster, avancement, boucle, palier } from './outils';
+import { hash, poser } from './dessin';
+import { ajuster, avancement, boucle } from './outils';
 import { reducedMotion } from '../motion';
 
 /** Bande de terrain : défilement vertical converti en travelling latéral. */
@@ -39,15 +39,15 @@ export const initTerrain = (): void => {
       const s = cell * 0.96;
       g.save();
       g.translate(x, y);
-      g.rotate(hash(i, 1) * 6.28 + Math.sin(t + i) * 0.04);
-      g.drawImage(stamp('salade', Math.floor(hash(i, 2) * VARIANTES), palier(s * dpr)), -s / 2, -s / 2, s, s);
+      g.rotate(hash(i, 1) * 0.6 + Math.sin(t + i) * 0.03);
+      poser(g, 'salade', hash(i, 3) > 0.93 ? 7 : Math.floor(hash(i, 2) * 7), s, dpr);
       g.restore();
     }
     const T = h * 1.02;
     g.save();
     g.translate(tx, y);
     g.rotate(Math.PI / 2);
-    g.drawImage(stamp('tracteur', 0, 256), -T / 2, -T / 2, T, T);
+    poser(g, 'tracteur', 0, T, dpr);
     g.restore();
   });
 };

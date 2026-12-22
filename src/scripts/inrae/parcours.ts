@@ -1,6 +1,6 @@
 import { catalogue, cultures, recommander, type Activite, type Priorite, type Proposition } from './catalogue';
 import { creerChamp } from './champ';
-import { paint } from './dessin';
+import { oeil, scene } from './scenes';
 import { avancement, clamp, type Rect } from './outils';
 import { reducedMotion } from '../motion';
 
@@ -20,7 +20,7 @@ export const initParcours = (): void => {
   const tous = <T extends HTMLElement>(s: string) => Array.from(racine.querySelectorAll<T>(s));
 
   const piste = un('[data-par-piste]');
-  const scene = un('[data-par-scene]');
+  const plateau = un('[data-par-scene]');
   const texte = un('[data-par-texte]');
   const ecran = un('[data-par-ecran]');
   const vues = tous('[data-par-vue]');
@@ -31,10 +31,8 @@ export const initParcours = (): void => {
   const boutonChercher = un('[data-par-chercher]');
   const radios = (nom: string) => tous<HTMLInputElement>(`input[name="${nom}"]`);
 
-  tous<HTMLCanvasElement>('canvas[data-dessin]').forEach(paint);
-
   const boite = (el: HTMLElement): Rect => {
-    const o = scene.getBoundingClientRect();
+    const o = plateau.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
   };
@@ -42,8 +40,8 @@ export const initParcours = (): void => {
   const mesurer = () => {
     const t = boite(texte);
     const e = boite(ecran);
-    const w = scene.clientWidth;
-    const h = scene.clientHeight;
+    const w = plateau.clientWidth;
+    const h = plateau.clientHeight;
     const couche = window.innerWidth < 900;
     const libre = couche
       ? { x: 0, y: t.y + t.h, w, h: Math.max(40, e.y - t.y - t.h) }
@@ -55,9 +53,9 @@ export const initParcours = (): void => {
   const oublier = () => (zonesEnCache = null);
   window.addEventListener('resize', oublier);
   void document.fonts.ready.then(oublier);
-  new ResizeObserver(oublier).observe(scene);
+  new ResizeObserver(oublier).observe(plateau);
 
-  const champ = creerChamp(scene, un<HTMLCanvasElement>('[data-par-champ]'), zones);
+  const champ = creerChamp(plateau, un<HTMLCanvasElement>('[data-par-champ]'), zones);
 
   // ---- Réponses ----------------------------------------------------------
   let activite: Activite = 'Maraîchage';
@@ -76,13 +74,48 @@ export const initParcours = (): void => {
     un('[data-par-nom]').textContent = choisie.nom;
     un('[data-par-quoi]').textContent = choisie.quoi;
     un('[data-par-cout]').textContent = NIVEAUX[choisie.cout - 1];
-    const image = un<HTMLCanvasElement>('[data-par-image]');
-    image.dataset.dessin = choisie.id;
-    paint(image);
+    un('[data-par-reste]').textContent = choisie.reste;
+    un('[data-par-image]').dataset.techImage = choisie.id;
+    un<HTMLImageElement>('[data-par-photo]').src = scene(choisie.id);
+    remplirOeil();
     remplirEffet();
   };
 
+  // ---- Vue par la caméra : ce qu'elle détecte, projeté sur le rendu -------
+  const vueCamera = un('[data-par-oeil]');
+  const tracer = (nom: string, attributs: Record<string, string | number>) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', nom);
+    Object.entries(attributs).forEach(([k, v]) => e.setAttribute(k, String(v)));
+    return e;
+  };
+  const remplirOeil = () => {
+    const o = oeil(choisie.id);
+    vueCamera.hidden = !o;
+    if (!o) return;
+    vueCamera.querySelector('img')!.src = o.src;
+    const y = (v: number) => v * 0.75;
+    const jaune = '#ffc629';
+    const formes: SVGElement[] = [];
+    for (const t of o.reperes.traces) {
+      const points = t.map(([a, b]) => `${a},${y(b)}`).join(' ');
+      formes.push(
+        tracer('polyline', { points, fill: 'none', stroke: '#0f2b2c', 'stroke-width': 1.7, 'stroke-linecap': 'round' }),
+        tracer('polyline', { points, fill: 'none', stroke: jaune, 'stroke-width': 0.9, 'stroke-linecap': 'round', class: 'oeil__trace' }),
+      );
+    }
+    for (const p of o.reperes.points) {
+      if (p.genre === 'plant') formes.push(tracer('circle', { cx: p.x, cy: y(p.y), r: p.r * 0.86, fill: 'none', stroke: '#f5f9ec', 'stroke-width': 0.45 }));
+      else {
+        const r = p.r * 1.3;
+        const d = `M${p.x - r} ${y(p.y) - r}L${p.x + r} ${y(p.y) + r}M${p.x + r} ${y(p.y) - r}L${p.x - r} ${y(p.y) + r}`;
+        formes.push(tracer('path', { d, stroke: jaune, 'stroke-width': 1.1, 'stroke-linecap': 'round' }));
+      }
+    }
+    vueCamera.querySelector('svg')!.replaceChildren(...formes);
+  };
+
   const remplirEffet = () => {
+    vueCamera.classList.toggle('est-ouvert', avec);
     un('[data-par-effet]').textContent = avec ? choisie.avec : choisie.sans;
     radios('par-avec').forEach((r) => (r.checked = (r.value === 'avec') === avec));
   };
@@ -100,10 +133,9 @@ export const initParcours = (): void => {
     b.className = 'tech';
     b.dataset.tech = t.id;
     b.setAttribute('aria-pressed', String(t.id === choisie.id));
-    const image = document.createElement('canvas');
-    image.dataset.dessin = t.id;
-    image.setAttribute('aria-hidden', 'true');
-    paint(image);
+    const image = document.createElement('img');
+    image.src = scene(t.id);
+    image.alt = '';
     const cout = span('tech__cout');
     cout.setAttribute('role', 'img');
     cout.setAttribute('aria-label', `Investissement ${NIVEAUX[t.cout - 1]}`);

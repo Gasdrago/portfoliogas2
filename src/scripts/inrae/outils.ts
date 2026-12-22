@@ -38,9 +38,6 @@ export const ajuster = (canvas: HTMLCanvasElement) => {
   return { w, h, g, dpr };
 };
 
-/** Taille de tampon la plus proche au-dessus de la taille affichée. */
-export const palier = (px: number): number => (px <= 64 ? 64 : px <= 128 ? 128 : 256);
-
 /**
  * Boucle d'animation active seulement quand la scène est à l'écran.
  * En mouvement réduit, une image est dessinée à chaque appel de `redessiner`.

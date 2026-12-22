@@ -19,6 +19,8 @@ export interface Tech {
   effet: Effet;
   sans: string;
   avec: string;
+  /** Ce que la technologie ne prend pas : la réponse au « non » du terrain. */
+  reste: string;
 }
 
 export const cultures: Record<Activite, { plante: Plante; de: string }> = {
@@ -44,6 +46,7 @@ const station: Tech = {
   effet: 'alerte',
   sans: 'La météo du canton, la même pour toutes les parcelles.',
   avec: 'Les coins du champ à surveiller aujourd’hui sont signalés.',
+  reste: 'Lire le ciel, et décider de sortir ou non.',
 };
 
 const capteur: Tech = {
@@ -56,6 +59,7 @@ const capteur: Tech = {
   effet: 'alerte',
   sans: 'Tout le champ se ressemble. Il faut aller voir partout.',
   avec: 'Le champ indique lui-même les endroits où aller.',
+  reste: 'Y aller, et toucher la terre pour trancher.',
 };
 
 export const catalogue: Record<Activite, Tech[]> = {
@@ -70,6 +74,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'passage',
       sans: 'La trajectoire dérive : des plants sont couchés, d’autres traités deux fois.',
       avec: 'La caméra suit le rang. Le tracteur reste dans son passage.',
+      reste: 'Le volant, le pas de travail et le dernier mot.',
     },
     { ...capteur, minHa: 5 },
     station,
@@ -85,6 +90,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'passage',
       sans: 'Un outil tiré au tracteur dérive et couche des salades.',
       avec: 'Le robot enjambe le rang et ne touche pas aux salades.',
+      reste: 'Planter, goûter, récolter.',
     },
     {
       id: 'irrigation',
@@ -96,6 +102,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'eau',
       sans: 'Tout le champ reçoit la même eau, même les plants qui n’ont pas soif.',
       avec: 'Seuls les plants qui ont soif sont arrosés.',
+      reste: 'Le seuil, et la vanne qu’on ferme à la main.',
     },
     station,
   ],
@@ -110,6 +117,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'traite',
       sans: 'Tout le troupeau attend son tour, à heure fixe.',
       avec: 'Chaque vache vient quand elle le souhaite. Les autres pâturent.',
+      reste: 'La visite au troupeau, à votre heure.',
     },
     {
       id: 'collier',
@@ -121,6 +129,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'alerte',
       sans: 'Une vache va mal. Laquelle ? Il faut toutes les observer.',
       avec: 'Celle qui a changé de comportement est signalée.',
+      reste: 'L’approcher, l’examiner, la soigner.',
     },
     station,
   ],
@@ -135,6 +144,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       effet: 'passage',
       sans: 'Au tracteur, entre deux rangs serrés, le moindre écart touche les ceps.',
       avec: 'Le robot passe au-dessus du rang et garde ses distances.',
+      reste: 'La taille, les vendanges, le vin.',
     },
     capteur,
     station,
