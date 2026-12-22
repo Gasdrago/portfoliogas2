@@ -1,11 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import CaseStudy from '@/layouts/CaseStudy.astro';
-import Figure from '@/components/Figure.astro';
 import Film from '@/components/inrae/Film.astro';
 import Terrain from '@/components/inrae/Terrain.astro';
 import Parcours from '@/components/inrae/Parcours.astro';
-import { decks, slide, getProject } from '@/data/projects';
+import { getProject } from '@/data/projects';
 import case1 from '@/assets/crops/inrae-story-1.jpg';
 import case2 from '@/assets/crops/inrae-story-2.jpg';
 import case3 from '@/assets/crops/inrae-story-3.jpg';
@@ -16,8 +15,6 @@ import case7 from '@/assets/crops/inrae-story-7.jpg';
 import case8 from '@/assets/crops/inrae-story-8.jpg';
 
 const project = getProject('inrae');
-const s = (n: number) => slide(decks.inrae, n);
-const lb = 'inrae';
 
 const faits = [
   ['Client', project.client],
@@ -64,28 +61,6 @@ const cases = [
   { src: case8, texte: 'Le champ se porte mieux.', alt: 'La machine travaille parmi des fleurs souriantes, l’agriculteur la regarde.' },
 ];
 
-const reprises = [
-  {
-    n: 26,
-    alt: 'Accueil d’origine : « Bienvenue sur INRAE » en grand sur une photographie aérienne de rangs de cultures.',
-    titre: 'L’accueil saluait, il ne demandait rien.',
-    texte:
-      'Le titre passait sur le tracteur et le menu se perdait dans la photo. L’image aérienne était la bonne idée : elle est devenue le champ lui-même, qui réagit.',
-  },
-  {
-    n: 31,
-    alt: 'Questionnaire d’origine : curseur de surface et cases à cocher pour l’activité principale.',
-    titre: 'Le questionnaire ressemblait à un formulaire.',
-    texte: 'Les questions étaient justes, elles sont restées. Leur forme a changé : une image à toucher, un curseur qui se voit dans le paysage.',
-  },
-  {
-    n: 33,
-    alt: 'Fiche produit d’origine : description, photo, avis, pictogrammes et schéma en cinq étapes.',
-    titre: 'La fiche disait tout, d’un coup.',
-    texte:
-      'Description, avis, pictogrammes, schéma, vidéo : tout avait le même poids. La nouvelle fiche répond à une seule question, qu’est-ce que ça change chez moi ?',
-  },
-];
 ---
 
 <CaseStudy slug={project.slug} surface="dark" frameBg="#ffffff">
@@ -172,22 +147,6 @@ const reprises = [
 
   <Parcours />
 
-  <section class="reprises" data-theme="inrae-light" data-surface="light" aria-labelledby="reprises-titre">
-    <div class="container">
-      <h2 id="reprises-titre">Ce qui a changé depuis la maquette d’origine.</h2>
-      {
-        reprises.map((r) => (
-          <div class="reprise">
-            <Figure src={s(r.n)} alt={r.alt} caption="Maquette d’origine" sizes="(min-width: 900px) 55vw, 100vw" lightbox={lb} />
-            <div class="reprise__texte" data-reveal>
-              <h3>{r.titre}</h3>
-              <p>{r.texte}</p>
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
 </CaseStudy>
 
 <style>
@@ -352,42 +311,6 @@ const reprises = [
     line-height: 1.25;
   }
 
-  .reprises {
-    padding-block: var(--space-2xl);
-  }
-
-  .reprises h2 {
-    max-width: 14ch;
-    margin-bottom: var(--space-xl);
-  }
-
-  .reprise {
-    display: grid;
-    gap: var(--space-m) clamp(2rem, 5vw, 6rem);
-    align-items: center;
-  }
-
-  .reprise + .reprise {
-    margin-top: var(--space-xl);
-  }
-
-  .reprise__texte {
-    display: grid;
-    gap: var(--space-s);
-  }
-
-  .reprise__texte h3 {
-    font-size: var(--step-2);
-    font-stretch: 86%;
-    line-height: 1.06;
-    letter-spacing: -0.025em;
-  }
-
-  .reprise__texte p {
-    max-width: 46ch;
-    color: var(--fg-muted);
-  }
-
   @media (min-width: 900px) {
     .fiche-projet {
       grid-template-columns: 7fr 5fr;
@@ -406,16 +329,5 @@ const reprises = [
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .reprise {
-      grid-template-columns: 7fr 5fr;
-    }
-
-    .reprise:nth-of-type(even) {
-      grid-template-columns: 5fr 7fr;
-    }
-
-    .reprise:nth-of-type(even) .reprise__texte {
-      order: -1;
-    }
   }
 </style>

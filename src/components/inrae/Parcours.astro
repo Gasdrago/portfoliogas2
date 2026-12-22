@@ -1,6 +1,6 @@
 ---
 /**
- * La solution redessinée. Une interface manipulable posée sur un champ : le
+ * La solution. Une interface manipulable posée sur un champ : le
  * défilement change d'écran, chaque réponse transforme le champ.
  * Technologies génériques et ordres de grandeur fictifs (voir catalogue.ts).
  */
@@ -13,13 +13,13 @@ const etapes = [
     nom: 'Accueil',
     titre: 'La ferme d’abord, la machine ensuite.',
     texte:
-      'La maquette d’origine ouvrait sur quatre entrées de menu. Ici, une seule grande porte : parler de son exploitation. La recherche reste là pour qui sait déjà ce qu’il veut.',
+      'Une seule grande porte : parler de son exploitation. La recherche reste là pour qui sait déjà ce qu’il veut.',
   },
   {
     nom: 'Activité',
     titre: 'Touchez une culture, le champ se replante.',
     texte:
-      'Le questionnaire d’origine empilait des cases à cocher. Une question, quatre images, de grandes zones à toucher : on répond d’un pouce, même dehors.',
+      'Une question, quatre images, de grandes zones à toucher : on répond d’un pouce, même dehors.',
   },
   {
     nom: 'Surface',
@@ -37,13 +37,13 @@ const etapes = [
     nom: 'Comprendre',
     titre: 'Voir ce qu’elle voit. Garder ce qui compte.',
     texte:
-      'La fiche d’origine expliquait la technologie par six pictogrammes et un schéma numéroté. Un geste les remplace : le même champ, sans, puis avec. Et une ligne que personne n’écrit jamais : ce qui reste entre les mains de l’agriculteur.',
+      'Pas de fiche technique à déchiffrer. Un geste montre le même champ, sans, puis avec. Et une ligne dit toujours ce qui reste entre les mains de l’agriculteur.',
   },
   {
     nom: 'Décider',
     titre: '« Pas maintenant » est une réponse.',
     texte:
-      'Accompagner une décision, ce n’est pas pousser à l’achat. La communauté prévue à l’origine arrive ici, au moment où elle sert : aller voir la machine chez quelqu’un qui l’utilise.',
+      'Accompagner une décision, ce n’est pas pousser à l’achat. La communauté arrive ici, au moment où elle sert : aller voir la machine chez quelqu’un qui l’utilise.',
   },
 ];
 
@@ -79,8 +79,8 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     <h2 id="solution-titre">La machine passe. La main reste.</h2>
     <p>
       Une réponse à Mustafa : l’outil ne demande pas d’aimer le numérique, il dit ce que chaque machine change, et ce
-      qu’elle laisse. Répondez dans l’écran ou défilez, le champ suit. Interface redessinée en 2026 pour le portfolio,
-      données fictives.
+      qu’elle laisse. Répondez dans l’écran ou défilez, le champ suit. Données
+      fictives.
     </p>
   </div>
 
@@ -113,7 +113,7 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
           </ol>
         </div>
 
-        <div class="tel" data-par-ecran role="group" aria-label="Interface redessinée, manipulable">
+        <div class="tel" data-par-ecran role="group" aria-label="Interface manipulable">
           <div class="app">
             <!-- 1. Accueil -->
             <div class="vue vue--accueil" data-par-vue="0">

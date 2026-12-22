@@ -1,0 +1,202 @@
+---
+/**
+ * La présentation du projet, planche après planche, et son PDF.
+ * Remplace DeckGallery dès que le projet fournit `presentation`.
+ */
+import { statSync } from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+
+interface Props {
+  project: Project & { presentation: NonNullable<Project['presentation']> };
+}
+
+const { project } = Astro.props;
+const { pdf, alts } = project.presentation;
+const poids = Math.round(statSync(`public/${pdf}`).size / 1e6);
+const total = project.deck.length;
+
+const planches = await Promise.all(
+  project.deck.map(async (image, i) => {
+    const grand = await getImage({ src: image, widths: [1080, 1920], format: 'webp', quality: 84 });
+    return { image, src: grand.src, srcset: grand.srcSet.attribute, alt: alts[i] };
+  }),
+);
+---
+
+<section class="pres" aria-labelledby="pres-titre" data-pres>
+  <div class="pres__tete container">
+    <h2 id="pres-titre">Le projet en {total} planches.</h2>
+    <div class="pres__actions">
+      <a class="pres__pdf" href={href(pdf)} download>Télécharger le PDF <span>{poids} Mo</span></a>
+      <div class="pres__fleches">
+        <button type="button" data-pres-vers="-1" aria-label="Planches précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg></button>
+        <button type="button" data-pres-vers="1" aria-label="Planches suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></button>
+      </div>
+    </div>
+  </div>
+  <ol role="list" class="pres__bande" data-pres-bande>
+    {
+      planches.map((p, i) => (
+        <li>
+          <button
+            type="button"
+            data-lightbox={`pres-${project.slug}`}
+            data-src={p.src}
+            data-srcset={p.srcset}
+            data-alt={p.alt}
+            data-caption={`Planche ${i + 1} sur ${total}`}
+            aria-label={`Agrandir la planche ${i + 1}. ${p.alt}`}
+          >
+            <Image src={p.image} alt="" widths={[640, 1080, 1600]} sizes="(min-width: 900px) 56rem, 84vw" format="webp" quality={80} loading="lazy" />
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-pres]').forEach((pres) => {
+    const bande = pres.querySelector<HTMLElement>('[data-pres-bande]')!;
+    const fleches = pres.querySelectorAll<HTMLButtonElement>('[data-pres-vers]');
+    const etat = () => {
+      const fin = bande.scrollWidth - bande.clientWidth;
+      fleches[0].disabled = bande.scrollLeft < 8;
+      fleches[1].disabled = bande.scrollLeft > fin - 8;
+    };
+    fleches.forEach((f) =>
+      f.addEventListener('click', () => {
+        const pas = bande.children[1].getBoundingClientRect().left - bande.children[0].getBoundingClientRect().left;
+        bande.scrollBy({ left: pas * Number(f.dataset.presVers), behavior: calme.matches ? 'instant' : 'smooth' });
+      }),
+    );
+    bande.addEventListener('scroll', etat, { passive: true });
+    window.addEventListener('resize', etat);
+    etat();
+  });
+</script>
+
+<style>
+  .pres {
+    padding-block: var(--space-2xl);
+  }
+
+  .pres__tete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m) var(--space-l);
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: var(--space-l);
+  }
+
+  .pres h2 {
+    max-width: 14ch;
+    font-size: var(--step-4);
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .pres__actions,
+  .pres__fleches {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  .pres__pdf {
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .pres__pdf span {
+    font-weight: 400;
+  }
+
+  .pres__pdf:active,
+  .pres__fleches button:active {
+    transform: scale(0.97);
+  }
+
+  .pres__fleches button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    transition:
+      background var(--dur-1),
+      opacity var(--dur-1);
+  }
+
+  .pres__fleches button:hover {
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+
+  .pres__fleches button:disabled {
+    opacity: 0.35;
+  }
+
+  .pres__fleches svg {
+    width: 1.35rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(html:not(.js)) .pres__fleches {
+    display: none;
+  }
+
+  .pres__bande {
+    --marge: max(var(--gutter, 1.5rem), calc((100vw - var(--container, 100vw)) / 2));
+    display: flex;
+    gap: clamp(0.75rem, 1.4vw, 1.5rem);
+    overflow-x: auto;
+    padding-inline: var(--marge);
+    scroll-padding-inline: var(--marge);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    padding-bottom: var(--space-s);
+  }
+
+  .pres__bande li {
+    flex: none;
+    width: min(84vw, 56rem);
+    scroll-snap-align: start;
+  }
+
+  .pres__bande button {
+    display: block;
+    width: 100%;
+    border-radius: clamp(0.5rem, 1vw, 0.9rem);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .pres__bande button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .pres__bande :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+</style>

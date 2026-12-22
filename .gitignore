@@ -7,3 +7,6 @@ dist/
 
 # Blender (Python)
 __pycache__/
+
+# Images intermédiaires des présentations
+scripts/presentations/*/rendu/

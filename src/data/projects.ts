@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import mobotixPortrait from '@/assets/crops/mobotix-app-portrait.jpg';
 import laposteMascot from '@/assets/crops/laposte-postit.jpg';
+import inraeAlts from '@/assets/projects/inrae/planches/alts.json';
 import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
 import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
 import earthCover from '@/assets/crops/earth-evobim.jpg';
@@ -54,6 +55,8 @@ export interface Project {
   thumb: ImageMetadata;
   thumbAlt: string;
   deck: ImageMetadata[];
+  /** Présentation en PDF (dans public/) et description de chaque planche. */
+  presentation?: { pdf: string; alts: string[] };
   /** À compléter : composition de l'équipe, rôle précis, durée, résultats. */
   team?: string;
   role?: string;
@@ -87,7 +90,7 @@ const mobotixDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/mobotix/*.png', { eager: true }),
 );
 const inraeDeck = sortDeck(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/inrae/*.png', { eager: true }),
+  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/inrae/planches/*.jpg', { eager: true }),
 );
 const renaultCopiloteSlides = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/renault/slides-copilote/*.png', { eager: true }),
@@ -317,16 +320,17 @@ export const projects: Project[] = [
       'Carte mentale du problème',
       'Storyboard',
       'Système de pictogrammes',
-      'Maquette de site',
+      'Maquette interactive',
     ],
     theme: 'inrae',
     cover: inraeCouverture,
     coverAlt:
-      'Interface redessinée posée sur un champ de salades vu du ciel : « Que faites-vous sur votre ferme ? », avec quatre cultures à toucher.',
+      'Interface posée sur un champ de salades vu du ciel : « Que faites-vous sur votre ferme ? », avec quatre cultures à toucher.',
     thumb: inraeVignette,
     thumbAlt:
       'Écran de proposition : un robot de désherbage recommandé pour 12 hectares, pendant que la machine suit son rang dans le champ.',
     deck: inraeDeck,
+    presentation: { pdf: 'presentations/inrae-technologies-a-portee-de-main.pdf', alts: inraeAlts },
   },
 ];
 

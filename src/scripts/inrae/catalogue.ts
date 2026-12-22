@@ -2,7 +2,7 @@ import type { Machine, Plante } from './dessin';
 
 /**
  * Catalogue de démonstration : technologies génériques, ordres de grandeur
- * fictifs. Ce n'est pas une donnée du projet d'origine.
+ * fictifs.
  */
 export type Activite = 'Céréales' | 'Maraîchage' | 'Élevage' | 'Viticulture';
 export type Priorite = 'temps' | 'penibilite' | 'cout';
