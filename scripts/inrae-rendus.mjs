@@ -1,6 +1,7 @@
 /**
  * Rendus Blender de l'étude de cas INRAE → images prêtes pour le site.
  * `node scripts/inrae-rendus.mjs <dossier des rendus>` : voir scripts/blender/.
+ * Film : `film.py film-l 1280 720 8 250` et `film.py film-p 600 1040 8 190`.
  */
 import { existsSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
 import sharp from 'sharp';
@@ -12,7 +13,7 @@ const nomDe = (f) => f.replace(/\.\w+$/, '');
 
 // Film : une image par cran de défilement.
 // Les dernières images, déjà dans la lentille, ne sont pas jouées (voir film.ts).
-for (const [de, vers, qualite, n] of [['film-l', 'l', 58, 82], ['film-p', 'p', 56, 63]]) {
+for (const [de, vers, qualite, n] of [['film-l', 'l', 46, 244], ['film-p', 'p', 46, 187]]) {
   const cible = dossier(`public/media/inrae/${vers}`);
   await Promise.all(
     lister(de).slice(0, n).map((f) => sharp(`${source}/${de}/${f}`).webp({ quality: qualite, effort: 5 }).toFile(`${cible}/${nomDe(f)}.webp`)),
