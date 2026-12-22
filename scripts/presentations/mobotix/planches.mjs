@@ -5,8 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 
-/** Image de l'éclaté montrée à plat, et position de chaque pièce sur cette image. */
-export const ECLATE = 50;
+/** Image de l'éclaté montrée à plat (src/assets/mobotix/eclate.webp), et position de chaque pièce sur cette image. */
+const ECLATE = 50;
 const reperes = JSON.parse(readFileSync(new URL('../../../public/media/mobotix/eclate/reperes-l.json', import.meta.url), 'utf8'))[ECLATE];
 const PIECES = [['bague', 'Bague inox', 1], ['joint', 'Joint étanche', 0], ['vitre', 'Vitre de protection', 1], ['fut', 'Fût', 0], ['l1', 'Lentille frontale', 1], ['l2', 'Lentille centrale', 0], ['iris', 'Diaphragme', 1], ['l3', 'Lentille arrière', 0], ['capteur', 'Capteur d’image', 1], ['boitier', 'Boîtier', 0]];
 const eclate = (x0, y0, l) => {

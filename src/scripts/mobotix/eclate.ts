@@ -1,13 +1,13 @@
 import { clamp, lerp, smooth } from '../recit/outils';
 import { montrer, scene } from '../recit/scene';
-import { creerSuite, echelle } from '../recit/suite';
+import { creerSuite } from '../recit/suite';
 
 type Reperes = Record<string, [number, number]>[];
 
-/** Nombre et taille des images de chaque format, et agrandissement permis pour remplir l'écran. */
+/** Nombre et taille des images de chaque format. */
 const FORMATS = {
-  l: { n: 84, w: 1600, h: 1000, zoom: 1.12 },
-  p: { n: 56, w: 900, h: 1350, zoom: 1.5 },
+  l: { n: 84, w: 1600, h: 1000 },
+  p: { n: 56, w: 900, h: 1350 },
 } as const;
 
 /** L'éclaté : une image par cran de défilement, des légendes accrochées aux pièces. */
@@ -17,29 +17,36 @@ export const initEclate = (): void =>
     const nom = window.innerWidth / window.innerHeight < 0.9 ? 'p' : 'l';
     const f = FORMATS[nom];
     const base = `${piste.dataset.base}${nom}/`;
-    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { detouree: f.zoom, dprMax: 2 });
+    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { transparent: true, dprMax: 1.5 });
     const temps = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-temps]'));
     const pieces = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-piece]'));
     const traits = new Map(Array.from(piste.querySelectorAll<SVGPathElement>('[data-e-trait]')).map((t) => [t.dataset.eTrait!, t]));
     let reperes: Reperes = [];
     let dernier = 0;
 
-    // Sur téléphone, l'image remonte quand un texte s'affiche dessous.
-    let [s, dy] = [1, 0];
+    // L'image couvre l'écran quand les coques en sortent. Elle se resserre pour
+    // montrer la bouée entière, et remonte pour laisser la place au texte.
+    let [k, ox, oy] = [1, 0, 0];
     const cadrer = (t: number) => {
-      if (nom === 'l') return;
-      const e = 1 - smooth(t, 0.1, 0.2) + smooth(t, 0.34, 0.46) * (1 - smooth(t, 0.64, 0.74)) + smooth(t, 0.9, 0.98);
-      s = lerp(1, 0.92, e);
-      dy = -0.09 * canvas.clientHeight * e;
-      canvas.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      const [w, h] = [canvas.parentElement!.clientWidth, canvas.parentElement!.clientHeight];
+      const couvre = Math.max(w / f.w, h / f.h);
+      const large = nom === 'l';
+      const demonte = smooth(t, 0.36, 0.46) * (1 - smooth(t, 0.64, 0.73));
+      const fermee = large ? 1 - smooth(t, 0.26, 0.33) + smooth(t, 0.86, 0.93) : 1 - smooth(t, 0.1, 0.2) + smooth(t, 0.9, 0.98);
+      const hauteur = h / (f.h * couvre);
+      const serre = large ? Math.min(1, 1.04 * hauteur, (1.02 * w) / (f.w * couvre)) : 0.92 * hauteur;
+      const s = lerp(1, serre, fermee + demonte);
+      k = couvre * s;
+      ox = (w - f.w * k) / 2;
+      oy = (h - f.h * k) / 2 - h * (large ? 0.09 * demonte : 0.13 * (fermee + demonte));
+      canvas.style.width = `${f.w * couvre}px`;
+      canvas.style.height = `${f.h * couvre}px`;
+      canvas.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
     };
 
     const legender = (i: number, a: number) => {
       const r = reperes[Math.round(i)];
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const k = echelle(w, h, f.w, f.h, f.zoom) * s;
-      const [ox, oy] = [(w - f.w * k) / 2, (h * s - f.h * k) / 2 + dy];
+      const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
       pieces.forEach((p, rang) => {
         const id = p.dataset.ePiece!;
         const trait = traits.get(id)!;
@@ -70,9 +77,9 @@ export const initEclate = (): void =>
     const dessiner = (p: number) => {
       dernier = p;
       const i = clamp((p - 0.05) / 0.87) * (f.n - 1);
-      suite.dessiner(i);
       const t = i / (f.n - 1);
       cadrer(t);
+      suite.dessiner(i);
       montrer(temps[0], 1 - smooth(t, 0.12, 0.2), -40 * smooth(t, 0.12, 0.2));
       montrer(temps[1], smooth(t, 0.46, 0.53) * (1 - smooth(t, 0.7, 0.75)), 30 * (1 - smooth(t, 0.46, 0.53)));
       montrer(temps[2], smooth(t, 0.92, 0.99), 40 * (1 - smooth(t, 0.92, 0.99)));
