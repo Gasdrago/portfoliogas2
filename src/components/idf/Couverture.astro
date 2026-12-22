@@ -1,0 +1,243 @@
+---
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+import Coloriage from './Coloriage.astro';
+import { compagnons } from './compagnons';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<header class="couv" data-scene="couverture" data-surface="light">
+  <div class="couv__page">
+    <nav class="couv__fil container" aria-label="Fil d’Ariane">
+      <a class="link link--quiet" href={href('projets/')}>Projets</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{project.client}</span>
+    </nav>
+
+    <div class="couv__tete">
+      <h1 class="couv__titre">
+        <span class="couv__mot">Comp-AI-gnons</span>
+      </h1>
+      <div class="couv__intro">
+        <p>
+          Quatre compagnons IA et une manette sensorielle, pour réviser sur son manuel numérique à son rythme, avec moins
+          de stress.
+        </p>
+        {
+          project.prototype && (
+            <a class="btn" href={project.prototype.href} target="_blank" rel="noopener">
+              {project.prototype.label} <span class="arrow arrow--ne" aria-hidden="true">↗</span>
+              <span class="sr-only">(ouvre un nouvel onglet)</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <ul role="list" class="couv__troupe">
+      {
+        compagnons.map((c) => (
+          <li class={`perso perso--${c.id}`} data-perso>
+            <span class="perso__ombre" aria-hidden="true" />
+            <div class="perso__corps">
+              <Coloriage id={`couv-${c.id}`} trait={c.trait} rendu={c.rendu} alt={c.description} largeur={760} />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<style>
+  .couv {
+    /* Un interligne = la hauteur d'un « a ». Trois carreaux, le titre et l'en-tête remplissent l'écran. */
+    --u: clamp(1.45rem, min(4vw, (100svh - 7rem) / 15.4), 5.5rem);
+    position: relative;
+    background: var(--papier);
+  }
+
+  .couv__page {
+    position: relative;
+    height: 100svh;
+    min-height: 36rem;
+    overflow: hidden;
+    /* Réglure Seyès vue à la loupe : calée sur le bas, là où les compagnons se tiennent. */
+    --b: calc(var(--u) * 4);
+    background:
+      linear-gradient(var(--marge), var(--marge)) calc(var(--gutter) * 0.55) 0 / 2px 100% no-repeat,
+      linear-gradient(to top, var(--ligne) 2px, transparent 2px) 0 calc(100% - var(--sol)) / 100% var(--b),
+      linear-gradient(to right, var(--ligne) 1.5px, transparent 1.5px) calc(var(--gutter) * 0.55) 0 / var(--b) 100%,
+      linear-gradient(to top, var(--interligne) 1px, transparent 1px) 0 calc(100% - var(--sol)) / 100% var(--u),
+      var(--papier);
+    --sol: calc(var(--u) * 1);
+  }
+
+  .couv__fil {
+    display: flex;
+    gap: var(--space-xs);
+    padding-top: calc(var(--header-h) + var(--space-s));
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+  }
+
+  .couv__tete {
+    position: absolute;
+    inset: auto calc(var(--gutter) * 1.4);
+    /* La ligne de base du titre tombe sur une ligne du cahier. */
+    bottom: calc(var(--sol) + var(--b) * var(--rang, 3));
+    display: grid;
+    grid-template-columns: auto minmax(0, max(24rem, calc(var(--u) * 8.4)));
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-l);
+  }
+
+  .couv__titre {
+    margin: 0;
+    font-family: var(--cursive);
+    font-weight: 400;
+    font-stretch: normal;
+    font-size: calc(var(--u) * 2);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--encre);
+    white-space: nowrap;
+  }
+
+  .couv__mot {
+    display: block;
+    /* La ligne de base tombe pile sur la ligne du cahier. */
+    translate: 0 0.03em;
+  }
+
+  .couv__intro {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+
+  .couv__intro p {
+    font-size: clamp(1rem, calc(var(--u) * 0.32), 1.5rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .couv__troupe {
+    position: absolute;
+    inset: auto calc(var(--gutter) * 1.4) var(--sol);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 1vw;
+  }
+
+  .perso {
+    position: relative;
+    justify-self: center;
+    width: 110%;
+    margin-inline: -5%;
+    max-width: calc((var(--b) * 2.35) * var(--r));
+  }
+
+  .perso--animateur {
+    --r: 0.89;
+    --pli: -5deg;
+  }
+  .perso--mentor {
+    --r: 0.787;
+    --pli: 3deg;
+  }
+  .perso--complice {
+    --r: 0.89;
+    --pli: 6deg;
+  }
+  .perso--calme {
+    --r: 0.847;
+    --pli: -3deg;
+  }
+
+  /* Le compagnon saute hors de la page pendant qu'il se colorie. */
+  .perso__corps {
+    --saut: calc(var(--c, 1) * (1 - var(--c, 1)) * 4);
+    transform-origin: 50% 100%;
+    transform: translate3d(0, calc(var(--saut) * -9%), 0) rotate(calc(var(--saut) * var(--pli)))
+      scale(calc(0.94 + 0.06 * var(--c, 1)));
+  }
+
+  .perso__ombre {
+    position: absolute;
+    inset: auto 8% -2.5%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(38 48 155 / 0.42), transparent);
+    opacity: calc(var(--c, 1) * var(--c, 1));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .perso {
+      --c: 0;
+    }
+
+    :global(.idf-anime) .couv {
+      height: 260svh;
+    }
+
+    :global(.idf-anime) .couv__page {
+      position: sticky;
+      top: 0;
+    }
+
+    .couv__mot {
+      animation: ecrire 1.5s cubic-bezier(0.45, 0.05, 0.4, 1) 0.15s both;
+    }
+  }
+
+  @keyframes ecrire {
+    from {
+      clip-path: inset(-1em 100% -1em 0);
+    }
+    to {
+      clip-path: inset(-1em -5% -1em 0);
+    }
+  }
+
+  /* Portrait : deux rangées de deux, titre en haut. */
+  @media (max-aspect-ratio: 1/1) {
+    .couv {
+      --u: clamp(1.1rem, 4.9vw, 3.2rem);
+    }
+
+    .couv__page {
+      min-height: 40rem;
+    }
+
+    .couv__tete {
+      position: static;
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+      padding: calc(var(--u) * 1.4) var(--gutter) 0 calc(var(--gutter) * 1.4);
+    }
+
+    .couv__intro p {
+      font-size: 1rem;
+    }
+
+    .couv__troupe {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2svh 6vw;
+      inset-inline: 10vw;
+    }
+
+    .perso {
+      width: 100%;
+      margin-inline: 0;
+      max-width: calc(24svh * var(--r));
+    }
+  }
+</style>

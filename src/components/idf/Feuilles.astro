@@ -1,0 +1,259 @@
+---
+import { Image } from 'astro:assets';
+import Gribouillis from './Gribouillis.astro';
+import { compagnons } from './compagnons';
+import manette from '@/assets/idf/manette.webp';
+---
+
+<section class="feuilles" id="compagnons" aria-labelledby="compagnons-titre">
+  <div class="container feuilles__tete" data-reveal>
+    <h2 id="compagnons-titre" class="titre">À chacun son compagnon.</h2>
+    <p>
+      Un élève anxieux et un élève qui s’ennuie n’ont pas besoin du même ton. Le compagnon change la voix du manuel, et la
+      façon dont la manette s’éclaire et vibre.
+    </p>
+  </div>
+  <ol role="list" class="feuilles__pile" data-scene="feuilles">
+    {
+      compagnons.map((c, i) => (
+        <li class:list={['feuille', { 'feuille--inverse': i % 2 }]} data-feuille style={`--crayon: ${c.crayon}`}>
+          <article class="feuille__page" aria-labelledby={`nom-${c.id}`}>
+            <div class="feuille__figure">
+              <div class="feuille__fond">
+                <Gribouillis couleur={c.crayon} graine={i + 2} />
+              </div>
+              <Image
+                src={c.rendu}
+                alt={c.description}
+                widths={[480, 800, 1200]}
+                width={800}
+                sizes="(min-width: 900px) 46vw, 60vw"
+                format="webp"
+                quality={86}
+                loading="lazy"
+                class="feuille__perso"
+              />
+            </div>
+            <div class="feuille__texte">
+              <h3 id={`nom-${c.id}`}>{c.nom}</h3>
+              <p class="feuille__role">{c.role}</p>
+              <div class="feuille__manette" data-rythme={c.id}>
+                <div class="objet" data-objet>
+                  <span class="objet__halo" aria-hidden="true" />
+                  <Image src={manette} alt="" widths={[240, 400]} width={240} sizes="11rem" format="webp" loading="lazy" />
+                </div>
+                <div class="feuille__signal">
+                  <canvas aria-hidden="true" />
+                  <p>
+                    <strong>Dans la main.</strong> {c.signaux}
+                  </p>
+                  <button type="button" class="btn btn--ghost" data-ressentir hidden>
+                    Sentir la vibration
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .feuilles {
+    /* Les feuilles inclinées dépassent un peu : rien ne doit défiler de côté. */
+    overflow-x: clip;
+  }
+
+  .feuilles__tete {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .feuilles__tete p {
+    max-width: 54ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .feuille__page {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--seyes), var(--papier);
+  }
+
+  .feuille__figure {
+    position: relative;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    min-height: 0;
+  }
+
+  .feuille__fond {
+    position: absolute;
+    inset: -4% -6% -6%;
+  }
+
+  .feuille__figure :global(.feuille__perso) {
+    position: relative;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    transform-origin: 50% 100%;
+    transform: translate3d(0, calc((1 - var(--e, 1)) * 34%), 0) rotate(calc((1 - var(--g, 1)) * var(--pli, -9deg)));
+  }
+
+  .feuille--inverse {
+    --pli: 9deg;
+  }
+
+  .feuille__texte {
+    display: grid;
+    align-content: center;
+    gap: var(--space-m);
+  }
+
+  .feuille h3 {
+    font-family: var(--cursive);
+    font-weight: 400;
+    font-stretch: normal;
+    font-size: clamp(2.3rem, 1rem + 4.4vw, 5.6rem);
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--encre);
+  }
+
+  .feuille__role {
+    max-width: 26ch;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .feuille__manette {
+    display: grid;
+    grid-template-columns: clamp(6.5rem, 12vw, 11rem) minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: center;
+    max-width: 38rem;
+  }
+
+  .objet {
+    position: relative;
+    transform: translate3d(calc(var(--s, 0) * var(--f, 0) * 5px), calc(var(--s, 0) * var(--f, 0) * -2px), 0)
+      rotate(calc(var(--s, 0) * var(--f, 0) * 1.6deg));
+  }
+
+  .objet :global(img) {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+
+  .objet__halo {
+    position: absolute;
+    inset: -28%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--crayon) 30%, transparent);
+    opacity: calc(0.25 + var(--f, 0) * 0.75);
+  }
+
+  .feuille__signal {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+  }
+
+  .feuille__signal canvas {
+    width: 100%;
+    height: 3.5rem;
+  }
+
+  .feuille__signal p {
+    color: var(--fg-muted);
+    max-width: 44ch;
+  }
+
+  .feuille__signal strong {
+    color: var(--fg);
+  }
+
+  @media (min-width: 900px) {
+    .feuille__page {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 6rem);
+      padding-inline: max(var(--gutter), (100vw - var(--container)) / 2);
+    }
+
+    .feuille__figure {
+      height: 100svh;
+      padding-top: 9svh;
+    }
+
+    .feuille--inverse .feuille__figure {
+      order: 2;
+    }
+
+    .feuille--inverse .feuille__page {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .feuille__page {
+      grid-template-rows: minmax(15rem, 1fr) auto;
+      gap: var(--space-s);
+      padding: 4.5rem var(--gutter) var(--space-m);
+    }
+
+    .feuille__figure {
+      height: 100%;
+      max-height: 46svh;
+    }
+
+    .feuille__texte {
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+    }
+
+    .feuille__signal canvas {
+      height: 2.25rem;
+    }
+  }
+
+  /* Les feuilles s'empilent : chacune se pose sur la précédente. */
+  @media (min-height: 640px) {
+    :global(.idf-anime) .feuille {
+      position: sticky;
+      top: 0;
+    }
+
+    :global(.idf-anime) .feuille:not(:last-child) {
+      margin-bottom: 55svh;
+    }
+
+    :global(.idf-anime) .feuille:last-child {
+      margin-bottom: 30svh;
+    }
+
+    :global(.idf-anime) .feuille__page {
+      height: 100svh;
+      transform-origin: 0 100%;
+      transform: rotate(calc((1 - var(--e, 1)) * 2.2deg));
+      box-shadow: 0 -1.5rem 3rem -1.5rem rgb(30 36 110 / calc(0.35 * (1 - var(--e, 1))));
+    }
+
+    :global(.idf-anime) .feuille--inverse .feuille__page {
+      transform-origin: 100% 100%;
+      transform: rotate(calc((1 - var(--e, 1)) * -2.2deg));
+    }
+  }
+</style>

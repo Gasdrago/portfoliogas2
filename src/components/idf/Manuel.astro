@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import h1 from '@/assets/idf/histoire-1.webp';
+import h2 from '@/assets/idf/histoire-2.webp';
+import h3 from '@/assets/idf/histoire-3.webp';
+import h4 from '@/assets/idf/histoire-4.webp';
+import h5 from '@/assets/idf/histoire-5.webp';
+import h6 from '@/assets/idf/histoire-6.webp';
+
+/** Le storyboard du projet, feuilleté comme un manuel : trois doubles pages. */
+interface Page {
+  image: ImageMetadata;
+  alt: string;
+  texte: string;
+}
+
+const pages: Page[] = [
+  {
+    image: h1,
+    alt: 'En classe, un élève rêvasse devant son manuel ouvert pendant que ses camarades écrivent.',
+    texte: 'Devant son manuel, il décroche.',
+  },
+  {
+    image: h2,
+    alt: 'Une enseignante lui présente un ordinateur portable et une manette posée sur la table.',
+    texte: 'Son enseignante lui propose autre chose.',
+  },
+  {
+    image: h3,
+    alt: 'À l’écran, quatre compagnons au choix ; l’élève sélectionne le panda.',
+    texte: 'Il choisit son compagnon parmi quatre.',
+  },
+  {
+    image: h4,
+    alt: 'Sa main sur le joystick de la manette, dont le liseré s’allume ; l’écran montre le cours.',
+    texte: 'La manette s’allume. Il parcourt le cours et répond.',
+  },
+  {
+    image: h5,
+    alt: 'L’élève montre son écran à un camarade, tous deux souriants.',
+    texte: 'Il montre son compagnon à un camarade.',
+  },
+  {
+    image: h6,
+    alt: 'L’élève explique quelque chose à ses camarades et à son enseignante, la manette posée devant lui.',
+    texte: 'Puis il prend la parole devant la classe.',
+  },
+];
+// Une feuille = un recto et le verso qu'il cache.
+const feuillets = [
+  [pages[1], pages[2]],
+  [pages[3], pages[4]],
+];
+---
+
+<section class="manuel" id="parcours" aria-labelledby="manuel-titre" data-scene="manuel">
+  <div class="manuel__scene">
+    <h2 id="manuel-titre" class="titre container">Du décrochage à la prise de parole.</h2>
+    <div class="livre">
+      <div class="page page--gauche page--fixe">
+        <Image src={pages[0].image} alt={pages[0].alt} widths={[480, 976]} sizes="(min-width: 900px) 34vw, 90vw" loading="lazy" />
+        <p>{pages[0].texte}</p>
+      </div>
+      {
+        feuillets.map(([recto, verso], i) => (
+          <div class="feuillet" style={`--n: ${i}`}>
+            <div class="page page--droite">
+              <Image src={recto.image} alt={recto.alt} widths={[480, 976]} sizes="(min-width: 900px) 34vw, 90vw" loading="lazy" />
+              <p>{recto.texte}</p>
+            </div>
+            <div class="page page--gauche page--verso">
+              <Image src={verso.image} alt={verso.alt} widths={[480, 976]} sizes="(min-width: 900px) 34vw, 90vw" loading="lazy" />
+              <p>{verso.texte}</p>
+            </div>
+          </div>
+        ))
+      }
+      <div class="page page--droite page--fixe">
+        <Image src={pages[5].image} alt={pages[5].alt} widths={[480, 976]} sizes="(min-width: 900px) 34vw, 90vw" loading="lazy" />
+        <p>{pages[5].texte}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manuel {
+    background: var(--encre);
+    color: #fff;
+  }
+
+  .manuel__scene {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-2xl);
+  }
+
+  .manuel .titre {
+    max-width: calc(100% - 2 * var(--gutter));
+    color: #fff;
+  }
+
+  .livre {
+    display: grid;
+    gap: var(--space-m);
+    padding-inline: var(--gutter);
+  }
+
+  .feuillet {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .page {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: #fffdf8;
+    color: var(--fg);
+    padding: clamp(0.8rem, 1.6vw, 1.6rem);
+  }
+
+  .page :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .page p {
+    padding-top: 0.7em;
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* Sans animation ni petit écran : une planche de six pages. */
+  @media (min-width: 700px) {
+    .livre {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 70rem;
+      margin-inline: auto;
+    }
+
+    .feuillet {
+      display: contents;
+    }
+  }
+
+  @media (min-width: 900px) and (min-height: 600px) {
+    :global(.idf-anime) .manuel {
+      height: 380svh;
+    }
+
+    :global(.idf-anime) .manuel__scene {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      align-content: center;
+      padding-block: 4svh;
+      gap: 3svh;
+    }
+
+    :global(.idf-anime) .livre {
+      --cote: min(37vw, 64svh);
+      position: relative;
+      display: block;
+      width: calc(var(--cote) * 2);
+      height: calc(var(--cote) * 1.14);
+      max-width: none;
+      padding: 0;
+      perspective: 2400px;
+      transform-style: preserve-3d;
+      box-shadow: 0 2.5rem 4rem -1.5rem rgb(5 8 50 / 0.6);
+    }
+
+    :global(.idf-anime) .livre .page {
+      position: absolute;
+      top: 0;
+      width: var(--cote);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    :global(.idf-anime) .livre .page p {
+      font-size: clamp(1rem, calc(var(--cote) * 0.042), 1.5rem);
+      padding-top: 0.55em;
+    }
+
+    /* Le pli de la reliure. */
+    :global(.idf-anime) .livre .page::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    :global(.idf-anime) .page--gauche::after {
+      background: linear-gradient(to left, rgb(40 30 60 / 0.3), rgb(40 30 60 / 0.05) 7%, transparent 16%);
+    }
+
+    :global(.idf-anime) .page--droite::after {
+      background: linear-gradient(to right, rgb(40 30 60 / 0.3), rgb(40 30 60 / 0.05) 7%, transparent 16%);
+    }
+
+    :global(.idf-anime) .livre > .page--gauche {
+      left: 0;
+    }
+
+    :global(.idf-anime) .livre > .page--droite {
+      left: 50%;
+    }
+
+    :global(.idf-anime) .feuillet {
+      --t: clamp(0, calc((var(--p, 0) - 0.14 - var(--n) * 0.4) * 3.4), 1);
+      /* Départ et arrivée en douceur. */
+      --q: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+      position: absolute;
+      inset: 0 0 0 50%;
+      display: block;
+      transform-style: preserve-3d;
+      transform-origin: 0 50%;
+      transform: translateZ(calc((1 - 2 * var(--t)) * (2px - var(--n) * 1px) + 2px)) rotateY(calc(var(--q) * -180deg));
+    }
+
+    :global(.idf-anime) .feuillet .page {
+      left: 0;
+      backface-visibility: hidden;
+    }
+
+    :global(.idf-anime) .feuillet .page--verso {
+      transform: rotateY(180deg);
+    }
+
+    /* La page s'assombrit pendant qu'elle tourne. */
+    :global(.idf-anime) .feuillet .page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #1b1f5c;
+      opacity: calc(var(--q) * (1 - var(--q)) * 1.3);
+      pointer-events: none;
+    }
+  }
+</style>
