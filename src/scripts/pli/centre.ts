@@ -49,7 +49,7 @@ const demarrer = (centre: HTMLElement) => {
   const bouton = form.querySelector<HTMLButtonElement>('[type=submit]')!;
   const recu = centre.querySelector<HTMLElement>('[data-recu]')!;
   const erreur = centre.querySelector<HTMLElement>('[data-erreur]')!;
-  const mot = (nom: string, texte: string) => (recu.querySelector(`[data-${nom}]`)!.textContent = texte);
+  const mot = (nom: string, texte: string) => (recu.querySelector(`[data-${nom}]`)!.textContent = texte.replace(/« | (?=[»:?!])/g, (c) => c.trim() + '\u00a0'));
   let tour = 0;
 
   const envoyer = async () => {
