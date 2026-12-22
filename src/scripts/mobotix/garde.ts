@@ -1,3 +1,4 @@
+import { creerEau } from './eau';
 import { reducedMotion } from '../motion';
 
 const secondes = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
@@ -28,7 +29,8 @@ export const initGarde = (): void => {
     const c = racine.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    return x > c.left + 24 && x < c.right - 24 && y > c.top + 80 && y < c.bottom - 170;
+    const m = r.width * 0.46;
+    return x > c.left + m && x < c.right - m && y > c.top + 80 && y < c.bottom - 170;
   };
 
   const etat = (nom: string) => {
@@ -131,4 +133,6 @@ export const initGarde = (): void => {
     dit.textContent = 'Tout va bien pour cette personne.';
     window.setTimeout(() => b.classList.remove('est-bien'), 1300);
   });
+
+  mers.forEach((m) => creerEau(m));
 };

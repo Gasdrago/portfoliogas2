@@ -118,7 +118,7 @@ export const planches = () => {
       <h2 style="left:110px;top:96px;width:1500px;font-size:88px">Dans la bouée, un œil&nbsp;complet</h2>
       ${eclate(130, 50, 1660)}
       <p class="note" style="left:1010px;top:946px;width:800px;color:#fff;text-align:right">Éclaté de principe&nbsp;: l’agencement intérieur est une&nbsp;hypothèse.</p>`, 'bleu plein'),
-    planche('Solution', 'L’habillage : le bras articulé, plus la bouée-caméra, fixés à la chaise haute de deux maîtres-nageurs, face à la mer.', `
+    planche('Solution', 'L’habillage : le bras articulé, plus la bouée-caméra, serrés sur le garde-corps d’une chaise haute de surveillance, au bord de la mer.', `
       <h2 style="left:110px;top:96px;width:1500px">Habiller la&nbsp;caméra</h2>
       <div class="aplat" style="left:0;width:420px;background:#a9d3f5"></div>
       <div class="aplat" style="left:420px;width:440px;background:#14234b"></div>
@@ -127,7 +127,7 @@ export const planches = () => {
       ${dessin('bouee.png', 'left:500px;top:350px;width:280px;height:680px')}
       <p class="signe" style="left:420px;top:660px">+</p><p class="signe" style="left:860px;top:660px">=</p>`, 'plein'),
     planche('Solution', 'Scène de démonstration : chaque nageur est repéré, la personne en difficulté est encadrée en orange.', `
-      ${fond('garde-avec', 'left:0;top:0;width:1920px;height:830px;background-position:50% 22%')}
+      ${fond('garde-avec', 'left:0;top:0;width:1920px;height:830px;background-position:50% 2%')}
       <h2 style="left:110px;top:872px;font-size:72px">Repérer, puis montrer où&nbsp;regarder.</h2>
       <p class="note" style="left:1290px;top:882px;width:520px">Scène de démonstration&nbsp;: le projet est un&nbsp;concept.</p>`),
     planche('Application', 'Les quatre écrans de l’application : démarrage, accueil, statistiques, alerte.', `

@@ -110,11 +110,11 @@ const faits = [
       <h2 id="pose-titre">Un bras, une bouée, et la chaise devient un&nbsp;poste augmenté.</h2>
     </div>
     <div class="somme somme--pose">
-      <div class="case case--ciel"><Image src={bras} alt="Le bras articulé" width={700} loading="lazy" /></div>
+      <div class="case case--ciel"><Image src={bras} alt="Le bras articulé et son collier" width={bras.width} loading="lazy" /></div>
       <span class="signe" role="img" aria-label="plus">+</span>
       <div class="case case--marine"><Image src={bouee} alt="la bouée-caméra" width={317} loading="lazy" /></div>
       <span class="signe" role="img" aria-label="égale">=</span>
-      <Image class="pose__photo" src={poste} alt="Photomontage : la bouée-caméra fixée à la chaise haute de deux maîtres-nageurs, face à la mer." widths={[poste.width]} sizes="(min-width: 900px) 55vw, 100vw" quality={88} loading="lazy" />
+      <Image class="pose__photo" src={poste} alt="La bouée-caméra Sun Scan tenue par son bras articulé, serré sur le garde-corps d’une chaise haute de surveillance, au bord de la mer." widths={[800, 1200, 1600, poste.width]} sizes="(min-width: 900px) 55vw, 100vw" quality={88} loading="lazy" />
     </div>
   </section>
 
@@ -310,7 +310,11 @@ const faits = [
     width: 100%;
     height: 26rem;
     object-fit: cover;
-    object-position: 42% 50%;
+    object-position: 72% 50%;
+  }
+
+  .somme--pose .case > :global(img) {
+    max-height: 17rem;
   }
 
   .fin > div {
@@ -363,10 +367,6 @@ const faits = [
 
     .somme--pose .case {
       min-height: 0;
-    }
-
-    .somme--pose .case:first-child > :global(img) {
-      scale: 1.35;
     }
 
     .somme--pose > :global(.pose__photo) {

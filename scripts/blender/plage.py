@@ -151,6 +151,36 @@ def bras():
 
 
 # ---- Personnes --------------------------------------------------------------------------
+def collier(a):
+    """Remplace la pince du bras par un collier serré sur le tube. Tube selon z, bras vers +x."""
+    for o in list(a.children):
+        if o.name.startswith(("pince", "machoire", "vis-pince", "molette-pince")):
+            bpy.data.objects.remove(o)
+    n, ac = mat("composite", "#1a1d20", 0.5, 0, 0.12), mat("inox", "#d8dbdb", 0.2, 1)
+    g = vide("collier")
+
+    def perce(o, r):
+        """Le passage du tube, taillé dans la pièce."""
+        c = cylindre("perce", r, 0.3, (0, 0, 0), n, g, bis=0.0001)
+        c.hide_render = True
+        k = o.modifiers.new("t", "BOOLEAN")
+        k.operation, k.object, k.solver = "DIFFERENCE", c, "EXACT"
+
+    perce(cylindre("manchon", 0.0245, 0.098, (0, 0, 0), mat("caoutchouc", "#0b0c0d", 0.8), g, bis=0.001), 0.0208)
+    for q in (-1, 1):
+        perce(boite("coque", (0.074, 0.0345, 0.084), (0.004, q * 0.0188, 0), n, g, 0.011), 0.0235)
+        boite("oreille", (0.034, 0.0125, 0.052), (-0.047, q * 0.0085, 0), n, g, 0.004)
+        cylindre("rondelle", 0.0115, 0.004, (-0.049, q * 0.0165, 0), ac, g, "y", 32)
+    for z in (-0.026, 0.026):
+        cylindre("vis-face", 0.0058, 0.006, (0.026, -0.0365, z), ac, g, "y", 6, 0.0008)
+    cylindre("boulon", 0.0045, 0.060, (-0.049, 0, 0), ac, g, "y", 24)
+    cylindre("tete-levier", 0.0105, 0.020, (-0.049, -0.027, 0), n, g, "y", 32, 0.002)
+    tube("levier", [(-0.049, -0.029, 0), (-0.053, -0.032, -0.030), (-0.050, -0.034, -0.072)], 0.0062, n, g)
+    sphere("bout", 0.0085, (-0.050, -0.034, -0.074), n, g, seg=24)
+    boite("sabot", (0.036, 0.050, 0.056), (0.050, 0, 0), n, g, 0.010)
+    return g
+
+
 def humain(j, peau=0, chev=0, haut=None, bas=None, bonnet=None, visage=False, lunettes=False, long=False):
     """Figure simple à partir d'articulations : tete, cou, bassin, coudes, mains, genoux, pieds."""
     g = vide("humain")
