@@ -24,7 +24,7 @@ const travaux = [];
 for (const f of readdirSync(`${mob}vues`)) travaux.push(jpg(`${mob}vues/${f}`, f.replace('.jpg', '')));
 for (const f of readdirSync(`${ici}rendu/captures`)) travaux.push(jpg(`${ici}rendu/captures/${f}`, f.replace('.jpg', ''), 86));
 travaux.push(jpg(`${mob}piscine.jpg`, 'piscine', 90));
-for (const n of ['000', '040', '089']) travaux.push(jpg(`${film}l/${n}.webp`, `film-${n}`));
+for (const n of ['036', '060', '076', '089']) travaux.push(jpg(`${film}l/${n}.webp`, `film-${n}`));
 travaux.push(jpg(`${film}l/000.webp`, 'film-gris', 84, true));
 // Objets détourés, posés sur la couleur de leur case : obj-<source>-<fond>.jpg
 const poses = new Set(suite.flatMap((p) => [...p.html.matchAll(/images\/obj-(\w+)-(\w{6})\.jpg/g)].map((m) => m.slice(1).join())));

@@ -23,7 +23,7 @@ export const planches = () => [
   },
   {
     alt: 'De la surveillance, à gauche en gris, à la bienveillance, à droite en couleurs.',
-    html: `<section class="plein">${img('film-gris', 'width:960px')}${img('film-000', 'left:960px;width:960px')}
+    html: `<section class="plein">${img('film-gris', 'width:960px')}${img('film-076', 'left:960px;width:960px;background-position:46% 50%')}
       <i class="ombre" style="left:0"></i><i class="ombre" style="left:960px"></i>
       <h2 class="grand" style="left:90px;bottom:100px;width:800px">De la surveillance</h2>
       <h2 class="grand" style="left:1050px;bottom:100px;width:800px">à la bienveillance.</h2>
@@ -133,8 +133,8 @@ export const planches = () => [
   },
   {
     alt: 'La bouée-caméra fixée au garde-corps de la chaise, tournée vers la mer.',
-    html: `<section class="plein voile-h">${img('film-040')}
-      <h2 class="grand" style="left:auto;right:90px;top:80px;width:900px;text-align:right">Au poste, tournée vers&nbsp;l’eau.</h2>
+    html: `<section class="plein voile-h">${img('film-060')}
+      <h2 class="grand" style="left:auto;right:90px;top:80px;width:600px;text-align:right">Au poste, tournée vers&nbsp;l’eau.</h2>
     </section>`,
   },
   {
@@ -185,10 +185,10 @@ export const planches = () => [
     </section>`,
   },
   {
-    alt: 'Fin : « Un œil de plus au poste. » La plage vue du ciel. Contact : gaspard.bayle.pro@gmail.com.',
-    html: `<section class="plein voile-b">${img('direct')}
-      <h2 class="geant" style="left:96px;bottom:200px;width:1300px">Un œil de plus au&nbsp;poste.</h2>
-      <p class="corps" style="left:104px;bottom:90px"><b>Gaspard Bayle</b>, gaspard.bayle.pro@gmail.com</p>
+    alt: 'Fin : « Un œil de plus au poste. » La bouée-caméra tournée vers les baigneurs. Contact : gaspard.bayle.pro@gmail.com.',
+    html: `<section class="plein voile-b">${img('film-036')}
+      <h2 class="geant" style="left:760px;bottom:200px;width:1100px">Un œil de plus au&nbsp;poste.</h2>
+      <p class="corps" style="left:768px;bottom:90px"><b>Gaspard Bayle</b>, gaspard.bayle.pro@gmail.com</p>
     </section>`,
   },
 ];
