@@ -1,0 +1,51 @@
+---
+/**
+ * Aplat de crayon de couleur : un seul trait en zigzag, tracé selon --g (0 → 1).
+ * Le grain vient d'un masque fixe, pour ne rien recalculer pendant le défilement.
+ */
+interface Props {
+  couleur: string;
+  /** Graine : change l'irrégularité du geste. */
+  graine?: number;
+}
+
+const { couleur, graine = 1 } = Astro.props;
+const alea = (n: number) => {
+  const x = Math.sin((n + graine * 31) * 127.1) * 43758.5453;
+  return x - Math.floor(x);
+};
+const passes = 15;
+let d = 'M 60 200';
+for (let i = 0; i < passes; i++) {
+  const y = 112 + i * 53;
+  // Contour ovale : le geste s'élargit au milieu.
+  const large = 250 + 145 * Math.sin((Math.PI * (i + 0.8)) / passes);
+  const cx = 500 + 30 * (alea(i + 3) - 0.5);
+  d += ` Q ${cx} ${y - 40 + 30 * alea(i)} ${cx + large + 45 * alea(i + 7)} ${y - 60 + 26 * alea(i + 1)}`;
+  d += ` Q ${cx} ${y + 40 + 30 * alea(i + 2)} ${cx - large - 45 * alea(i + 4)} ${y + 74 + 26 * alea(i + 5)}`;
+}
+---
+
+<svg class="grib" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" style={`--crayon: ${couleur}`}>
+  <path d={d} pathLength="1"></path>
+</svg>
+
+<style>
+  .grib {
+    display: block;
+    width: 100%;
+    height: 100%;
+    mask-image: var(--grain);
+    mask-size: 420px;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--crayon);
+    stroke-width: 58;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: calc(1 - var(--g, 1));
+  }
+</style>

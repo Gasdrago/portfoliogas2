@@ -1,0 +1,444 @@
+---
+/** Ce que le terrain a donné : les mots, les élèves, les outils déjà là. */
+
+// Mots relevés dans le nuage du dossier (planche 5).
+const mots: { mot: string; barre?: boolean; entoure?: boolean }[] = [
+  { mot: 'Fatigue', barre: true },
+  { mot: 'Soutien', entoure: true },
+  { mot: 'Stress', barre: true },
+  { mot: 'Sacs lourds', barre: true },
+  { mot: 'Réussite', entoure: true },
+  { mot: 'Solitude', barre: true },
+  { mot: 'Décadence', barre: true },
+];
+
+const eleves = [
+  ['Aurélien B.', 'Seconde générale', 'TDAH'],
+  ['Julie H.', 'Terminale générale', 'Anxieuse'],
+  ['Omar T.', 'Première générale', 'A des facilités'],
+  ['Marie W.', 'Première technologique', 'Démoralisée'],
+];
+
+type Note = 'oui' | 'partie' | 'non';
+const criteres = ['Prendre soin', 'Enseigner', 'Motiver'];
+const outils: [string, Note[]][] = [
+  ['Projet Voltaire', ['non', 'non', 'partie']],
+  ['Petit BamBou', ['oui', 'non', 'oui']],
+  ['lelivrescolaire.fr', ['non', 'oui', 'non']],
+  ['Duolingo', ['non', 'partie', 'oui']],
+];
+const lecture: Record<Note, string> = { oui: 'Acquis', partie: 'En partie', non: 'Non acquis' };
+
+const decisions = [
+  {
+    besoin: 'Engager les sens et offrir « une nouvelle posture d’apprentissage, différente de la classe ».',
+    choix: 'Une manette qui engage le corps',
+    detail: 'Touches, joystick, lumières et coussinet haptique, en plus de l’écran.',
+  },
+  {
+    besoin: 'S’adapter à des élèves qui n’ont ni les mêmes facilités, ni les mêmes blocages.',
+    choix: 'Quatre compagnons, pas un seul ton',
+    detail: 'L’élève choisit entre un animateur, un mentor, un complice et un calme.',
+  },
+  {
+    besoin: 'Réduire le stress et donner « un sentiment de maîtrise et de satisfaction ».',
+    choix: 'Des retours qui rassurent',
+    detail: 'Lumières douces, vibrations légères, réponse immédiate et progression visible.',
+  },
+];
+---
+
+<section class="terrain" id="recherche" aria-labelledby="terrain-titre">
+  <div class="container">
+    <h2 id="terrain-titre" class="titre" data-reveal>Ce que « manuel scolaire » évoque.</h2>
+    <p class="terrain__note" data-reveal>
+      Mots relevés pendant l’enquête de terrain. En rouge, ce que le projet cherche à effacer ; en vert, ce qu’il veut
+      garder.
+    </p>
+    <p class="mots" data-scene="passe">
+      {
+        mots.map((m, i) => (
+          <Fragment>
+            <span class:list={['mot', { 'mot--barre': m.barre, 'mot--garde': m.entoure }]} style={`--k: ${i}`}>
+              {m.mot}
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+                {m.barre ? (
+                  <path pathLength="1" d="M -8 62 C 60 40 120 66 180 48 S 280 38 308 46" />
+                ) : (
+                  <path pathLength="1" d="M 40 14 C 120 -8 290 -6 304 44 C 314 96 190 112 96 106 C 10 100 -18 76 -8 44 C 2 14 80 0 170 2" />
+                )}
+              </svg>
+            </span>{' '}
+          </Fragment>
+        ))
+      }
+    </p>
+  </div>
+</section>
+
+<section class="question" aria-label="Problématique" data-scene="passe">
+  <p class="container">
+    <span>Comment accompagner l’élève</span> <span>en créant un espace bienveillant</span>
+    <span>pour son épanouissement scolaire ?</span>
+  </p>
+</section>
+
+<section class="classe container" aria-label="Élèves et outils étudiés">
+  <div class="appel" data-reveal>
+    <h2 class="titre titre--s">Quatre élèves, quatre rapports au travail</h2>
+    <ul role="list">
+      {
+        eleves.map(([nom, niveau, trait]) => (
+          <li>
+            <strong>{nom}</strong>
+            <span>{niveau}</span>
+            <em>{trait}</em>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="classe__source">
+      Personas issus des interviews. Cadre de réflexion : l’éthique du care de Joan Tronto.
+    </p>
+  </div>
+  <div class="bulletin" data-reveal>
+    <h2 class="titre titre--s">Aucun outil ne coche les trois cases</h2>
+    <div class="bulletin__cadre">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Outil</span></th>
+            {criteres.map((c) => <th scope="col">{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            outils.map(([nom, notes], i) => (
+              <tr>
+                <th scope="row">{nom}</th>
+                {notes.map((n, k) => (
+                  <td class={`note note--${n}`} style={`--i: ${i * 3 + k}`}>
+                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                      {n === 'oui' ? (
+                        <path pathLength="1" d="M 6 22 C 10 25 13 29 16 34 C 20 22 27 12 36 5" />
+                      ) : n === 'partie' ? (
+                        <path pathLength="1" d="M 4 22 C 10 12 15 12 20 20 S 31 28 36 17" />
+                      ) : (
+                        <path pathLength="1" d="M 8 8 C 16 16 24 24 33 33 M 32 7 C 24 16 15 25 8 33" />
+                      )}
+                    </svg>
+                    <span>{lecture[n]}</span>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="decisions container" aria-labelledby="decisions-titre">
+  <h2 id="decisions-titre" class="titre" data-reveal>Trois besoins, trois décisions.</h2>
+  <ol role="list">
+    {
+      decisions.map((d) => (
+        <li data-reveal>
+          <p class="decisions__besoin">{d.besoin}</p>
+          <svg class="decisions__fleche" viewBox="0 0 120 40" aria-hidden="true">
+            <path d="M 4 24 C 34 8 72 10 110 21 M 96 9 C 102 14 107 18 112 21 C 106 24 100 28 95 34" />
+          </svg>
+          <div>
+            <h3>{d.choix}</h3>
+            <p>{d.detail}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .terrain {
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .terrain__note {
+    max-width: 52ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .mots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.12em 0.42em;
+    margin-top: var(--space-xl);
+    font-size: clamp(2.9rem, 1rem + 8.6vw, 10rem);
+    font-weight: 700;
+    font-stretch: 75%;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--fg);
+  }
+
+  .mot {
+    --t: clamp(0, calc((var(--p, 1) - 0.22 - var(--k) * 0.085) * 7), 1);
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .mot--barre {
+    color: color-mix(in srgb, var(--fg) calc(100% - 68% * var(--t)), var(--papier));
+  }
+
+  .mot svg {
+    position: absolute;
+    inset: 0 -0.12em;
+    width: calc(100% + 0.24em);
+    height: 100%;
+    overflow: visible;
+  }
+
+  .mot path,
+  .note path {
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* vector-effect fausse pathLength : le tracé est donc révélé par découpe. */
+  .mot svg {
+    clip-path: inset(-20% calc((1 - var(--t)) * 104% - 4%) -20% -4%);
+  }
+
+  .mot--garde path {
+    stroke: var(--vert);
+  }
+
+  .question {
+    padding-block: var(--space-2xl);
+  }
+
+  .question p {
+    font-family: var(--cursive);
+    font-size: clamp(1.5rem, 0.7rem + 3.3vw, 4rem);
+    line-height: 1.95;
+    color: var(--encre);
+  }
+
+  .question span {
+    --t: clamp(0, calc((var(--p, 1) - var(--k)) * 3.6), 1);
+    display: inline-block;
+    clip-path: inset(-0.6em calc((1 - var(--t)) * 106% - 6%) -0.6em -1em);
+  }
+
+  .question span:nth-child(1) {
+    --k: 0.12;
+  }
+  .question span:nth-child(2) {
+    --k: 0.4;
+  }
+  .question span:nth-child(3) {
+    --k: 0.68;
+  }
+
+  @media (min-width: 900px) {
+    .question span {
+      display: block;
+      width: fit-content;
+    }
+  }
+
+  .classe {
+    display: grid;
+    gap: var(--space-2xl) clamp(2rem, 6vw, 7rem);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  @media (min-width: 1100px) {
+    .classe {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+  }
+
+  .appel ul {
+    margin-top: var(--space-l);
+    border-top: 2px solid var(--encre);
+  }
+
+  .appel li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--space-m);
+    align-items: baseline;
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .appel strong {
+    font-size: var(--step-1);
+  }
+
+  .appel li span {
+    grid-row: 2;
+    color: var(--fg-muted);
+  }
+
+  .appel em {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    font-family: var(--cursive);
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.8;
+    color: var(--rouge-texte);
+  }
+
+  .classe__source {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+  }
+
+  .bulletin__cadre {
+    margin-top: var(--space-l);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--papier);
+  }
+
+  thead th {
+    padding: 0 var(--space-xs) var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  thead tr {
+    border-bottom: 2px solid var(--encre);
+  }
+
+  tbody th {
+    text-align: left;
+    font-weight: 600;
+    padding-right: var(--space-xs);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .note {
+    padding: var(--space-xs) var(--space-2xs);
+    text-align: center;
+    font-size: var(--step--2);
+    color: var(--fg-muted);
+  }
+
+  .note svg {
+    display: block;
+    width: 2.1rem;
+    margin: 0 auto 0.15rem;
+    overflow: visible;
+  }
+
+  .note path {
+    stroke-width: 4;
+    vector-effect: none;
+    stroke-dasharray: 1 1.2;
+  }
+
+  .note--oui path {
+    stroke: var(--vert);
+  }
+
+  .note--partie path {
+    stroke: #e08600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .bulletin path {
+      stroke-dashoffset: 1.05;
+      transition: stroke-dashoffset 0.38s var(--ease-soft) calc(0.35s + var(--i) * 70ms);
+    }
+
+    :global(.js) .bulletin:global(.is-in) path {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .decisions {
+    padding-block: var(--space-xl) 0;
+  }
+
+  .decisions ol {
+    margin-top: var(--space-l);
+  }
+
+  .decisions li {
+    display: grid;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--ligne);
+  }
+
+  .decisions__besoin {
+    max-width: 36ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--fg-muted);
+  }
+
+  .decisions__fleche {
+    width: 5rem;
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .decisions h3 {
+    font-size: var(--step-3);
+    font-stretch: 78%;
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .decisions li > div p {
+    margin-top: var(--space-xs);
+    max-width: 48ch;
+  }
+
+  @media (min-width: 900px) {
+    .decisions li {
+      grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1.35fr);
+      align-items: center;
+    }
+
+    .decisions__fleche {
+      width: 7.5rem;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .decisions__fleche {
+      rotate: 78deg;
+      width: 3.6rem;
+      margin-block: 0.6rem;
+    }
+  }
+</style>
