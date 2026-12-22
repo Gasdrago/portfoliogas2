@@ -12,41 +12,41 @@ const FORMATS = {
 
 /** L'éclaté : une image par cran de défilement, des légendes accrochées aux pièces. */
 export const initEclate = (): void =>
-  scene('[data-eclate]', (piste) => {
+  scene('[data-eclate]', (piste, taille) => {
     const canvas = piste.querySelector('canvas')!;
     const nom = window.innerWidth / window.innerHeight < 0.9 ? 'p' : 'l';
     const f = FORMATS[nom];
     const base = `${piste.dataset.base}${nom}/`;
-    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { transparent: true, dprMax: 1.5 });
+    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { transparent: true, native: true });
     const temps = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-temps]'));
     const pieces = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-piece]'));
     const traits = new Map(Array.from(piste.querySelectorAll<SVGPathElement>('[data-e-trait]')).map((t) => [t.dataset.eTrait!, t]));
     let reperes: Reperes = [];
     let dernier = 0;
 
+    canvas.style.width = `${f.w}px`;
+    canvas.style.height = `${f.h}px`;
+
     // L'image couvre l'écran quand les coques en sortent. Elle se resserre pour
     // montrer la bouée entière, et remonte pour laisser la place au texte.
     let [k, ox, oy] = [1, 0, 0];
     const cadrer = (t: number) => {
-      const [w, h] = [canvas.parentElement!.clientWidth, canvas.parentElement!.clientHeight];
+      const { w, h, sur } = taille;
       const couvre = Math.max(w / f.w, h / f.h);
       const large = nom === 'l';
       const demonte = smooth(t, 0.36, 0.46) * (1 - smooth(t, 0.64, 0.73));
       const fermee = large ? 1 - smooth(t, 0.26, 0.33) + smooth(t, 0.86, 0.93) : 1 - smooth(t, 0.1, 0.2) + smooth(t, 0.9, 0.98);
-      const hauteur = h / (f.h * couvre);
-      const serre = large ? Math.min(1, 1.04 * hauteur, (1.02 * w) / (f.w * couvre)) : 0.92 * hauteur;
-      const s = lerp(1, serre, fermee + demonte);
-      k = couvre * s;
+      const serre = large ? Math.min(couvre, (1.04 * sur) / f.h, (1.02 * w) / f.w) : (0.92 * sur) / f.h;
+      const pose = fermee + demonte;
+      k = lerp(couvre, serre, pose);
       ox = (w - f.w * k) / 2;
-      oy = (h - f.h * k) / 2 - h * (large ? 0.09 * demonte : 0.13 * (fermee + demonte));
-      canvas.style.width = `${f.w * couvre}px`;
-      canvas.style.height = `${f.h * couvre}px`;
-      canvas.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      oy = (lerp(h, sur, pose) - f.h * k) / 2 - sur * (large ? 0.09 * demonte : 0.13 * pose);
+      canvas.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
     };
 
     const legender = (i: number, a: number) => {
       const r = reperes[Math.round(i)];
-      const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
+      const { w, sur: h } = taille;
       pieces.forEach((p, rang) => {
         const id = p.dataset.ePiece!;
         const trait = traits.get(id)!;
@@ -76,7 +76,7 @@ export const initEclate = (): void =>
 
     const dessiner = (p: number) => {
       dernier = p;
-      const i = clamp((p - 0.05) / 0.87) * (f.n - 1);
+      const i = clamp((p - 0.04) / 0.9) * (f.n - 1);
       const t = i / (f.n - 1);
       cadrer(t);
       suite.dessiner(i);

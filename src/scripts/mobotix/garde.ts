@@ -1,4 +1,3 @@
-import { creerEau } from './eau';
 import { reducedMotion } from '../motion';
 
 const secondes = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
@@ -132,6 +131,4 @@ export const initGarde = (): void => {
     dit.textContent = 'Tout va bien pour cette personne.';
     window.setTimeout(() => b.classList.remove('est-bien'), 1300);
   });
-
-  mers.forEach((m) => creerEau(m));
 };

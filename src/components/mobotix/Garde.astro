@@ -4,35 +4,50 @@
  * difficulté. Puis la même scène avec Sun Scan. Démonstration scénarisée :
  * aucune détection réelle, seul le temps du visiteur est mesuré.
  */
-import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import places from '@/assets/mobotix/garde/positions.json';
+import { mers, symboles } from './nageurs';
 
-const fichiers = import.meta.glob<{ default: ImageMetadata }>('@/assets/mobotix/garde/*.{webp,jpg}', { eager: true });
-const fichier = (nom: string) => Object.entries(fichiers).find(([c]) => c.includes(`/${nom}.`))![1].default;
-const nageurs = await Promise.all(
-  Array.from({ length: 12 }, async (_, i) => (await getImage({ src: fichier(`n${String(i).padStart(2, '0')}`), format: 'webp', quality: 86 })).src),
-);
-const fond = async (nom: string, widths: number[]) => (await getImage({ src: fichier(nom), widths, format: 'webp', quality: 80 })).srcSet.attribute;
-const large = await fond('fond-l', [1100, 1650, 2200]);
-const haut = await fond('fond-p', [720, 1080]);
 const formats = ['l', 'p'] as const;
+/** Un bord d'eau en festons réguliers. */
+const feston = (y: number, w: number, pas: number, creux: number) =>
+  `M${-pas} ${y}` + Array.from({ length: Math.ceil(w / pas) + 2 }, (_, i) => `q${pas / 2} ${i % 2 ? creux : -creux} ${pas} 0`).join('');
+/** Les vagues : de courts traits, plus grands vers le bord. */
+const vagues = (m: (typeof mers)['l']) =>
+  Array.from({ length: 34 }, (_, i) => {
+    const t = i / 34;
+    const y = m.ligne + 50 + (m.bord - m.ligne - 90) * t ** 1.25;
+    const l = 26 + 46 * t;
+    return { d: `M${((i * 0.618034) % 1) * m.w} ${y.toFixed(0)}q${l / 2} ${-l * 0.36} ${l} 0t${l} 0${i % 3 ? '' : `t${l} 0`}`, e: 3 + 4 * t };
+  });
 ---
 
-<section class="garde" data-garde data-etat="avant" data-surface="dark" aria-labelledby="garde-titre">
+<section class="garde" data-garde data-etat="avant" data-surface="light" aria-labelledby="garde-titre">
+  <svg class="garde__symboles" width="0" height="0" aria-hidden="true" set:html={symboles} />
   <div class="garde__scene" data-garde-scene>
     {
       formats.map((f) => (
         <div class={`mer mer--${f}`} data-garde-mer={f}>
-          <img
-            srcset={f === 'l' ? large : haut}
-            sizes={f === 'l' ? 'max(100vw, 177svh)' : 'max(100vw, 56svh)'}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            data-garde-fond
-          />
-          <canvas aria-hidden="true" />
+          <svg class="decor" viewBox={`0 0 ${mers[f].w} ${mers[f].h}`} aria-hidden="true">
+            <rect width={mers[f].w} height={mers[f].h} fill="var(--bleu)" />
+            <rect width={mers[f].w} height={mers[f].horizon} fill="var(--ciel)" />
+            <path d={`M${mers[f].soleil - mers[f].r} ${mers[f].horizon}a${mers[f].r} ${mers[f].r} 0 0 1 ${2 * mers[f].r} 0Z`} fill="var(--jaune)" />
+            <path d={`M0 ${mers[f].horizon}H${mers[f].w}V${mers[f].ligne}H0Z`} fill="#2f4bcb" />
+            {[0, 1, 2].map((i) => (
+              <path d={`M${mers[f].soleil - 120 + i * 34} ${mers[f].horizon + 26 + i * 25}h${240 - i * 68}`} stroke="var(--jaune)" stroke-width="9" stroke-linecap="round" />
+            ))}
+            <path d={`${feston(mers[f].bord - 90, mers[f].w, 220, 34)}V${mers[f].h}H-220Z`} fill="#6f8cf0" />
+            <path d={`${feston(mers[f].bord, mers[f].w, 260, 40)}V${mers[f].h}H-260Z`} fill="#fff" />
+            <path d={`${feston(mers[f].bord + 26, mers[f].w, 260, 40)}V${mers[f].h}H-260Z`} fill="#ffe3a0" />
+            <path d={`M0 ${mers[f].ligne}H${mers[f].w}`} stroke="#fff" stroke-width="3" />
+            {Array.from({ length: Math.ceil(mers[f].w / 62) }, (_, i) => (
+              <circle cx={30 + i * 62} cy={mers[f].ligne} r={i % 6 ? 7 : 15} fill={i % 6 ? '#fff' : 'var(--jaune)'} />
+            ))}
+          </svg>
+          <svg class="vagues" viewBox={`0 0 ${mers[f].w} ${mers[f].h}`} fill="none" stroke="#fff" stroke-linecap="round" aria-hidden="true">
+            {vagues(mers[f]).map((v) => (
+              <path d={v.d} stroke-width={v.e.toFixed(1)} opacity="0.55" />
+            ))}
+          </svg>
           {places[f].map((n, i) => (
             <button
               type="button"
@@ -42,7 +57,7 @@ const formats = ['l', 'p'] as const;
               aria-label={`Nageur ${i + 1}`}
               disabled
             >
-              <img src={nageurs[n.m]} alt="" width="420" height="420" loading="lazy" decoding="async" />
+              <svg aria-hidden="true"><use href={`#nageur-${n.m}`} /></svg>
               <i aria-hidden="true" />
             </button>
           ))}
@@ -91,12 +106,12 @@ const formats = ['l', 'p'] as const;
 
 <style>
   .garde {
-    --nuit: 6 24 44;
+    --nuit: 20 35 75;
     position: relative;
     display: grid;
     height: max(100svh, 34rem);
     overflow: clip;
-    background: #0b8fae;
+    background: var(--bleu);
     color: #fff;
   }
 
@@ -134,19 +149,32 @@ const formats = ['l', 'p'] as const;
     }
   }
 
-  .mer > img,
-  .mer > canvas {
+  .garde__symboles {
+    position: absolute;
+  }
+
+  .mer > svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  .mer > canvas {
-    opacity: 0;
+  .vagues {
+    animation: vague 5s ease-in-out infinite alternate;
   }
 
-  /* L'image d'un nageur fait 2,5 m de côté ; l'eau passe un peu sous son centre. */
+  @keyframes vague {
+    from {
+      transform: translateX(-0.7%);
+    }
+
+    to {
+      transform: translateX(0.7%);
+    }
+  }
+
+  /* Le dessin d'un nageur fait 2,5 m de côté ; l'eau passe un peu sous son centre. */
   .nageur {
     position: absolute;
     left: calc(var(--x) - var(--l) / 2);
@@ -162,18 +190,18 @@ const formats = ['l', 'p'] as const;
     margin-top: calc(var(--l) * -0.56);
   }
 
-  .nageur :global(img),
+  .nageur svg,
   .nageur:disabled {
     pointer-events: none;
   }
 
-  .nageur img {
+  .nageur svg {
     width: 100%;
     height: 100%;
     animation: flotte var(--t) ease-in-out var(--d) infinite alternate;
   }
 
-  .nageur[data-nageur='aide'] img {
+  .nageur[data-nageur='aide'] svg {
     animation: lutte 1.5s ease-in-out infinite alternate;
   }
 
@@ -212,8 +240,8 @@ const formats = ['l', 'p'] as const;
   /* Le cadre posé par la caméra */
   .nageur i {
     position: absolute;
-    inset: 26% 10% 22%;
-    border-radius: 0.6rem;
+    inset: 6% 10% 14%;
+    border-radius: 50%;
     opacity: 0;
     transform: scale(1.5);
     box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
@@ -243,11 +271,11 @@ const formats = ['l', 'p'] as const;
   }
 
   .garde:is([data-etat='alerte'], [data-etat='trouve']) .nageur[data-nageur='aide'] i {
-    inset: 26% 4% 8%;
+    inset: 2% 6% 10%;
     opacity: 1;
     transform: none;
     box-shadow:
-      inset 0 0 0 4px #ff4d12,
+      inset 0 0 0 4px var(--accent),
       0 0 0 3px #fff;
     animation: appel 1s ease-out 3;
   }
@@ -272,7 +300,7 @@ const formats = ['l', 'p'] as const;
     padding: 0.35rem 0.8rem;
     border-radius: 99px;
     background: #fff;
-    color: #0b2545;
+    color: var(--marine);
     font-weight: 600;
     white-space: nowrap;
     opacity: 0;
@@ -349,8 +377,8 @@ const formats = ['l', 'p'] as const;
     min-height: 3.75rem;
     padding: 0.75rem 2rem;
     border-radius: 99px;
-    background: #ff4d12;
-    color: #06182c;
+    background: var(--accent);
+    color: var(--marine);
     font-size: var(--step-1);
     font-weight: 650;
     transition:
@@ -392,7 +420,7 @@ const formats = ['l', 'p'] as const;
     gap: 1rem;
     padding: 0.8rem 1.5rem;
     border-radius: 1.6rem;
-    background: rgb(var(--nuit) / 0.9);
+    background: var(--marine);
     font-size: var(--step-0);
     font-weight: 600;
     line-height: 1.25;
@@ -411,7 +439,7 @@ const formats = ['l', 'p'] as const;
     padding: 0.6rem 1.5rem;
     border-radius: 99px;
     background: #fff;
-    color: #06182c;
+    color: var(--marine);
     font-weight: 650;
     pointer-events: auto;
   }
@@ -436,8 +464,8 @@ const formats = ['l', 'p'] as const;
     width: min(25rem, 100% - 2 * var(--gutter));
     padding: 1.5rem;
     border-radius: 2rem;
-    background: #ff4d12;
-    color: #06182c;
+    background: var(--accent);
+    color: var(--marine);
     box-shadow: 0 1.5rem 3rem -1rem rgb(var(--nuit) / 0.7);
     visibility: hidden;
     opacity: 0;
@@ -454,8 +482,8 @@ const formats = ['l', 'p'] as const;
   }
 
   .alerte__nom {
-    font-size: 3.6rem;
-    font-weight: 660;
+    font-size: 5.4rem;
+    font-weight: 700;
     font-stretch: 78%;
     line-height: 0.9;
     letter-spacing: -0.04em;
@@ -477,7 +505,7 @@ const formats = ['l', 'p'] as const;
     min-height: 3.5rem;
     padding: 0.5rem 1rem;
     border-radius: 99px;
-    background: #06182c;
+    background: var(--marine);
     color: #fff;
     font-size: 1.1rem;
     font-weight: 650;
@@ -485,7 +513,7 @@ const formats = ['l', 'p'] as const;
 
   .alerte__actions button:first-child {
     background: #fff;
-    color: #06182c;
+    color: var(--marine);
   }
 
   .alerte__fin {
@@ -532,7 +560,8 @@ const formats = ['l', 'p'] as const;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nageur img,
+    .vagues,
+    .nageur svg,
     .nageur i {
       animation: none !important;
     }

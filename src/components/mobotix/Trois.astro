@@ -14,7 +14,7 @@ const objectifs = [
 ];
 ---
 
-<section class="trois" data-trois data-surface="light" aria-label="Des objectifs à l’idée">
+<section class="trois" data-trois data-entete-nu data-surface="light" aria-label="Des objectifs à l’idée">
   <div class="trois__scene">
     <h2 class="container" data-t-titre>Changer la relation entre l’humain et la&nbsp;caméra.</h2>
     <ol role="list" class="disques disques--objectifs">
@@ -75,7 +75,7 @@ const objectifs = [
 <style>
   .trois {
     position: relative;
-    background: #fff;
+    background: var(--jaune);
     color: var(--marine);
   }
 
@@ -119,7 +119,7 @@ const objectifs = [
   }
 
   .disques--objectifs li:nth-child(2) {
-    background: var(--ciel);
+    background: #fff;
     color: var(--marine);
   }
 
@@ -128,8 +128,7 @@ const objectifs = [
   }
 
   .disques--pistes li {
-    background: var(--brume);
-    mix-blend-mode: multiply;
+    background: #fff;
   }
 
   .disques--pistes :is(img, svg) {
@@ -181,13 +180,13 @@ const objectifs = [
   }
 
   .trois:global(.est-anime) {
-    height: 640svh;
+    height: 460svh;
   }
 
   .trois:global(.est-anime) .trois__scene {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
     overflow: hidden;
   }
 
