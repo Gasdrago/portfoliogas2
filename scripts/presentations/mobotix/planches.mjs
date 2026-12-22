@@ -40,7 +40,7 @@ const legende = (y, texte) => `<svg class="trait" viewBox="0 0 1920 1080"><path 
 export const planches = () => {
   page = 0;
   return [
-    planche('CY École de Design', 'Couverture : « Sun Scan ». Un soleil orange se couche sur une mer bleue ; devant lui, la bouée-caméra.', `
+    planche('CY École de Design', 'Couverture : « Sun Scan ». Un soleil jaune se couche sur une mer bleue ; devant lui, la bouée-caméra.', `
       <div class="soleil" style="left:980px;top:150px;width:800px;height:800px"></div>
       ${dessin('bouee.png', 'left:1180px;top:96px;width:400px;height:960px;background-position:center top')}
       <div class="mer"></div>
@@ -49,20 +49,20 @@ export const planches = () => {
     planche('Problématique', 'La problématique : « Comment faire de la caméra un outil pour l’utilisateur ? »', `
       <h2 class="enorme" style="left:104px;top:170px;width:1700px;font-size:204px">Comment faire de la caméra un outil <b>pour</b> l’utilisateur&nbsp;?</h2>`),
     planche('Problématique', 'Nos objectifs : changer l’image de la caméra, rendre service aux usagers, changer le design du produit.', `
-      <h2 style="left:110px;top:330px;width:560px">Nos objectifs</h2>
-      <p class="chapo" style="left:112px;top:470px;width:520px">Changer la relation entre l’humain et la&nbsp;caméra.</p>
-      <ol class="barres">
-        <li style="background:#3d5ce6;color:#fff"><h3>Changer l’image de la caméra</h3><p>Une caméra de <b>bienveillance</b>, pas de surveillance.</p></li>
-        <li style="background:#a9d3f5"><h3>Une caméra pour vous</h3><p>Rendre <b>service</b> aux usagers.</p></li>
-        <li style="background:#14234b;color:#fff"><h3>Changer le design du produit</h3><p>Lui donner une <b>apparence</b> plus adaptée.</p></li>
-      </ol>`),
+      <h2 style="left:110px;top:96px;width:900px">Nos objectifs</h2>
+      <p class="chapo" style="left:1110px;top:104px;width:700px">Changer la relation entre l’humain et la&nbsp;caméra.</p>
+      <ol class="disques">
+        <li style="background:#3d5ce6;color:#fff"><h3>Changer l’image de la&nbsp;caméra</h3><p>Une caméra de <b>bienveillance</b>, pas de&nbsp;surveillance.</p></li>
+        <li><h3>Une caméra pour&nbsp;vous</h3><p>Rendre <b>service</b> aux&nbsp;usagers.</p></li>
+        <li style="background:#14234b;color:#fff"><h3>Changer le design du&nbsp;produit</h3><p>Lui donner une <b>apparence</b> plus&nbsp;adaptée.</p></li>
+      </ol>`, 'jaune'),
     planche('Pistes', 'Trois pistes : un gadget pour téléphone, un mini-vigile assistant, un habillage de la caméra.', `
       <h2 style="left:110px;top:96px">Les pistes</h2>
-      <div class="trois">
-        <div><div class="cadre">${TEL}</div><h3>Gadget pour téléphone</h3><p>Faire le lien entre le téléphone et la&nbsp;caméra.</p></div>
-        <div><div class="cadre">${dessin('robot.png')}</div><h3>Mini-vigile assistant</h3><p>Mettre l’intelligence du robot au service de&nbsp;l’humain.</p></div>
-        <div><div class="cadre">${dessin('camo.svg')}</div><h3>Habillage de la caméra</h3><p>Rendre la caméra plus&nbsp;discrète.</p></div>
-      </div>`),
+      <ul class="disques">
+        <li><div class="cadre">${TEL}</div><h3>Gadget pour téléphone</h3><p>Faire le lien entre le téléphone et la&nbsp;caméra.</p></li>
+        <li><div class="cadre">${dessin('robot.png')}</div><h3>Mini-vigile assistant</h3><p>Mettre l’intelligence du robot au service de&nbsp;l’humain.</p></li>
+        <li><div class="cadre">${dessin('camo.svg')}</div><h3>Habillage de la&nbsp;caméra</h3><p>Rendre la caméra plus&nbsp;discrète.</p></li>
+      </ul>`, 'jaune'),
     planche('Pistes', 'Fusion : le mini-vigile et le camouflage se rejoignent dans l’application, qui fait la jonction.', `
       <h2 style="left:110px;top:96px">Fusion</h2>
       <svg class="trait points" viewBox="0 0 1920 1080"><path d="M760 330H1220M750 450 860 610M1230 450 1070 610"/></svg>
@@ -71,7 +71,7 @@ export const planches = () => {
       <div style="left:845px;top:500px;width:230px;height:440px">${TEL}</div>
       <h3 style="left:410px;top:520px">Mini-vigile</h3><p class="note" style="left:410px;top:582px;width:330px">L’intelligence du robot au service de&nbsp;l’humain.</p>
       <h3 style="left:1270px;top:520px">Camouflage</h3><p class="note" style="left:1270px;top:582px;width:330px">Une caméra plus&nbsp;discrète.</p>
-      <h3 style="left:1130px;top:760px">Application</h3><p class="note" style="left:1130px;top:822px;width:380px">La jonction entre les deux&nbsp;axes.</p>`),
+      <h3 style="left:1130px;top:760px">Application</h3><p class="note" style="left:1130px;top:822px;width:380px">La jonction entre les deux&nbsp;axes.</p>`, 'jaune'),
     planche('Pistes', 'Notre idée : VisionPro+, un œil augmenté pour les professionnels.', `
       <p class="chapo" style="left:112px;top:170px">Notre idée</p>
       <h2 class="enorme" style="left:102px;top:270px;font-size:330px">VisionPro+</h2>
@@ -92,13 +92,14 @@ export const planches = () => {
     planche('Preuve de concept', 'La question du test : l’idée de bienveillance est-elle bien respectée ?', `
       <h2 class="enorme" style="left:104px;top:170px;width:1700px;font-size:204px">L’idée de bienveillance <span style="white-space:nowrap">est-elle</span> bien&nbsp;respectée&nbsp;?</h2>`, 'nuit'),
     planche('Preuve de concept', 'Le test à la piscine Suzanne Berlioux : une affiche, plus une boîte de bracelets, posées devant l’entrée.', `
-      <h2 style="left:110px;top:96px">Piscine Suzanne Berlioux</h2>
-      <p class="chapo" style="left:112px;top:222px;width:1040px">Comment les gens réagissent-ils à l’utilisation d’une caméra pour leur&nbsp;sécurité&nbsp;?</p>
+      <h2 style="left:110px;top:90px;width:900px;font-size:92px">Piscine Suzanne&nbsp;Berlioux</h2>
+      <p class="chapo" style="left:1060px;top:92px;width:760px">Comment les gens <span style="white-space:nowrap">réagissent-ils</span> à l’utilisation d’une caméra pour leur&nbsp;sécurité&nbsp;?</p>
+      <div class="aplat" style="left:0;width:640px;background:#a9d3f5"></div>
+      <div class="aplat" style="left:640px;width:640px;background:#ffc21a"></div>
+      ${fond('piscine', 'left:1280px;top:300px;width:640px;height:780px;background-position:50% 12%')}
       <div class="affiche"><p>Prenez un bracelet pour votre&nbsp;sécurité</p>${dessin('qr.svg')}<p>Pour plus d’information, scannez le QR&nbsp;code</p></div>
-      <p class="signe" style="left:497px;top:600px">+</p>
-      <div style="left:610px;top:520px;width:430px;height:390px">${BOITE}</div>
-      <p class="signe" style="left:1090px;top:600px">=</p>
-      ${fond('piscine', 'left:1240px;top:0;width:680px;height:1080px;background-position:50% 20%')}`, 'plein'),
+      <div style="left:740px;top:450px;width:440px;height:400px">${BOITE}</div>
+      <p class="signe" style="left:640px;top:660px">+</p><p class="signe" style="left:1280px;top:660px">=</p>`, 'plein'),
     planche('Preuve de concept', 'La question posée pendant le test : « Si le maître-nageur avait des yeux augmentés, que pourrait-il faire ? »', `
       ${dessin('vigie.png', 'left:1214px;top:0;width:706px;height:1080px')}
       <h2 style="left:110px;top:200px;width:1040px;font-size:104px">«&nbsp;Si le maître-nageur avait des yeux augmentés, que pourrait-il&nbsp;faire&nbsp;?&nbsp;»</h2>
@@ -112,52 +113,55 @@ export const planches = () => {
       <h2 style="left:110px;top:150px;width:700px;font-size:150px">Sun Scan</h2>
       <p class="chapo" style="left:112px;top:340px;width:560px">Une bouée qui voit, une application qui&nbsp;prévient.</p>
       ${dessin('bouee-3q.png', 'left:760px;top:70px;width:480px;height:930px')}
-      ${tel('demarrage', 'left:1370px;top:90px;--l:440px')}`),
+      ${tel('demarrage', 'left:1310px;top:62px;--l:440px')}`),
     planche('Solution', 'L’éclaté de la caméra : bague inox, joint, vitre, fût, trois lentilles, diaphragme, capteur et boîtier sur un même axe.', `
       <h2 style="left:110px;top:96px;width:1500px;font-size:88px">Dans la bouée, un œil&nbsp;complet</h2>
       ${eclate(130, 50, 1660)}
       <p class="note" style="left:1010px;top:946px;width:800px;color:#fff;text-align:right">Éclaté de principe&nbsp;: l’agencement intérieur est une&nbsp;hypothèse.</p>`, 'bleu plein'),
-    planche('Solution', 'L’habillage : le bras articulé, plus la bouée-caméra, fixés à la chaise haute de deux maîtres-nageurs, face à la mer.', `
+    planche('Solution', 'L’habillage : le bras articulé, plus la bouée-caméra, serrés sur le garde-corps d’une chaise haute de surveillance, au bord de la mer.', `
       <h2 style="left:110px;top:96px;width:1500px">Habiller la&nbsp;caméra</h2>
-      ${dessin('bras.png', 'left:100px;top:300px;width:270px;height:600px')}
-      <p class="signe" style="left:390px;top:535px">+</p>
-      ${dessin('bouee.png', 'left:490px;top:290px;width:260px;height:640px')}
-      <p class="signe" style="left:790px;top:535px">=</p>
-      ${fond('poste', 'left:910px;top:326px;width:900px;height:547px')}`),
+      <div class="aplat" style="left:0;width:420px;background:#a9d3f5"></div>
+      <div class="aplat" style="left:420px;width:440px;background:#14234b"></div>
+      ${fond('poste', 'left:860px;top:300px;width:1060px;height:780px;background-position:60% 50%')}
+      ${dessin('bras.png', 'left:90px;top:410px;width:240px;height:540px')}
+      ${dessin('bouee.png', 'left:500px;top:350px;width:280px;height:680px')}
+      <p class="signe" style="left:420px;top:660px">+</p><p class="signe" style="left:860px;top:660px">=</p>`, 'plein'),
     planche('Solution', 'Scène de démonstration : chaque nageur est repéré, la personne en difficulté est encadrée en orange.', `
-      ${fond('garde-avec', 'left:0;top:0;width:1920px;height:830px;background-position:50% 22%')}
+      ${fond('garde-avec', 'left:0;top:0;width:1920px;height:830px;background-position:50% 2%')}
       <h2 style="left:110px;top:872px;font-size:72px">Repérer, puis montrer où&nbsp;regarder.</h2>
       <p class="note" style="left:1290px;top:882px;width:520px">Scène de démonstration&nbsp;: le projet est un&nbsp;concept.</p>`),
     planche('Application', 'Les quatre écrans de l’application : démarrage, accueil, statistiques, alerte.', `
       <h2 style="left:110px;top:96px;width:1000px;font-size:84px">Une application prévoyante</h2>
       <p class="chapo" style="left:1200px;top:88px;width:610px">Très peu d’options, uniquement les plus&nbsp;importantes.</p>
-      ${['demarrage', 'accueil', 'chiffres', 'alerte'].map((e, i) => tel(e, `left:${110 + i * 450}px;top:262px;--l:350px`)).join('')}`, 'brume'),
+      ${[['demarrage', '#e4edfd'], ['accueil', '#a9d3f5'], ['chiffres', '#ffc21a'], ['alerte', '#ff4d12']].map(([e, c], i) => `<div class="aplat" style="left:${i * 480}px;width:480px;background:${c}"></div>${tel(e, `left:${i * 480 + 97}px;top:326px;--l:286px`)}`).join('')}`, 'plein'),
     planche('Application', 'La page de démarrage : une localisation, la référence de l’appareil, et la connexion est faite.', `
       <h2 style="left:110px;top:150px;width:560px">Page de démarrage</h2>
       ${tel('demarrage', 'left:760px;top:60px;--l:450px')}
-      ${legende(118, 'De la plage à la montagne en un&nbsp;geste')}
-      ${legende(740, 'Une connexion pratique et&nbsp;rapide')}`, 'brume'),
+      ${legende(188, 'De la plage à la montagne en un&nbsp;geste')}
+      ${legende(800, 'Une connexion pratique et&nbsp;rapide')}`, 'brume'),
     planche('Application', 'La page d’accueil : le niveau de risque et les derniers événements.', `
       <h2 style="left:110px;top:150px;width:560px">Page d’accueil</h2>
       ${tel('accueil', 'left:760px;top:60px;--l:450px')}
-      ${legende(560, 'Les informations essentielles, faciles à&nbsp;observer')}
-      ${legende(782, 'Les derniers événements&nbsp;importants')}`, 'brume'),
+      ${legende(600, 'Les informations essentielles, faciles à&nbsp;observer')}
+      ${legende(780, 'Les derniers événements&nbsp;importants')}`, 'ciel'),
     planche('Application', 'La page de statistiques : nombre de personnes, âge, répartition et risque d’hypothermie, à partir de trois briques Mobotix.', `
       <h2 style="left:110px;top:150px;width:560px">Page de statistiques</h2>
       <dl class="briques"><dt>AI-Bio</dt><dd>Estimer l’âge des&nbsp;personnes</dd><dt>AI-Intrusion PRO</dt><dd>Signaler le passage d’une&nbsp;ligne</dd><dt>MxAnalytics AI</dt><dd>Compter les personnes, détecter les&nbsp;comportements</dd></dl>
       ${tel('chiffres', 'left:760px;top:60px;--l:450px')}
-      ${legende(300, 'La répartition dans&nbsp;l’espace')}
-      ${legende(650, 'Nombre de personnes et tranches&nbsp;d’âge')}
-      ${legende(812, 'Pas d’information<br>parasite')}`, 'brume'),
+      ${legende(160, 'Un point, une&nbsp;personne')}
+      ${legende(307, 'Par âge, ou dans&nbsp;l’espace')}
+      ${legende(740, 'Le risque d’hypothermie, sans information&nbsp;parasite')}`, 'jaune'),
     planche('Application', 'La page d’alerte : le mot « Noyade » prend tout l’espace, avec deux gestes, appeler ou localiser.', `
       <h2 style="left:110px;top:150px;width:500px">Page<br>d’alerte</h2>
       <p class="chapo" style="left:112px;top:420px;width:460px">Appeler ou localiser. Le maître-nageur&nbsp;décide.</p>
       ${tel('alerte', 'left:680px;top:60px;--l:450px')}${tel('localiser', 'left:1180px;top:60px;--l:450px')}
-      <p class="legende" style="left:112px;top:640px;width:440px">La précision du drame, percutante&nbsp;: elle prend tout&nbsp;l’espace</p>`, 'brume'),
+      <p class="legende" style="left:112px;top:640px;width:440px">La précision du drame, percutante&nbsp;: elle prend tout&nbsp;l’espace</p>`, 'orange'),
     planche('Application', 'L’alternative : la même application pour la plage, Sun Scan, et pour les pistes, Snow Scan.', `
       <h2 style="left:110px;top:150px;width:620px">L’alternative</h2>
-      <p class="chapo" style="left:112px;top:300px;width:520px">Sun Scan sur la plage, Snow&nbsp;Scan sur les pistes&nbsp;: le même&nbsp;système.</p>
-      ${tel('demarrage', 'left:780px;top:60px;--l:450px')}${tel('neige', 'left:1300px;top:60px;--l:450px')}`, 'brume'),
+      <p class="chapo" style="left:112px;top:300px;width:480px">Sun Scan sur la plage, Snow&nbsp;Scan sur les pistes&nbsp;: le même&nbsp;système.</p>
+      <div style="left:1190px;top:0;width:560px;height:1080px;background:#e4edfd"></div>
+      <div style="left:650px;top:0;width:540px;height:1080px;background:#ffc21a"></div>
+      ${tel('demarrage', 'left:695px;top:60px;--l:450px')}${tel('neige', 'left:1245px;top:60px;--l:450px')}`),
     planche('Conclusion', 'Une caméra au service des professionnels : deux maîtres-nageurs, une bouée à la main.', `
       ${dessin('duo.png', 'left:1060px;top:130px;width:780px;height:801px')}
       <h2 class="enorme" style="left:106px;top:250px;width:860px;font-size:118px">Une caméra<br>au service des <b>professionnels</b></h2>`),

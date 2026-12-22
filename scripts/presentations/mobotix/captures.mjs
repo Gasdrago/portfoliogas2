@@ -22,19 +22,20 @@ const ecrans = async () => {
   const page = await ouvrir(2.5);
   const tel = page.locator('.appli .tel');
   const prendre = async (nom) => {
-    await tel.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(2200);
     await tel.screenshot({ path: `${sortie}tel-${nom}.jpg`, type: 'jpeg', quality: 90 });
   };
-  await prendre('demarrage');
-  for (const e of ['accueil', 'chiffres', 'alerte']) {
-    await page.click(`[role="tab"][data-appli-vers="${e}"]`);
+  const aller = (e) => page.click(`[data-appli-aller="${e}"]`);
+  for (const e of ['demarrage', 'accueil', 'chiffres', 'alerte']) {
+    await aller(e);
     await prendre(e);
   }
   await page.click('[data-appli-geste="localiser"]');
   await page.mouse.move(5, 5);
   await prendre('localiser');
-  await page.click('.appli__cote [data-appli-lieu]');
+  await aller('demarrage');
+  await page.click('[data-appli-lieu]');
+  await page.mouse.move(5, 5);
   await prendre('neige');
   const m = await tel.evaluate((n) => ({ l: n.offsetWidth, h: n.offsetHeight, r: getComputedStyle(n).borderRadius }));
   console.log('écran', m.l, m.h, m.r);
@@ -43,7 +44,7 @@ const ecrans = async () => {
 
 const defi = async () => {
   const page = await ouvrir(1);
-  await page.addStyleTag({ content: '.garde__voile, .garde__texte, .garde__mention, .garde__barre, .alerte { display: none !important; } .garde .nageur { opacity: 1 !important; }' });
+  await page.addStyleTag({ content: '.garde__texte, .garde__mention, .garde__barre, .alerte { display: none !important; } .garde .nageur { opacity: 1 !important; }' });
   const garde = page.locator('.garde');
   await garde.evaluate((n) => scrollTo({ top: n.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
   await page.waitForTimeout(2500);

@@ -13,7 +13,7 @@ interface Props {
 const { project } = Astro.props;
 ---
 
-<header class="soleil" data-soleil data-surface="light">
+<header class="soleil" data-soleil data-entete-nu data-surface="light">
   <div class="soleil__scene">
     <div class="soleil__titre" data-s-titre>
       <h1 class="container"><span class="sr-only">{project.client} — </span><span>Sun</span> <span>Scan</span></h1>
@@ -87,9 +87,9 @@ const { project } = Astro.props;
   .soleil__nuit {
     position: absolute;
     inset: 0 0 auto;
-    height: 100svh;
+    height: 100lvh;
     background: var(--bleu);
-    transform: translateY(74%);
+    transform: translateY(74svh);
   }
 
   .soleil__nuit {
@@ -267,13 +267,13 @@ const { project } = Astro.props;
   }
 
   .soleil:global(.est-anime) {
-    height: 500svh;
+    height: 380svh;
   }
 
   .soleil:global(.est-anime) .soleil__scene {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
   }
 
   .soleil:global(.est-anime) .soleil__titre,
@@ -304,7 +304,7 @@ const { project } = Astro.props;
   @media (max-width: 899px) {
     .soleil:global(.est-anime) .soleil__paroles p {
       align-items: end;
-      padding-bottom: 7svh;
+      padding-bottom: calc(100lvh - 100svh + 7svh);
     }
   }
 </style>

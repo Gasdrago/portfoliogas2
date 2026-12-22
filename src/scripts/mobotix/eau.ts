@@ -61,12 +61,16 @@ export const creerEau = (zone: HTMLElement): void => {
     }
   };
 
+  let dernier = 0;
+  // Une image sur deux suffit à la houle, et laisse le défilement libre.
   const dessiner = (now: number) => {
+    id = requestAnimationFrame(dessiner);
+    if (now - dernier < 30) return;
+    dernier = now;
     taille();
     gl!.uniform1f(temps, now / 1000);
     gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
     canvas.style.opacity = '1';
-    id = requestAnimationFrame(dessiner);
   };
 
   new IntersectionObserver(async ([e]) => {

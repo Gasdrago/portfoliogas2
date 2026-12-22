@@ -91,7 +91,7 @@ const formats = ['l', 'p'] as const;
 
 <style>
   .garde {
-    --nuit: 6 24 44;
+    --nuit: 20 35 75;
     position: relative;
     display: grid;
     height: max(100svh, 34rem);
@@ -162,7 +162,7 @@ const formats = ['l', 'p'] as const;
     margin-top: calc(var(--l) * -0.56);
   }
 
-  .nageur :global(img),
+  .nageur img,
   .nageur:disabled {
     pointer-events: none;
   }
@@ -212,8 +212,8 @@ const formats = ['l', 'p'] as const;
   /* Le cadre posé par la caméra */
   .nageur i {
     position: absolute;
-    inset: 26% 10% 22%;
-    border-radius: 0.6rem;
+    inset: 20% 10% 4%;
+    border-radius: 50%;
     opacity: 0;
     transform: scale(1.5);
     box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
@@ -243,11 +243,11 @@ const formats = ['l', 'p'] as const;
   }
 
   .garde:is([data-etat='alerte'], [data-etat='trouve']) .nageur[data-nageur='aide'] i {
-    inset: 26% 4% 8%;
+    inset: 19% 6% -3%;
     opacity: 1;
     transform: none;
     box-shadow:
-      inset 0 0 0 4px #ff4d12,
+      inset 0 0 0 4px var(--accent),
       0 0 0 3px #fff;
     animation: appel 1s ease-out 3;
   }
@@ -272,7 +272,7 @@ const formats = ['l', 'p'] as const;
     padding: 0.35rem 0.8rem;
     border-radius: 99px;
     background: #fff;
-    color: #0b2545;
+    color: var(--marine);
     font-weight: 600;
     white-space: nowrap;
     opacity: 0;
@@ -349,8 +349,8 @@ const formats = ['l', 'p'] as const;
     min-height: 3.75rem;
     padding: 0.75rem 2rem;
     border-radius: 99px;
-    background: #ff4d12;
-    color: #06182c;
+    background: var(--accent);
+    color: var(--marine);
     font-size: var(--step-1);
     font-weight: 650;
     transition:
@@ -392,7 +392,7 @@ const formats = ['l', 'p'] as const;
     gap: 1rem;
     padding: 0.8rem 1.5rem;
     border-radius: 1.6rem;
-    background: rgb(var(--nuit) / 0.9);
+    background: var(--marine);
     font-size: var(--step-0);
     font-weight: 600;
     line-height: 1.25;
@@ -411,7 +411,7 @@ const formats = ['l', 'p'] as const;
     padding: 0.6rem 1.5rem;
     border-radius: 99px;
     background: #fff;
-    color: #06182c;
+    color: var(--marine);
     font-weight: 650;
     pointer-events: auto;
   }
@@ -436,8 +436,8 @@ const formats = ['l', 'p'] as const;
     width: min(25rem, 100% - 2 * var(--gutter));
     padding: 1.5rem;
     border-radius: 2rem;
-    background: #ff4d12;
-    color: #06182c;
+    background: var(--accent);
+    color: var(--marine);
     box-shadow: 0 1.5rem 3rem -1rem rgb(var(--nuit) / 0.7);
     visibility: hidden;
     opacity: 0;
@@ -454,8 +454,8 @@ const formats = ['l', 'p'] as const;
   }
 
   .alerte__nom {
-    font-size: 3.6rem;
-    font-weight: 660;
+    font-size: 5.4rem;
+    font-weight: 700;
     font-stretch: 78%;
     line-height: 0.9;
     letter-spacing: -0.04em;
@@ -477,7 +477,7 @@ const formats = ['l', 'p'] as const;
     min-height: 3.5rem;
     padding: 0.5rem 1rem;
     border-radius: 99px;
-    background: #06182c;
+    background: var(--marine);
     color: #fff;
     font-size: 1.1rem;
     font-weight: 650;
@@ -485,7 +485,7 @@ const formats = ['l', 'p'] as const;
 
   .alerte__actions button:first-child {
     background: #fff;
-    color: #06182c;
+    color: var(--marine);
   }
 
   .alerte__fin {

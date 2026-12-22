@@ -19,7 +19,7 @@ const pieces = [
 ] as const;
 ---
 
-<section class="eclate" data-eclate data-base={href('media/mobotix/eclate/')} data-surface="dark" aria-labelledby="eclate-titre">
+<section class="eclate" data-eclate data-entete-nu data-base={href('media/mobotix/eclate/')} data-surface="dark" aria-labelledby="eclate-titre">
   <div class="eclate__scene">
     <canvas aria-hidden="true"></canvas>
     <div class="eclate__legendes" aria-hidden="true">
@@ -87,13 +87,13 @@ const pieces = [
   }
 
   .eclate:global(.est-anime) {
-    height: 680svh;
+    height: 480svh;
   }
 
   .eclate:global(.est-anime) .eclate__scene {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
     overflow: hidden;
   }
 
@@ -118,7 +118,7 @@ const pieces = [
 
   .eclate:global(.est-anime) [data-e-temps] {
     position: absolute;
-    inset: auto 0 clamp(1.75rem, 7svh, 4.5rem);
+    inset: auto 0 calc(100lvh - 100svh + clamp(1.75rem, 7svh, 4.5rem));
     visibility: hidden;
   }
 

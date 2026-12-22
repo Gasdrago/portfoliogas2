@@ -28,13 +28,21 @@ h2 b { color: #3d5ce6; }
 .couv .pied i { background: #fff; }
 .couv .folio { color: #fff; }
 .brume { background: #e4edfd; }
+.ciel { background: #a9d3f5; }
+.jaune { background: #ffc21a; }
+.orange { background: #ff4d12; }
+:is(.ciel, .jaune, .orange) :is(.chapo, .note, dd) { color: #14234b !important; }
+:is(.ciel, .jaune, .orange) .trait path { stroke: #14234b; }
+:is(.ciel, .jaune, .orange) .trait circle { fill: #14234b; }
+:is(.ciel, .jaune, .orange, .plein:not(.bleu)) .pied i { background: #14234b; }
+.aplat { top: 300px; height: 780px; }
 .bleu .chapo, .nuit .chapo { color: #fff; }
 
 .img, .tel, .dessin { background-position: center; background-repeat: no-repeat; }
 .img, .tel { background-size: cover; }
 .dessin { background-size: contain; }
 svg.dessin { width: 100%; height: 100%; }
-.tel { --l: 400px; width: var(--l); height: calc(var(--l) * 2); border-radius: calc(var(--l) * 0.123); }
+.tel { --l: 400px; width: var(--l); height: calc(var(--l) * 832 / 390); border-radius: calc(var(--l) * 0.154); }
 
 .pied { left: 112px; bottom: 58px; display: flex; align-items: center; gap: 10px; }
 .pied i { width: 16px; height: 16px; border-radius: 50%; background: #3d5ce6; }
@@ -44,15 +52,12 @@ svg.dessin { width: 100%; height: 100%; }
 .folio { right: 110px; bottom: 54px; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bleu .pied i, .nuit .pied i { background: #fff; }
 
-.barres { left: 760px; right: 110px; top: 110px; display: grid; gap: 22px; }
-.barres li { height: 258px; padding: 0 60px; border-radius: 28px; display: grid; align-content: center; gap: 12px; }
-.barres h3 { font-size: 58px; }
-.barres p { font-size: 38px; line-height: 1.25; }
-
-.trois { left: 110px; right: 110px; top: 270px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
-.cadre { height: 440px; margin-bottom: 34px; padding: 44px; border-radius: 28px; background: #fff; border: 3px solid #d3def8; }
+.disques { left: 70px; right: 70px; top: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.disques li { display: grid; justify-items: center; align-content: center; gap: 14px; height: 580px; width: 580px; padding: 0 66px; border-radius: 50%; background: #fff; text-align: center; }
+.disques h3 { font-size: 46px; font-stretch: 88%; line-height: 1.02; text-wrap: balance; }
+.disques p { font-size: 32px; line-height: 1.28; text-wrap: balance; }
+.cadre { width: 270px; height: 220px; margin-bottom: 8px; }
 .cadre .dessin { width: 100%; height: 100%; }
-.trois p { margin-top: 12px; font-size: 32px; line-height: 1.32; color: #40507c; text-wrap: balance; }
 
 .trait { inset: 0; width: 1920px; height: 1080px; }
 .trait path { fill: none; stroke: #3d5ce6; stroke-width: 4; }
@@ -70,11 +75,11 @@ svg.dessin { width: 100%; height: 100%; }
 .etapes h3 { margin-top: 30px; }
 .etapes li > p:last-child { margin-top: 12px; font-size: 30px; line-height: 1.32; color: #40507c; text-wrap: balance; }
 
-.affiche { left: 112px; top: 440px; width: 340px; height: 480px; padding: 36px 30px; border: 3px solid #14234b; display: grid; justify-items: center; align-content: space-between; text-align: center; }
+.affiche { left: 132px; top: 412px; width: 376px; height: 528px; padding: 40px 30px; background: #fff; display: grid; justify-items: center; align-content: space-between; text-align: center; }
 .affiche p:first-child { font-size: 50px; font-weight: 700; font-stretch: 78%; line-height: 1.02; letter-spacing: -0.02em; }
 .affiche .dessin { width: 140px; height: 140px; }
 .affiche p:last-child { font-size: 24px; line-height: 1.2; }
-.signe { font-size: 130px; font-weight: 400; line-height: 1; }
+.signe { display: grid; place-items: center; width: 130px; height: 130px; margin-left: -65px; padding-bottom: 8px; border-radius: 50%; background: #fff; font-size: 92px; font-weight: 600; line-height: 1; }
 
 .briques { left: 112px; top: 470px; width: 560px; }
 .briques dt { font-size: 34px; font-weight: 700; }

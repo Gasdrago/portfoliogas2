@@ -11,21 +11,29 @@ export function initHeader(): void {
 
   const probeY = () => header.offsetHeight / 2;
 
+  let nu = false;
+  let plein = false;
+
   const updateTone = () => {
     const x = Math.round(window.innerWidth / 2);
     const stack = document.elementsFromPoint(x, probeY());
     const below = stack.find((el) => !header.contains(el));
     const dark = below?.closest('[data-surface]')?.getAttribute('data-surface') === 'dark';
     header.dataset.tone = dark ? 'dark' : 'light';
+    // Certaines scènes plein écran portent l'en-tête directement sur leur couleur.
+    nu = !!below?.closest('[data-entete-nu]');
+    plein = !!below?.closest('[data-entete-cache]');
+    header.classList.toggle('is-scrolled', window.scrollY > 24 && !nu);
   };
 
   const update = () => {
     const y = window.scrollY;
-    header.classList.toggle('is-scrolled', y > 24);
-    const goingDown = y > lastY && y > window.innerHeight * 0.4;
+    if (y < lastY || !header.classList.contains('is-hidden')) updateTone();
+    // Sur une scène plein écran, l'en-tête s'efface dès le premier défilement ;
+    // là où il couvrirait des commandes, il reste caché.
+    const goingDown = plein || (y > lastY && y > (nu ? 24 : window.innerHeight * 0.4));
     if (Math.abs(y - lastY) > 6) header.classList.toggle('is-hidden', goingDown);
     lastY = y;
-    updateTone();
     ticking = false;
   };
 
