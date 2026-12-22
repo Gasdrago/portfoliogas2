@@ -71,7 +71,7 @@ const dessinerAction = (g: CanvasRenderingContext2D, a: Action, police: string) 
 
 /** La phrase de l'usager, dont l'IA surligne ce qu'elle retient. */
 const dessinerLettre = (g: CanvasRenderingContext2D, plan: Plan, police: string, p: number) => {
-  g.fillStyle = '#fffefa';
+  g.fillStyle = plan.dePli ? '#0c2f8f' : '#fffefa';
   g.fillRect(0, 0, PX, PY);
   g.textBaseline = 'middle';
   if (plan.photo) {
@@ -125,7 +125,7 @@ const dessinerLettre = (g: CanvasRenderingContext2D, plan: Plan, police: string,
       g.fillStyle = '#ffb199';
       g.fillRect(x - 8, y - corps * 0.52, (g.measureText(ligne.slice(da - deb, db - deb)).width + 16) * t, corps * 1.02);
     });
-    g.fillStyle = ENCRE;
+    g.fillStyle = plan.dePli ? '#ffcc00' : ENCRE;
     g.fillText(ligne, 72, y);
   });
 };

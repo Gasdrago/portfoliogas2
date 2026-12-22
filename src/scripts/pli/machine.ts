@@ -3,11 +3,13 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { deplier, EXEMPLE, LETTRES, QUI, type Plan, type Qui } from './deplier';
 import { creerFeuilles, V_H, V_W } from './feuilles';
+import { creerOiseau, type Humeur } from './oiseau';
 
 /**
  * Le centre de tri. Les lettres tombent en vrac (simulation enregistrée, voir
  * scripts/pli/chute.py). L'une d'elles passe devant le lecteur : l'IA la lit, la
- * déplie en démarche, puis chaque volet rejoint le bac de celui qui agit.
+ * déplie en démarche, puis chaque volet rejoint le bac de celui qui agit. L'oiseau
+ * est cette IA : il suit la lecture, puis vient tenir compagnie pendant la démonstration.
  */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const doux = (v: number, a: number, b: number) => {
@@ -44,7 +46,7 @@ const VUES: Vue[] = [
   vue([-0.7, 1.9, 0], [-2.2, 1.1, 11.4]),
   vue([-0.2, 1.8, 0], [-1.6, 1.5, 11.4]),
   vue([SORTIES[1] + 0.45, 1.3, 0.5], [3.4, 4.9, 11.8]),
-  vue([2.75, 1.25, 0.3], [10.6, 6, 12.8]),
+  vue([3.7, 0.55, 0.3], [10.6, 6, 12.8]),
 ];
 
 /* ---- Dessin des enveloppes ------------------------------------------------ */
@@ -130,10 +132,16 @@ export interface Machine {
   ouvrir(plan: Plan): Promise<void>;
   /** L'usager signe : chaque volet part vers celui qui agit. */
   signer(): void;
+  /** L'oiseau parle, le temps de lire la phrase. */
+  parler(texte: string): void;
+  /** L'usager est en train d'écrire. */
+  ecouter(actif: boolean): void;
+  /** L'oiseau montre un volet (0 : la lettre), ou aucun. */
+  montrer(volet: number | null): void;
   activer(actif: boolean): void;
 }
 
-export async function creerMachine(canvas: HTMLCanvasElement, base: string, oiseau: string): Promise<Machine> {
+export async function creerMachine(canvas: HTMLCanvasElement, base: string, bulle: HTMLElement, carte: HTMLElement): Promise<Machine> {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -266,11 +274,29 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   const ecran = etiquette('Lecture', '#071d5c', '#ffcc00', 1.44, 0.4, 116);
   ecran.m.position.set(LECTEUR, 2.5, 0.386);
   scene.add(ecran.m);
-  const tOiseau = await new THREE.TextureLoader().loadAsync(oiseau);
-  tOiseau.colorSpace = THREE.SRGBColorSpace;
-  const perche = new THREE.Mesh(new THREE.PlaneGeometry(0.72, (0.72 * 776) / 596), new THREE.MeshBasicMaterial({ map: tOiseau, transparent: true, alphaTest: 0.35 }));
-  perche.position.set(LECTEUR + 0.42, 2.8 + 0.465, 0.12);
-  scene.add(perche);
+
+  // L'oiseau, et les colis sur lesquels il se pose pendant la démonstration
+  const oiseau = creerOiseau(petit ? 12 : 22);
+  scene.add(oiseau.racine);
+  const perchoir = new THREE.Group();
+  const carton = mat('#c98f4e', 0.85);
+  const ruban = mat('#ffe9b8', 0.6);
+  [[0, -0.5, 0.06], [0.1, -1.5, -0.1], [-0.06, -2.5, 0.04]].forEach(([x, y, r]) => {
+    const colis = new THREE.Group();
+    const boite = new THREE.Mesh(new RoundedBoxGeometry(2, 0.98, 1.5, 3, 0.04), carton);
+    const bande = new THREE.Mesh(new RoundedBoxGeometry(0.3, 1, 1.52, 2, 0.04), ruban);
+    for (const m of [boite, bande]) {
+      m.castShadow = m.receiveShadow = true;
+      colis.add(m);
+    }
+    const e = etiquette('Pli', '#ffcc00', BLEU, 0.5, 0.34, 300);
+    e.m.position.set(0.58, 0.16, 0.765);
+    colis.add(e.m);
+    colis.position.set(x, y, 0);
+    colis.rotation.y = r;
+    perchoir.add(colis);
+  });
+  scene.add(perchoir);
 
   /* ---- Les lettres --------------------------------------------------------- */
   const COL = 4;
@@ -397,14 +423,15 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     arrive: number;
     avance: number;
     ouvre: number;
-    accent: number;
+    /** Par volet : 1 quand il est mis en avant. */
+    accents: number[];
     part: number;
     rang: number;
   }
   const nouveauPli = (plan: Plan, rang: number): Pli => {
     const feuilles = creerFeuilles(plan, POLICE, petit);
     feuilles.volets.forEach((v) => scene.add(v));
-    return { feuilles, arrive: 0, avance: 0, ouvre: 0, accent: 0, part: 0, rang };
+    return { feuilles, arrive: 0, avance: 0, ouvre: 0, accents: feuilles.volets.map(() => 0), part: 0, rang };
   };
   const vedette = nouveauPli(deplier(EXEMPLE), 0);
   const volantAccent = vedette.feuilles.plan.actions.findIndex((x) => x.prevu) + 1;
@@ -422,6 +449,30 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   const AX = new THREE.Vector3(1, 0, 0);
   const AY = new THREE.Vector3(0, 1, 0);
   const D = 7.4;
+  /** Décalage du cadre et largeur prise par la carte, en fraction de l'écran. */
+  let decX = 0;
+  let decY = 0;
+  let bordCarte = 0.4;
+  let largeurBulle = 0;
+  const droite = new THREE.Vector3();
+  /** Point de l'espace vu à l'écran en (x, y), fractions depuis le coin haut gauche. */
+  const aEcran = (sortie: THREE.Vector3, x: number, y: number, d: number) => {
+    const vis = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.getWorldDirection(vd);
+    vh.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    droite.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    return sortie
+      .copy(camera.position)
+      .addScaledVector(vd, d)
+      .addScaledVector(droite, (x - 0.5 - decX) * camera.aspect * vis)
+      .addScaledVector(vh, (0.5 + decY - y) * vis);
+  };
+  /** Place du pli et de l'oiseau pendant la démonstration : centre, largeur et hauteur au plus. */
+  const zones = () => {
+    if (largeur / hauteur < 0.95) return { pli: { x: 0.71, y: 0.235, l: 0.52, h: 0.41 }, oiseau: { x: 0.22, sol: 0.432, l: 0.35, h: 0.2 } };
+    const w = 1 - bordCarte;
+    return { pli: { x: bordCarte + w * 0.31, y: 0.52, l: w * 0.5, h: 0.82 }, oiseau: { x: bordCarte + w * 0.8, sol: 0.88, l: w * 0.31, h: 0.4 } };
+  };
 
   const poserPli = (pli: Pli) => {
     const { volets } = pli.feuilles;
@@ -435,8 +486,9 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     // Repère de la caméra : le pli se présente toujours de face, dans la zone laissée libre par le texte.
     camera.getWorldDirection(vd);
     vh.set(0, 1, 0).applyQuaternion(camera.quaternion);
-    const libreL = portrait ? 0.86 * aspect * vis : 0.52 * aspect * vis;
-    const libreH = portrait ? 0.4 * vis : 0.82 * vis;
+    const zone = pli === demo ? zones().pli : null;
+    const libreL = (zone ? zone.l : portrait ? 0.86 : 0.52) * aspect * vis;
+    const libreH = (zone ? zone.h : 0.82) * vis;
     const eFerme = Math.min((libreL * 0.86) / V_W, 1.35);
     const hautOuvert = n * V_H * 0.97;
     // En portrait, le pli garde sa largeur et défile vers le haut quand on descend.
@@ -449,7 +501,11 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     const x = THREE.MathUtils.lerp(RAIL.debut - 0.6, LECTEUR, pli.arrive);
     const eRail = 1.12 / V_W;
     const e = THREE.MathUtils.lerp(eRail, ech, pli.avance);
-    vp.copy(camera.position).addScaledVector(vd, D).addScaledVector(vh, haut);
+    if (zone) {
+      aEcran(vp, zone.x, zone.y, D);
+      haut = (THREE.MathUtils.lerp(V_H, hautOuvert, pli.ouvre) / 2) * ech;
+    } else vp.copy(camera.position).addScaledVector(vd, D);
+    vp.addScaledVector(vh, haut);
     attache.set(x, 1.33 + V_H * eRail, RAIL.z + 0.02).lerp(vp, pli.avance);
     basQ.identity().slerp(vq.copy(camera.quaternion).multiply(rot.setFromAxisAngle(AY, 0.16)), pli.avance);
 
@@ -465,10 +521,11 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
       v.position.copy(attache).addScaledVector(pas, 0.5);
       v.quaternion.copy(vq);
       let taille = e;
-      if (k === volantAccent && pli === vedette && pli.accent > 0) {
-        v.position.addScaledVector(vd, -1.15 * pli.accent);
-        v.quaternion.slerp(basQ, pli.accent);
-        taille *= 1 + 0.05 * pli.accent;
+      const accent = pli.accents[k];
+      if (accent > 0.001) {
+        v.position.addScaledVector(vd, -(zone ? 0.7 : 1.15) * accent);
+        v.quaternion.slerp(basQ, accent);
+        taille *= 1 + 0.05 * accent;
       }
       attache.add(pas);
       // Départ : la lettre reste à l'usager, les volets rejoignent leur bac.
@@ -490,7 +547,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     vedette.avance = doux(s, 1.78, 2.08);
     vedette.feuilles.lire(doux(s, 1.95, 2.35));
     vedette.ouvre = doux(s, 2.4, 3);
-    vedette.accent = doux(s, 3.55, 3.95) * (1 - doux(s, 4.2, 4.4));
+    vedette.accents[volantAccent] = doux(s, 3.55, 3.95) * (1 - doux(s, 4.2, 4.4));
     vedette.part = clamp((s - 4.4) / 0.62);
     if (s > 5.6) vedette.part = 1;
   };
@@ -499,6 +556,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   let t0 = 0;
   let tSigne = -1;
   let depliee: (() => void) | null = null;
+  let montre: number | null = null;
   const reglerDemo = () => {
     if (!demo) return;
     const t = horloge - t0;
@@ -507,13 +565,99 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     demo.feuilles.lire(doux(t, 1.3, 2.1));
     demo.ouvre = doux(t, 2.1, 3.4);
     demo.part = tSigne < 0 ? 0 : clamp((horloge - tSigne) / 1.9);
+    demo.accents.forEach((a, k) => (demo!.accents[k] = a + ((montre === k && tSigne < 0 ? 1 : 0) - a) * (1 - Math.exp(-pasTemps * 9))));
     if (t > 2.9 && depliee) {
       depliee();
       depliee = null;
     }
   };
 
+  /* ---- L'oiseau ------------------------------------------------------------ */
+  const pointeur = new THREE.Vector2(-1, -1);
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') pointeur.set(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+  });
+  let ecoute = false;
+  let finParole = 0;
+  const humeur: Humeur = { regard: null, parle: false, vole: false, montre: 0, penche: 0, lit: false };
+  // Ses perchoirs du défilement : le lecteur, à côté du pli ouvert, puis le panneau des postiers.
+  const HAUTEUR = 2.6;
+  const PERCHES = [new THREE.Vector3(LECTEUR + 0.42, 2.81, 0.12), new THREE.Vector3(SORTIES[0] + 0.1, 2.78, -0.2), new THREE.Vector3(SORTIES[2], 2.78, -0.2)];
+  const oeilA = new THREE.Vector3();
+  const oeilB = new THREE.Vector3();
+  const D_OISEAU = 6.6;
+
+  const animerOiseau = (dt: number) => {
+    const portrait = largeur / hauteur < 0.95;
+    const vis = 2 * D_OISEAU * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const z = zones().oiseau;
+    const kPli = doux(s, 2.4, 2.9);
+    const kPanneau = doux(s, 4.45, 5);
+    const kDemo = doux(s, 5.3, 5.95);
+    const o = oiseau.racine;
+    o.visible = s > 1;
+    if (!o.visible) return void bulle.classList.remove('est-visible');
+    const eDemo = Math.min((z.l * camera.aspect * vis) / 2, (z.h * vis) / HAUTEUR);
+
+    // Position : de perchoir en perchoir, en vol
+    oeilA.lerpVectors(PERCHES[0], PERCHES[1], kPli).lerp(PERCHES[2], kPanneau);
+    oeilA.y += (Math.sin(kPli * Math.PI) + Math.sin(kPanneau * Math.PI)) * 0.8;
+    aEcran(oeilB, z.x, z.sol, D_OISEAU);
+    perchoir.position.copy(oeilB).addScaledVector(vh, -(1 - kDemo) * vis * 0.7);
+    o.position.copy(oeilA).lerp(oeilB, kDemo).addScaledVector(vh, Math.sin(kDemo * Math.PI) * 0.5);
+    const e = THREE.MathUtils.lerp(0.36, eDemo, kDemo);
+    o.scale.setScalar(e);
+    // Il reste de face, à peine tourné vers le pli.
+    vq.setFromAxisAngle(AY, Math.atan2(camera.position.x - o.position.x, camera.position.z - o.position.z) * 0.8);
+    o.quaternion.copy(vq).slerp(vq2.copy(camera.quaternion).multiply(rot.setFromAxisAngle(AY, portrait ? 0.14 : -0.16)), kDemo);
+    perchoir.visible = kDemo > 0;
+    perchoir.scale.setScalar(eDemo);
+    perchoir.quaternion.copy(camera.quaternion).multiply(rot.setFromAxisAngle(AY, -0.22)).multiply(rot.setFromAxisAngle(AX, 0.1));
+    o.updateMatrixWorld();
+
+    // Attention : ce qu'il regarde, et ce qu'il fait
+    const h = humeur;
+    h.vole = (kPli > 0.02 && kPli < 0.98) || (kPanneau > 0.02 && kPanneau < 0.98) || (kDemo > 0.02 && kDemo < 0.98);
+    h.montre = h.penche = 0;
+    h.lit = false;
+    h.parle = horloge < finParole && kDemo > 0.9;
+    h.regard = oeilA.copy(camera.position);
+    const enDemo = kDemo > 0.5;
+    const pli = enDemo ? demo : vedette;
+    if (enDemo && !demo?.ouvre) {
+      if (ecoute) aEcran(oeilA, portrait ? 0.4 : bordCarte * 0.6, portrait ? 0.75 : 0.35, D_OISEAU - 1.5);
+      else if (pointeur.x >= 0) aEcran(oeilA, pointeur.x, pointeur.y, D_OISEAU - 2.6);
+      h.penche = ecoute ? 0.7 : 0;
+    }
+    if (pli && pli.arrive > 0.05 && pli.part < 1) {
+      const { volets, plan } = pli.feuilles;
+      const k = pli.accents.findIndex((a) => a > 0.35);
+      h.lit = pli.avance > 0.6 && pli.ouvre < 0.05;
+      if (k > 0) {
+        // Il montre le volet, puis revient vers la personne.
+        h.montre = enDemo && portrait ? 1 : -1;
+        if (Math.sin(horloge * 1.7) > -0.2) oeilA.copy(volets[k].position);
+      } else if (pli.part > 0) oeilA.copy(volets[volets.length - 1].position);
+      else if (pli.ouvre < 0.98) oeilA.copy(volets[Math.min(volets.length - 1, Math.floor(pli.ouvre * volets.length))].position);
+      else if (enDemo && plan.doute) h.penche = -1;
+    }
+    oiseau.animer(dt, h);
+
+    // La bulle se pose au-dessus de sa tête.
+    const visible = kDemo > 0.96;
+    bulle.classList.toggle('est-visible', visible);
+    if (visible) {
+      // Elle reste dans l'écran ; sa pointe, elle, suit l'oiseau.
+      const demi = largeurBulle / 2 + 10;
+      const x = THREE.MathUtils.clamp(z.x * largeur, demi, largeur - demi);
+      bulle.style.setProperty('--x', `${x.toFixed(1)}px`);
+      bulle.style.setProperty('--pointe', `${(z.x * largeur - x).toFixed(1)}px`);
+      bulle.style.setProperty('--y', `${((z.sol - (HAUTEUR * eDemo) / vis) * 100).toFixed(2)}%`);
+    }
+  };
+
   /* ---- Boucle -------------------------------------------------------------- */
+  let pasTemps = 0;
   let sCible = 0;
   let s = 0;
   let chute = 0;
@@ -521,13 +665,29 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   let largeur = 1;
   let hauteur = 1;
   let affiche = '';
+  // Fluidité : si les images traînent, on allège le duvet, puis la définition.
+  let finesse = 1;
+  let lentes = 0;
+  let palier = 0;
+  const surveiller = (dt: number) => {
+    if (palier > 2 || dt > 2) return;
+    lentes = Math.max(0, lentes + (dt > 0.1 ? 6 : dt > 0.03 ? 1 : -1.5));
+    if (lentes < 24) return;
+    lentes = 0;
+    if (++palier === 2) {
+      finesse = 0.75;
+      taille();
+    } else oiseau.alleger();
+  };
   const cible = VUES[0].cible.clone();
   const oeil = VUES[0].oeil.clone();
 
   const taille = () => {
     largeur = canvas.clientWidth || 1;
     hauteur = canvas.clientHeight || 1;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75));
+    bordCarte = carte.getBoundingClientRect().right / largeur;
+    largeurBulle = bulle.offsetWidth;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75) * finesse);
     renderer.setSize(largeur, hauteur, false);
   };
   new ResizeObserver(taille).observe(canvas);
@@ -542,12 +702,13 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     const portrait = aspect < 0.95;
     // Le texte occupe la gauche, ou le bas en portrait : on élargit et on décale la vue.
     const tot = s > 5 ? doux(s, 5.2, 6) : 0;
-    const recul = portrait ? THREE.MathUtils.clamp(0.86 / aspect, 1, 2) * (1 + 0.14 * tot) : Math.max(1, (1.5 + 0.32 * tot) / aspect);
+    const recul = portrait ? THREE.MathUtils.clamp(0.86 / aspect, 1, 2) * (1 + 0.14 * tot) : Math.max(1, (1.5 + 0.46 * tot) / aspect);
     camera.position.copy(cible).addScaledVector(oeil, recul);
     camera.lookAt(cible);
     camera.aspect = aspect;
-    if (portrait) camera.setViewOffset(largeur, hauteur, 0, hauteur * THREE.MathUtils.lerp(-0.14, 0.2 + 0.07 * tot, doux(s, 0, 1)), largeur, hauteur);
-    else camera.setViewOffset(largeur, hauteur, -largeur * (0.19 + tot * (0.2 * clamp(1.6 - aspect) - 0.01)), s < 1 ? -hauteur * 0.08 * (1 - s) : 0, largeur, hauteur);
+    decX = portrait ? 0 : 0.19 + tot * (0.2 * clamp(1.6 - aspect) - 0.01);
+    decY = portrait ? -THREE.MathUtils.lerp(-0.14, 0.2 + 0.07 * tot, doux(s, 0, 1)) : s < 1 ? 0.08 * (1 - s) : 0;
+    camera.setViewOffset(largeur, hauteur, -decX * largeur, -decY * hauteur, largeur, hauteur);
     camera.updateProjectionMatrix();
     soleil.target.position.copy(cible);
     soleil.position.copy(cible).add(p1.set(-4.5, 8, 5));
@@ -595,9 +756,11 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   let id = 0;
   let avant = 0;
   const boucle = (ms: number) => {
-    const dt = clamp(ms / 1000 - avant, 0, 0.05);
+    surveiller(ms / 1000 - avant);
+    const dt = clamp(ms / 1000 - avant, 0, 0.1);
     avant = ms / 1000;
     horloge += dt;
+    pasTemps = dt;
     s += (sCible - s) * (1 - Math.exp(-dt * 7));
     if (Math.abs(sCible - s) < 0.0002) s = sCible;
     chute = Math.min(IMAGES - 1.001, chute + dt * 26);
@@ -611,10 +774,10 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     const roule = s * 90 + (demo ? Math.min(horloge - t0, 0.8) * 9 : 0);
     rouleaux.forEach((r) => (r.rotation.z = -roule));
     rayon.material.opacity = 0.65 + 0.3 * Math.sin(horloge * 9);
-    perche.position.y = 3.265 + Math.sin(horloge * 2.1) * 0.012;
     cadrer();
     poserPli(vedette);
     if (demo) poserPli(demo);
+    animerOiseau(dt);
     renderer.render(scene, camera);
     id = requestAnimationFrame(boucle);
   };
@@ -631,9 +794,19 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
         demo = nouveauPli(plan, 1);
         t0 = horloge;
         tSigne = -1;
+        montre = null;
         depliee = fini;
+        // Le contenu n'attend jamais l'animation plus de cinq secondes.
+        window.setTimeout(fini, 5000);
       }),
-    signer: () => (tSigne = horloge),
+    signer() {
+      tSigne = horloge;
+      montre = null;
+      oiseau.bondir();
+    },
+    parler: (texte) => (finParole = horloge + Math.min(3.2, 0.5 + texte.length * 0.036)),
+    ecouter: (actif) => (ecoute = actif),
+    montrer: (volet) => (montre = volet),
     activer(actif) {
       cancelAnimationFrame(id);
       if (actif) {
