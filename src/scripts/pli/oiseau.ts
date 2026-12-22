@@ -680,7 +680,7 @@ export const creerOiseau = (couches: number) => {
       const ferme = clin < 0 ? Math.sin((-clin / 0.17) * Math.PI) : 0;
       v.joie = Math.max(0, v.joie - dt * 0.95);
       v.sourire = vers(v.sourire, Math.max(lisser(Math.min(1, v.joie * 1.6)), v.ebroue > 0.1 ? 0.9 : 0, h.vole ? 0.35 : 0), dt, 10);
-      v.paupiere = vers(v.paupiere, h.lit ? 0.34 : h.penche < -0.5 ? 0.3 : 0.12, dt, 7);
+      v.paupiere = vers(v.paupiere, h.lit ? 0.2 : h.penche < -0.5 ? 0.26 : 0.1, dt, 7);
       v.pupille = vers(v.pupille, (h.lit ? 0.84 : h.montre ? 1.12 : parle ? 1.08 : 1) + 0.03 * Math.sin(temps * 0.9), dt, 5);
       for (const o of yeux) {
         o.globe.rotation.set(-regard.y, regard.x - o.cote * 0.14 - o.g.rotation.y * 0.55, 0);
