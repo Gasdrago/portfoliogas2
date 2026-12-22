@@ -10,6 +10,7 @@ export const initFilm = (): void => {
   const piste = document.querySelector<HTMLElement>('[data-film]');
   if (!piste || reducedMotion()) return;
   const titre = piste.querySelector<HTMLElement>('[data-film-titre]')!;
+  const voile = piste.querySelector<HTMLElement>('[data-film-voile]')!;
   const paroles = Array.from(piste.querySelectorAll<HTMLElement>('[data-film-parole]'));
   piste.classList.add('est-anime');
 
@@ -43,8 +44,7 @@ export const initFilm = (): void => {
       const sort = smooth(p, a - 0.03, a);
       montrer(el, entre * (1 - sort), 46 * (1 - entre) - 46 * sort);
     });
-    piste.style.setProperty('--film', p.toFixed(4));
-    piste.style.setProperty('--voile', (1 - 0.8 * smooth(p, 0.82, 0.96)).toFixed(3));
+    voile.style.setProperty('--voile', (1 - 0.8 * smooth(p, 0.82, 0.96)).toFixed(3));
     id = lisse === cible ? 0 : requestAnimationFrame(image);
   };
   function reveiller() {
@@ -60,7 +60,5 @@ export const initFilm = (): void => {
   window.addEventListener('scroll', lire, { passive: true });
   window.addEventListener('resize', lire);
   lire();
-  suite.charger((n) => {
-    if (Math.abs(n - cible) < 9) reveiller();
-  });
+  suite.charger();
 };
