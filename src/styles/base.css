@@ -474,7 +474,11 @@ button:hover > .arrow--ne {
   }
 
   /* Titres découpés en lignes */
-  .js [data-lines] .line {
+  [data-lines] .line {
+  display: block;
+}
+
+.js [data-lines] .line {
     display: block;
     overflow: hidden;
     /* Marge de découpe : jambages (g, p, j), accents et italiques restent entiers */

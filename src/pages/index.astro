@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import Demarche from '@/components/Demarche.astro';
 import DoubleDiamond from '@/components/DoubleDiamond.astro';
+import DeuxRegards from '@/components/DeuxRegards.astro';
 import LabStrip from '@/components/LabStrip.astro';
 import { projects, selections, getProject } from '@/data/projects';
 import { site } from '@/data/site';
@@ -53,6 +54,10 @@ const personLd = {
       <span class="line"><span><em class="hero__amp t-serif">&amp;</em> ingénieur</span></span>
       <span class="line"><span>informatique.</span></span>
     </h1>
+
+    <div class="hero__regards" data-reveal="load" style="--i: 1">
+      <DeuxRegards />
+    </div>
 
     <div class="hero__intro">
       <p class="hero__status" data-reveal="load" style="--i: 3">
@@ -258,6 +263,12 @@ const personLd = {
     margin-right: -0.04em;
   }
 
+  .hero__regards {
+    grid-column: 1 / -1;
+    height: min(34svh, 88vw);
+    display: grid;
+  }
+
   .hero__intro {
     grid-column: 1 / -1;
     display: grid;
@@ -339,6 +350,19 @@ const personLd = {
       display: flex !important;
     }
 
+    /* À droite du titre, à sa hauteur, sans agrandir la ligne */
+    .hero__regards {
+      grid-column: 8 / -1;
+      grid-row: 2;
+      height: 0;
+      min-height: calc(100% + max(0px, (100svh - 48rem) * 0.35));
+      z-index: 2;
+    }
+
+    .hero__title {
+      grid-row: 2;
+    }
+
     .hero__intro {
       grid-column: 1 / 8;
       grid-row: 3;
@@ -349,6 +373,12 @@ const personLd = {
       grid-column: 8 / -1;
       grid-row: 3;
       align-self: end;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero {
+      --hero-size: min(10vw, 13.6svh);
     }
   }
 

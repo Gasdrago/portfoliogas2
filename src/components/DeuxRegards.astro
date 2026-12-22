@@ -1,0 +1,49 @@
+---
+/**
+ * « Deux regards », le visuel de l'accueil : un même objet, vu d'un côté, est une
+ * personne ; vu de l'autre, du code. Aucune légende : au visiteur de le comprendre.
+ * Sans WebGL ou sans script, une image fixe le remplace.
+ */
+import { Image } from 'astro:assets';
+import fixe from '@/assets/accueil/deux-regards.webp';
+---
+
+<div class="regards" data-regards>
+  <canvas
+    role="button"
+    tabindex="0"
+    aria-label="Sculpture de perles à faire tourner : d’un côté, le profil d’une personne ; de l’autre, les signes du code."
+  ></canvas>
+  <noscript><Image src={fixe} alt="" width={fixe.width} loading="eager" /></noscript>
+</div>
+
+<style>
+  .regards {
+    position: relative;
+    min-height: 0;
+  }
+
+  .regards > :global(img),
+  .regards :global(noscript img),
+  .regards canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .regards canvas {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .regards canvas:active {
+    cursor: grabbing;
+  }
+</style>
+
+<script>
+  import { initRegards } from '@/scripts/accueil/regards';
+  initRegards();
+</script>
