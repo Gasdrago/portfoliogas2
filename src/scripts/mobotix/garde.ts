@@ -111,11 +111,22 @@ export const initGarde = (): void => {
     dit.textContent = texte;
   };
 
+  // Les zones de deux nageurs peuvent se chevaucher : on retient le plus proche du pointeur.
+  const plusProche = (touche: HTMLButtonElement, e: MouseEvent) => {
+    if (!e.detail) return touche; // au clavier, le bouton fait foi
+    const distance = (n: HTMLElement) => {
+      const r = n.getBoundingClientRect();
+      return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height * 0.56)) / r.width;
+    };
+    return nageurs.filter((n) => !n.disabled && n.offsetWidth).reduce((a, n) => (distance(n) < distance(a) ? n : a), touche);
+  };
+
   racine.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    let b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!b) return;
     if (b.dataset.gardeAller) return actions[b.dataset.gardeAller]?.();
     if (racine.dataset.etat !== 'veille') return;
+    b = plusProche(b, e);
     if (b.dataset.nageur === 'aide') return conclure(true);
     b.classList.add('est-bien');
     dit.textContent = 'Tout va bien pour cette personne.';

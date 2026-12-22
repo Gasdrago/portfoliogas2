@@ -164,6 +164,11 @@ const formats = ['l', 'p'] as const;
     margin-top: calc(var(--l) * -0.56);
   }
 
+  .nageur :global(img),
+  .nageur:disabled {
+    pointer-events: none;
+  }
+
   .nageur img {
     width: 100%;
     height: 100%;
