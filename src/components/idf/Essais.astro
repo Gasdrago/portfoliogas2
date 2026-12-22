@@ -1,0 +1,216 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '@/data/projects';
+import affiche from '@/assets/idf/affiche.jpg';
+import presentoir from '@/assets/idf/presentoir.jpg';
+import test1 from '@/assets/idf/test-1.jpg';
+import test2 from '@/assets/idf/test-2.jpg';
+import { compagnons } from './compagnons';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const SCANS = 55;
+const paquets = SCANS / 5;
+---
+
+<section class="essais" id="essais" aria-labelledby="essais-titre">
+  <div class="container essais__grille">
+    <div class="essais__texte" data-reveal>
+      <h2 id="essais-titre" class="titre">Une affiche, un QR code, 55 scans.</h2>
+      <p>
+        Pour observer l’envie autour de l’idée, nous avons posé l’affiche « Débloque ton compagnon » dans trois lieux : La
+        Fontaine (Paris), la médiathèque Landowski (Boulogne-Billancourt) et Léonard de Vinci (Saint-Germain-en-Laye).
+      </p>
+    </div>
+    <div class="batons" data-scene="passe" role="img" aria-label="55 scans, comptés en bâtons par paquets de cinq.">
+      {
+        Array.from({ length: paquets }, (_, i) => (
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            {[0, 1, 2, 3].map((k) => (
+              <path
+                pathLength="1"
+                style={`--k: ${i * 5 + k}`}
+                d={`M ${18 + k * 20 + ((i * 7 + k * 3) % 5) - 2} ${10 + ((i + k * 5) % 6)} L ${16 + k * 20 + ((i * 3 + k) % 5)} ${88 - ((i * 5 + k) % 7)}`}
+              />
+            ))}
+            <path pathLength="1" style={`--k: ${i * 5 + 4}`} d={`M 2 ${70 - (i % 4) * 3} L 98 ${26 + (i % 3) * 4}`} />
+          </svg>
+        ))
+      }
+    </div>
+    <div class="photos">
+      <figure class="photo photo--1" data-reveal>
+        <Image src={affiche} alt="Affiche « Débloque ton compagnon sur le manuel numérique — Scan moi », avec un QR code et un petit robot." widths={[471]} sizes="(min-width: 900px) 22vw, 45vw" loading="lazy" />
+        <figcaption>L’affiche</figcaption>
+      </figure>
+      <figure class="photo photo--2" data-reveal style="--i: 1">
+        <Image src={presentoir} alt="L’affiche glissée parmi les dépliants d’un présentoir à Boulogne-Billancourt." widths={[480]} sizes="(min-width: 900px) 22vw, 45vw" loading="lazy" />
+        <figcaption>Sur un présentoir</figcaption>
+      </figure>
+      <figure class="photo photo--3" data-reveal style="--i: 2">
+        <Image src={test1} alt="Une personne essaie la démo web sur un ordinateur portable, une main sur la souris." widths={[540]} sizes="(min-width: 900px) 22vw, 45vw" loading="lazy" />
+        <figcaption>Test de la démo</figcaption>
+      </figure>
+      <figure class="photo photo--4" data-reveal style="--i: 3">
+        <Image src={test2} alt="La démo ouverte sur un second ordinateur, pendant un test." widths={[548]} sizes="(min-width: 900px) 22vw, 45vw" loading="lazy" />
+        <figcaption>La démo à l’écran</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="fin" aria-labelledby="fin-titre" data-scene="passe">
+  <div class="container fin__texte">
+    <h2 id="fin-titre" class="titre">À toi d’essayer.</h2>
+    <p>
+      La démo web est en ligne. La manette, elle, est pour l’instant un modèle 3D.
+    </p>
+    {
+      project.prototype && (
+        <a class="btn" href={project.prototype.href} target="_blank" rel="noopener">
+          {project.prototype.label} <span class="arrow arrow--ne" aria-hidden="true">↗</span>
+          <span class="sr-only">(ouvre un nouvel onglet)</span>
+        </a>
+      )
+    }
+  </div>
+  <div class="fin__troupe" aria-hidden="true">
+    {
+      compagnons.map((c, i) => (
+        <Image src={c.rendu} alt="" widths={[400, 700]} width={400} sizes="25vw" format="webp" loading="lazy" style={`--k: ${i}`} />
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .essais {
+    padding-block: var(--space-2xl);
+  }
+
+  .essais__grille {
+    display: grid;
+    gap: var(--space-xl) var(--col-gap);
+  }
+
+  .essais__texte {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .essais__texte p {
+    max-width: 54ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .batons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 2.4vw, 2.6rem);
+  }
+
+  .batons svg {
+    width: clamp(3.4rem, 6.4vw, 7rem);
+    overflow: visible;
+  }
+
+  .batons path {
+    fill: none;
+    stroke: var(--encre);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: calc(1.06 - 1.06 * clamp(0, calc((var(--p, 1) * 1.25 - 0.18 - var(--k) * 0.0145) * 22), 1));
+  }
+
+  .batons path:last-child {
+    stroke: var(--rouge);
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m) var(--col-gap);
+    align-items: start;
+  }
+
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: clamp(0.4rem, 0.7vw, 0.7rem) solid #fff;
+    box-shadow: 0 1px 2px rgb(30 36 110 / 0.25), 0 1.2rem 2rem -1rem rgb(30 36 110 / 0.45);
+  }
+
+  .photo figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+  }
+
+  .photo--1 {
+    rotate: -2deg;
+  }
+  .photo--2 {
+    rotate: 1.4deg;
+  }
+  .photo--3 {
+    rotate: -0.8deg;
+  }
+  .photo--4 {
+    rotate: 2.2deg;
+  }
+
+  @media (min-width: 900px) {
+    .photos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-l);
+    }
+  }
+
+  .fin {
+    position: relative;
+    overflow: hidden;
+    padding-top: var(--space-xl);
+    border-bottom: 2px solid var(--encre);
+  }
+
+  .fin__texte {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    text-align: center;
+  }
+
+  .fin__texte p {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /* Les quatre passent la tête au-dessus du bord de la page. */
+  .fin__troupe {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 2vw;
+    height: clamp(8rem, 21vw, 25rem);
+    margin-top: var(--space-l);
+    padding-inline: max(var(--gutter), (100vw - 80rem) / 2);
+  }
+
+  .fin__troupe :global(img) {
+    --t: clamp(0, calc((var(--p, 1) - 0.3 - var(--k) * 0.09) * 2.6), 1);
+    --q: calc(1 - (1 - var(--t)) * (1 - var(--t)));
+    width: 100%;
+    height: auto;
+    transform: translate3d(0, calc((1 - var(--q)) * 90%), 0) rotate(calc((1 - var(--q)) * 14deg));
+  }
+</style>

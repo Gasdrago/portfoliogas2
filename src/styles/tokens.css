@@ -195,16 +195,16 @@
   --focus: #1f3fb0;
 }
 
-/* Manuels scolaires numériques — papier chaud, orange et corail du dossier */
+/* Manuels scolaires numériques — cahier Seyès : papier blanc, encre bleue, stylo rouge */
 [data-theme='idf'] {
-  --bg: #fbf6ee;
-  --bg-raised: #f3e8d8;
-  --fg: #1f1812;
-  --fg-muted: #4a3e33;
-  --fg-subtle: #6b5c4e;
-  --accent: #f2994a;
-  --accent-text: #a8461a;
-  --focus: #a8461a;
+  --bg: #fdfdff;
+  --bg-raised: #eceefa;
+  --fg: #1b1f4a;
+  --fg-muted: #444a75;
+  --fg-subtle: #5f6590;
+  --accent: #e3263f;
+  --accent-text: #c2182f;
+  --focus: #26309b;
 }
 
 /* Earth to Earth — graphite et violet EvoBIM */

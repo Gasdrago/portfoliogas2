@@ -8,7 +8,7 @@ import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
 import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
 import earthCover from '@/assets/crops/earth-evobim.jpg';
 import earthBim from '@/assets/crops/earth-bim.jpg';
-import idfCover from '@/assets/projects/idf/visuels/cover.jpg';
+import idfCover from '@/assets/idf/couverture.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
 import renaultCover from '@/assets/projects/renault-copilote/ecoute.jpg';
 import renaultCompagnon from '@/assets/crops/renault-boule.jpg';
@@ -288,9 +288,7 @@ export const projects: Project[] = [
     theme: 'idf',
     cover: idfCover,
     coverAlt:
-      'Les quatre Comp-AI-gnons — un caméléon, une tortue, un panda et un singe — en 3D sur un fond dégradé jaune-orange.',
-    coverCaption:
-      'À remarquer : quatre personnalités distinctes — l’animateur, le mentor, le complice, le calme — pour s’adapter à des élèves aux besoins très différents.',
+      'Les quatre Comp-AI-gnons en 3D sur une page de cahier : un singe, une tortue, un caméléon et un panda, chacun devant un gribouillis de crayon de couleur.',
     thumb: idfManette,
     thumbAlt: 'La manette interactive en rendu 3D, avec ses touches, ses lumières et son joystick annotés.',
     deck: idfDeck,

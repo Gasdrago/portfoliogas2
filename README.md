@@ -55,12 +55,14 @@ src/
     base.css       reset, primitives (grille, liens, boutons, tags), révélations, transitions
   components/      éléments partagés (Figure, ProjectCard, ProjectIndex…)
   components/case/ blocs d'étude de cas (CaseSection, Quotes, BarChart, Feature…)
+  components/idf/  cahier animé des Comp-AI-gnons (scènes au défilement : scripts/idf/)
   layouts/         Base (SEO, en-tête, pied de page), CaseStudy
   pages/           accueil, projets, études de cas, lab, à propos, 404
   scripts/         interactions (révélations, en-tête, curseur, visionneuse…)
 public/
   cv/              CV PDF
   media/           vidéo d'ambiance compressée
+scripts/manette/   modèle 3D de la manette en pièces détachées (source de public/media/idf/eclate/manette.glb)
 sources/           originaux non publiés (vidéos brutes, visuels écartés)
 ```
 
@@ -87,10 +89,6 @@ sources/           originaux non publiés (vidéos brutes, visuels écartés)
 
 ## Contenus à compléter
 
-- **Projet IDF** — le prototype en ligne (`empathic-learning-grove.lovable.app`) n'a pas pu
-  être consulté lors de la refonte : seule une ligne d'index pointe vers lui.
-  Renseigner contexte, année et description dans `otherProjects` (`src/data/projects.ts`),
-  ou fournir des visuels pour en faire une étude de cas.
 - **Rôle et équipe** de chaque projet (`role`, `team`) — non précisés dans les dossiers.
 - **Résultats / retours du POC Mobotix** — le dossier décrit le dispositif, pas le résultat.
 - **Année INRAE** — le CV indique 2025, la couverture du dossier 2024 (2025 retenu).

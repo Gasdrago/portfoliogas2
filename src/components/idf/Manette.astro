@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import Coloriage from './Coloriage.astro';
+import Eclate from './Eclate.astro';
+import croquis1 from '@/assets/idf/croquis-1.webp';
+import croquis3 from '@/assets/idf/croquis-3.webp';
+import manette from '@/assets/idf/manette.webp';
+import trait from '@/assets/idf/manette-trait.svg';
+---
+
+<section class="manette" id="manette" aria-labelledby="manette-titre">
+  <div class="container manette__croquis" data-scene="passe">
+    <div class="manette__tete">
+      <h2 id="manette-titre" class="titre">Du croquis à la main.</h2>
+      <p>
+        Dessinée au crayon, puis modélisée en 3D. La forme épouse la paume, trois touches tombent sous les doigts, le
+        joystick sous le pouce.
+      </p>
+    </div>
+    <Image class="croquis croquis--a" src={croquis3} alt="Croquis annoté de la manette : coussinets vibrants, clics, joystick, lumière." widths={[480, 800]} sizes="(min-width: 900px) 30vw, 60vw" loading="lazy" />
+    <div class="croquis croquis--c" data-scene="passe">
+      <Coloriage id="manette" trait={trait} rendu={manette} alt="Le même croquis, colorié jusqu’au rendu 3D : une manette rose aux touches rouges." largeur={1100} />
+    </div>
+    <Image class="croquis croquis--b" src={croquis1} alt="Quatre vues de la manette au trait : face, profil, dessous et prise en main." widths={[480, 800]} sizes="(min-width: 900px) 28vw, 60vw" loading="lazy" />
+  </div>
+
+  <Eclate />
+</section>
+
+<style>
+  .manette__croquis {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .manette__tete {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+
+  .manette__tete p {
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .manette__croquis :global(.croquis) {
+    width: 100%;
+    height: auto;
+  }
+
+  .croquis--c {
+    --c: clamp(0, calc((var(--p, 1) - 0.42) * 1.9), 1);
+    transform: rotate(calc((1 - var(--c)) * -5deg)) scale(calc(0.9 + 0.1 * var(--c)));
+  }
+
+  @media (min-width: 900px) {
+    .manette__croquis {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: center;
+    }
+
+    .manette__tete {
+      grid-column: 1 / 7;
+      grid-row: 1;
+    }
+
+    .manette__croquis :global(.croquis--a) {
+      grid-column: 8 / 13;
+      grid-row: 1;
+      translate: 0 calc((1 - var(--p, 1)) * 4rem);
+    }
+
+    .croquis--c {
+      grid-column: 6 / 12;
+      grid-row: 2;
+    }
+
+    .manette__croquis :global(.croquis--b) {
+      grid-column: 1 / 6;
+      grid-row: 2;
+      translate: 0 calc((1 - var(--p, 1)) * 7rem);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .manette__croquis :global(.croquis--b) {
+      display: none;
+    }
+  }
+</style>

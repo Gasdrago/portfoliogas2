@@ -1,0 +1,527 @@
+---
+import { Image } from 'astro:assets';
+import { href } from '@/lib/url';
+import { compagnons } from './compagnons';
+import fixe from '@/assets/idf/eclate.webp';
+
+/**
+ * Légendes : pièce visée, texte, compagnons concernés (« tous » : visible aussi sur
+ * téléphone), puis position depuis le centre, en unités du modèle.
+ */
+const notes: [piece: string, texte: string, pour: string, x: number, y: number][] = [
+  ['fente', 'Fente lumineuse', 'tous animateur calme', -1.6, -2.95],
+  ['lisere3', 'Liserés lumineux', 'animateur mentor', -3, -2.7],
+  ['touche1', 'Trois touches', 'tous mentor complice', -3.05, 0.02],
+  ['moteurtouche1', 'Un vibreur par touche', 'mentor complice', -2.75, 0.5],
+  ['moteur', 'Moteur à masselotte', 'tous animateur', -2.75, 1.02],
+  ['liserepaume', 'Liseré de paume', 'animateur complice', -2.75, 1.55],
+  ['coussinet', 'Coussinet haptique', 'tous calme', -2.6, 2.35],
+  ['coque', 'Coque', '', 0.95, -2.75],
+  ['bouchon', 'Joystick à 360°', '', 1.6, -3],
+  ['cuvette', 'Creux du pouce', '', 2.15, -1.15],
+  ['temoin', 'Témoin de couleur', 'tous animateur complice', 1.95, -0.62],
+  ['hautparleur', 'Haut-parleur', 'tous animateur complice calme', 1.35, 0.25],
+  ['batterie', 'Batterie', '', 1.35, 0.75],
+  ['carte', 'Carte électronique', '', 1.35, 1.25],
+  ['moteurpaume', 'Vibreur de paume', 'calme', 1.8, 1.78],
+];
+const axes = ['socle coque', 'coque touche1', 'coque touche2', 'coque touche3', 'cuvette bouchon', 'socle coussinet', 'coque fente'];
+const ondes: [piece: string, taille: number][] = [
+  ['moteur', 1.7],
+  ['coussinet', 2.3],
+  ['hautparleur', 1.3],
+  ['moteurtouche1', 0.8],
+  ['moteurtouche2', 0.8],
+  ['moteurtouche3', 0.8],
+];
+---
+
+<div class="eclate" data-scene="eclate" data-modele={href('media/idf/eclate/manette.glb')}>
+  <div class="eclate__planche">
+    <svg class="eclate__axes" aria-hidden="true">{axes.map((a) => <path data-axe={a} />)}</svg>
+    <Image class="eclate__fixe" src={fixe} alt="La manette en éclaté : la coque soulevée, les touches et leurs vibreurs à gauche, le joystick à droite, le moteur, la batterie et la carte au centre." widths={[768, 1280, 1800]} sizes="(min-width: 900px) 70vw, 100vw" loading="lazy" />
+    <canvas data-3d aria-hidden="true"></canvas>
+    <svg class="eclate__traits" aria-hidden="true">
+      {notes.map(([piece]) => <path data-trait={piece} />)}
+      {
+        ondes.map(([o, taille]) => (
+          <g data-onde={o} data-taille={taille}>
+            <path d="M-34 -14 Q-42 0 -34 14 M-44 -21 Q-56 0 -44 21 M-54 -28 Q-70 0 -54 28" />
+            <path d="M34 -14 Q42 0 34 14 M44 -21 Q56 0 44 21 M54 -28 Q70 0 54 28" />
+          </g>
+        ))
+      }
+    </svg>
+    <div class="eclate__notes" aria-hidden="true">
+      {
+        notes.map(([piece, texte, pour, x, y]) => (
+          <span data-note={piece} data-pour={pour} data-x={x} data-y={y}>
+            {texte}
+          </span>
+        ))
+      }
+    </div>
+
+    <div class="eclate__fiches">
+      <div class="fiche fiche--intro est-active" data-fiche="">
+        <h3>Pièce par pièce.</h3>
+        <p>
+          Les mêmes composants pour tous les élèves. Ce qui change avec le compagnon, c’est ceux qui s’allument, ceux qui
+          vibrent, et à quel rythme.
+        </p>
+      </div>
+      {
+        compagnons.map((c) => (
+          <article class="fiche" data-fiche={c.id} data-rythme={c.id} style={`--crayon: ${c.crayon}`}>
+            <header>
+              <Image src={c.rendu} alt="" height={360} width={Math.round((360 * c.rendu.width) / c.rendu.height)} format="webp" loading="lazy" />
+              <h3>{c.nom}</h3>
+            </header>
+            <canvas aria-hidden="true" />
+            <dl>
+              {c.signaux.map(([quoi, comment, piece]) => (
+                <div>
+                  <dt>{quoi}</dt>
+                  <dd>
+                    {comment} <span>{piece}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" class="btn btn--ghost" data-ressentir hidden>
+              Sentir la vibration
+            </button>
+          </article>
+        ))
+      }
+      <div class="fiche fiche--intro fiche--fin" data-fiche="">
+        <h3>Et on referme.</h3>
+        <p>Faites glisser la manette pour la regarder sous tous les angles.</p>
+      </div>
+    </div>
+
+    <div class="eclate__onglets" role="group" aria-label="Choisir un compagnon">
+      {
+        compagnons.map((c) => (
+          <button type="button" data-onglet aria-pressed="false" style={`--crayon: ${c.crayon}`}>
+            {c.nom.replace(/^L[e’]\s?/, '').replace(/^./, (l) => l.toUpperCase())}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="eclate__cartouche">
+      <strong>Manette Comp-AI-gnons</strong>
+      <span>Éclaté de principe : l’intérieur est une hypothèse.</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .eclate__planche {
+    position: relative;
+    overflow: hidden;
+    /* Papier millimétré : on change de feuille, on passe en techno. */
+    background:
+      linear-gradient(to right, #f3c9b2 1px, transparent 1px) 0 0 / 7.5rem 7.5rem,
+      linear-gradient(#f3c9b2 1px, transparent 1px) 0 0 / 7.5rem 7.5rem,
+      linear-gradient(to right, #fbe6da 1px, transparent 1px) 0 0 / 0.75rem 0.75rem,
+      linear-gradient(#fbe6da 1px, transparent 1px) 0 0 / 0.75rem 0.75rem,
+      #fffdfb;
+    border-block: 2px solid var(--encre);
+  }
+
+  .eclate__planche :global(.eclate__fixe) {
+    display: block;
+    width: min(100%, 70rem);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  canvas[data-3d],
+  .eclate__axes,
+  .eclate__traits,
+  .eclate__notes,
+  .eclate__onglets {
+    display: none;
+  }
+
+  .eclate__fiches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-l) var(--col-gap);
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+    padding-block: var(--space-l);
+  }
+
+  @media (min-width: 1100px) {
+    .eclate__fiches {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .fiche {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+
+  .fiche--intro {
+    grid-column: 1 / -1;
+  }
+
+  /* N'a de sens qu'avec la 3D. */
+  .fiche--fin {
+    display: none;
+  }
+
+  .fiche h3 {
+    font-family: var(--cursive);
+    font-weight: 400;
+    font-stretch: normal;
+    letter-spacing: 0;
+    font-size: clamp(1.5rem, 0.9rem + 1.7vw, 2.6rem);
+    line-height: 1.7;
+    color: var(--encre);
+  }
+
+  .fiche:not(.fiche--intro) h3 {
+    font-size: clamp(1.5rem, 0.9rem + 1.3vw, 2.2rem);
+    white-space: nowrap;
+  }
+
+  .fiche--intro p {
+    max-width: 40ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .fiche header {
+    display: flex;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
+  .fiche header :global(img) {
+    width: auto;
+    height: 5rem;
+  }
+
+  .fiche canvas {
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  .fiche dl {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .fiche dt {
+    width: fit-content;
+    font-weight: 650;
+    font-size: var(--step-1);
+    line-height: 1.3;
+    /* Un coup de surligneur à la couleur du compagnon. */
+    background: linear-gradient(var(--crayon), var(--crayon)) 0 82% / 100% 0.42em no-repeat;
+  }
+
+  .fiche dd {
+    max-width: 38ch;
+    margin-top: 0.15rem;
+    color: var(--fg-muted);
+  }
+
+  .fiche dd span {
+    display: block;
+    font-weight: 600;
+    color: var(--encre);
+  }
+
+  .fiche .btn {
+    justify-self: start;
+  }
+
+  .eclate__cartouche {
+    display: grid;
+    width: fit-content;
+    max-width: 13.5rem;
+    margin: 0 var(--gutter) var(--space-m) auto;
+    padding: 0.5rem 0.8rem;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    background: #fff;
+    border: 1.5px solid var(--encre);
+    color: var(--fg-muted);
+  }
+
+  .eclate__cartouche strong {
+    color: var(--encre);
+  }
+
+  /* ---- Planche animée ------------------------------------------------------ */
+  :global(.idf-anime) .eclate:not(:global(.est-fixe)) {
+    height: 760svh;
+
+    .eclate__planche {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    canvas[data-3d],
+    .eclate__axes,
+    .eclate__traits,
+    .eclate__notes {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas[data-3d] {
+      cursor: grab;
+      touch-action: pan-y;
+      opacity: 0;
+      transition: opacity 0.4s linear;
+    }
+
+    canvas[data-3d]:active {
+      cursor: grabbing;
+    }
+
+    .eclate__planche :global(.eclate__fixe) {
+      display: none;
+    }
+
+    .eclate__traits,
+    .eclate__notes {
+      pointer-events: none;
+    }
+
+    .eclate__fiches {
+      position: absolute;
+      inset: 0 auto 0 0;
+      display: block;
+      width: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .fiche {
+      position: absolute;
+      left: max(var(--gutter), calc((100vw - var(--container)) / 2));
+      top: 50svh;
+      width: clamp(16rem, 25vw, 25rem);
+      translate: 0 calc(-50% - 1rem);
+      opacity: 0;
+      visibility: hidden;
+      clip-path: inset(0 0 100% 0);
+      transition:
+        clip-path 0.55s var(--ease-out),
+        opacity 0.2s linear,
+        visibility 0s 0.2s;
+    }
+
+    .fiche header :global(img) {
+      height: clamp(5rem, min(17svh, 10vw), 10rem);
+    }
+
+    .fiche--fin {
+      display: grid;
+    }
+
+    .fiche:global(.est-active) {
+      opacity: 1;
+      visibility: visible;
+      clip-path: inset(0 -8rem -1rem 0);
+      transition:
+        clip-path 0.7s var(--ease-out) 0.12s,
+        opacity 0.2s linear 0.12s,
+        visibility 0s;
+    }
+
+    .eclate__onglets {
+      position: absolute;
+      left: max(var(--gutter), calc((100vw - var(--container)) / 2));
+      bottom: 1.5rem;
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .eclate__cartouche {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 1.5rem;
+      margin: 0;
+    }
+  }
+
+  /* Téléphone : la manette en haut, la fiche dessous. */
+  @media (max-width: 899px) {
+    :global(.idf-anime) .eclate:not(:global(.est-fixe)) {
+      height: 620svh;
+
+      canvas[data-3d],
+      .eclate__axes,
+      .eclate__traits,
+      .eclate__notes {
+        inset: 0 0 auto;
+        height: calc(100svh - 21rem);
+      }
+
+      .fiche {
+        left: var(--gutter);
+        top: calc(100svh - 21.5rem);
+        width: calc(100vw - 2 * var(--gutter));
+        translate: none;
+        gap: 0.4rem;
+      }
+
+      .fiche header :global(img) {
+        height: 9svh;
+      }
+
+      .fiche:not(.fiche--intro) h3 {
+        font-size: 1.4rem;
+      }
+
+      .fiche canvas {
+        position: absolute;
+        top: 1.6rem;
+        right: 0;
+        width: 36%;
+        height: 2rem;
+      }
+
+      .fiche .btn {
+        position: absolute;
+        top: 3.9rem;
+        right: 0;
+        padding: 0.45rem 0.8rem;
+        font-size: var(--step--1);
+      }
+
+      .eclate__notes span {
+        font-size: 0.72rem;
+      }
+
+      .fiche dl {
+        gap: 0.35rem;
+      }
+
+      .fiche dt {
+        font-size: var(--step-0);
+      }
+
+      .fiche dd {
+        margin: 0;
+        max-width: none;
+        font-size: var(--step--1);
+        line-height: 1.35;
+      }
+
+      .fiche dd span {
+        display: none;
+      }
+
+      .eclate__onglets {
+        left: var(--gutter);
+        right: var(--gutter);
+        bottom: 0.75rem;
+      }
+
+      .eclate__onglets button {
+        flex: 1;
+        padding: 0.7rem 0.2rem;
+      }
+
+      .eclate__cartouche {
+        display: none;
+      }
+    }
+  }
+
+  .eclate:global(.est-prete) canvas[data-3d] {
+    opacity: 1 !important;
+  }
+
+  .eclate__axes path {
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 1.25;
+    stroke-dasharray: 10 4 2 4;
+    opacity: 0;
+    transition: opacity 0.3s linear;
+  }
+
+  .eclate:global(.est-ouverte) .eclate__axes path {
+    opacity: 0.75;
+  }
+
+  .eclate__traits path[data-trait] {
+    fill: none;
+    stroke: var(--encre);
+    stroke-width: 1.25;
+    opacity: 0;
+    transition: opacity 0.25s linear;
+  }
+
+  .eclate__traits path[data-trait]:global(.est-visible) {
+    opacity: 1;
+  }
+
+  .eclate__traits g {
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+
+  .eclate__notes span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 0.3em;
+    background: rgb(255 253 251 / 0.86);
+    border-radius: 0.4em;
+    font-family: var(--cursive);
+    font-size: clamp(0.8rem, 0.6rem + 0.45vw, 1.1rem);
+    line-height: 1.9;
+    white-space: nowrap;
+    color: var(--encre);
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transition:
+      clip-path 0.45s var(--ease-out),
+      opacity 0.15s linear;
+  }
+
+  .eclate__notes span:global(.est-visible) {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+
+  .eclate__onglets button {
+    padding: 0.55rem 0.8rem;
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--encre);
+    background: #fff;
+    border: 1.5px solid var(--encre);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s linear;
+  }
+
+  .eclate__onglets button:hover,
+  .eclate__onglets button[aria-pressed='true'] {
+    background: var(--crayon);
+    color: var(--fg);
+  }
+</style>
