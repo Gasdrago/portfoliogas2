@@ -251,8 +251,125 @@ def robot():
     return poser(vide("r"), (0, 0, 0)) and poser(desherbeur(), (0, 0, -0.95), (0, 0, 180), 1.05)
 
 
+# ---- Les quatre rencontres : des personnages de fiction, sans ressemblance recherchée. ----
+
+def personnage(haut, col=None, coiffe=None, lunettes=False):
+    g = vide("perso")
+    peau = mat("peau", "#d99a6c", 0.5, 0, 0.15)
+    encre = mat("trait", "#1d2524", 0.35, 0, 0.5)
+    h = mat("haut-" + haut, haut, 0.7, bosse=0.12, echelle=90)
+    sphere("tete", 0.50, (0, 0, 0.62), peau, g, (0.94, 0.92, 1.04), 64)
+    for s in (-1, 1):
+        sphere("oreille", 0.11, (s * 0.47, 0.02, 0.58), peau, g, (0.6, 0.9, 1.1))
+        sphere("oeil", 0.052, (s * 0.17, -0.45, 0.64), encre, g, (0.9, 0.5, 1.25))
+        tube("sourcil", [(s * 0.09, -0.465, 0.785), (s * 0.17, -0.455, 0.81), (s * 0.255, -0.42, 0.785)], 0.017, encre, g)
+    sphere("nez", 0.062, (0, -0.475, 0.53), peau, g, (1, 0.9, 0.9))
+    tube("sourire", [(-0.13, -0.435, 0.40), (-0.06, -0.455, 0.36), (0.06, -0.455, 0.36), (0.13, -0.435, 0.40)], 0.016, encre, g)
+    cylindre("cou", 0.17, 0.3, (0, 0.02, 0.12), peau, g)
+    # Buste : épaules rondes, bras repliés vers l'avant
+    sphere("buste", 0.72, (0, 0.04, -0.78), h, g, (1.02, 0.62, 1.22), 64)
+    for s in (-1, 1):
+        sphere("epaule", 0.20, (s * 0.55, 0.02, -0.34), h, g)
+        tube("bras", [(s * 0.55, 0.02, -0.34), (s * 0.80, -0.06, -0.74), (s * 0.60, -0.50, -0.88)], 0.18, h, g)
+        sphere("poignet", 0.18, (s * 0.60, -0.50, -0.88), h, g)
+        sphere("main", 0.165, (s * 0.50, -0.66, -0.84), peau, g)
+    if col:
+        c = M(col)
+        for s in (-1, 1):
+            boite("col", (0.26, 0.07, 0.15), (s * 0.13, -0.30, 0.02), c, g, 0.03, (-28, s * 26, 0))
+    if lunettes:
+        for s in (-1, 1):
+            poser(anneau(0.135, 0.021, encre, g=g), (s * 0.18, -0.485, 0.64))
+            tube("branche", [(s * 0.31, -0.46, 0.66), (s * 0.47, -0.05, 0.66)], 0.016, encre, g, False)
+        tube("pont", [(-0.05, -0.50, 0.66), (0.05, -0.50, 0.66)], 0.018, encre, g, False)
+    if coiffe:
+        coiffe(g)
+    return g
+
+
+def calotte(g, m, z=0.66, k=1.06, plis=0.0):
+    """Cheveux ou bonnet : la tête, un peu plus grande, coupée au-dessus du front."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=0.5 * k)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0.12), plane_no=(0, 0.72, 1), clear_inner=True)
+    me = bpy.data.meshes.new("calotte")
+    bm.to_mesh(me)
+    me.materials.append(m)
+    o = objet("calotte", me, g)
+    s = o.modifiers.new("ep", "SOLIDIFY")
+    s.thickness = 0.05
+    return poser(o, (0, 0.01, z), (0, 0, 0), 1)
+
+
+def adel():
+    def coiffe(g):
+        m = mat("chev-a", "#2a211d", 0.7, bosse=0.8, echelle=26)
+        calotte(g, m, 0.67, 1.08)
+        for x, y, z, r in ((-0.26, -0.24, 1.05, 0.19), (0.0, -0.28, 1.12, 0.22), (0.25, -0.22, 1.06, 0.19), (-0.12, 0.05, 1.16, 0.24), (0.16, 0.06, 1.15, 0.22)):
+            sphere("meche", r, (x, y, z), m, g)
+    g = personnage("#2f7d4f", "ivoire", coiffe, True)
+    boite("carnet", (0.62, 0.07, 0.78), (-0.12, -0.72, -0.66), M("bleu"), g, 0.03, (-14, 0, 6))
+    boite("page", (0.54, 0.04, 0.68), (-0.12, -0.765, -0.655), M("ivoire"), g, 0.01, (-14, 0, 6))
+    for i in range(4):
+        boite("ligne", (0.36, 0.02, 0.035), (-0.12, -0.80 + i * 0.022, -0.47 - i * 0.12), M("nuit"), g, 0.004, (-14, 0, 6))
+    e = ble(1, 16, 0.06, 0.62)
+    poser(e, (0.52, -0.70, -0.95), (0, 10, 0), 1.5).parent = g
+    return g
+
+
+def baoanh():
+    def coiffe(g):
+        m = mat("bonnet", "#f0a81c", 0.85, bosse=0.5, echelle=60)
+        calotte(g, m, 0.69, 1.09)
+        poser(anneau(0.505, 0.075, m, g=g), (0, -0.03, 0.80), (74, 0, 0))
+    g = personnage("#2b62b8", "ivoire", coiffe)
+    c = vide("crayon", g)
+    cylindre("corps", 0.085, 0.72, (0, 0, 0.0), M("jaune"), c, seg=6, bis=0.01)
+    cylindre("bague", 0.088, 0.07, (0, 0, 0.38), M("metal"), c)
+    cylindre("gomme", 0.082, 0.12, (0, 0, 0.47), M("rouge"), c, bis=0.02)
+    cylindre("bois", 0.02, 0.2, (0, 0, -0.46), M("ivoire"), c, r2=0.082)
+    poser(c, (0.52, -0.82, -0.60), (0, 24, 0))
+    r = cylindre("plan", 0.13, 1.0, (-0.30, -0.78, -0.72), M("ivoire"), g, "x", 48)
+    poser(r, (-0.34, -0.80, -0.70), (0, 62, 0))
+    return g
+
+
+def mustafa():
+    def coiffe(g):
+        m = mat("casquette", "#23413f", 0.75, bosse=0.3, echelle=80)
+        calotte(g, m, 0.68, 1.09)
+        v = sphere("visiere", 0.40, (0, -0.54, 0.90), m, g, (1.0, 0.95, 0.10), 48)
+        v.rotation_euler.x = math.radians(4)
+    g = personnage("#d8452e", None, coiffe)
+    # Salopette
+    t = mat("toile", "#2c4f7c", 0.8, bosse=0.3, echelle=120)
+    boite("bavette", (0.74, 0.12, 0.62), (0, -0.42, -0.80), t, g, 0.05, (-6, 0, 0))
+    for s in (-1, 1):
+        tube("bretelle", [(s * 0.30, -0.40, -0.52), (s * 0.33, -0.36, -0.22), (s * 0.30, -0.05, 0.02)], 0.055, t, g)
+    poser(salade(3), (0, -0.80, -0.78), (12, 0, 0), 3.0).parent = g
+    return g
+
+
+def sandra():
+    def coiffe(g):
+        m = mat("chev-s", "#6b3b22", 0.7, bosse=0.7, echelle=22)
+        calotte(g, m, 0.66, 1.08)
+        sphere("chignon", 0.25, (0, 0.12, 1.24), m, g)
+        poser(anneau(0.17, 0.045, M("rouge"), g=g), (0, 0.08, 1.06), (90, 0, 0))
+    g = personnage("#f2e8d6", None, coiffe)
+    t = mat("tablier", "#7a4aa8", 0.8, bosse=0.3, echelle=110)
+    boite("bavette", (0.80, 0.12, 0.8), (0, -0.42, -0.80), t, g, 0.05, (-6, 0, 0))
+    for s in (-1, 1):
+        tube("lien", [(s * 0.32, -0.42, -0.46), (s * 0.24, -0.30, -0.06), (s * 0.15, 0.0, 0.10)], 0.035, t, g)
+    c = cagette()
+    c.parent = g
+    poser(c, (0, -0.92, -0.76), (0, 0, 0), 0.50)
+    return g
+
+
+PERSOS = dict(adel=adel, baoanh=baoanh, mustafa=mustafa, sandra=sandra)
 PICTOS = dict(loupe=loupe, cible=cible, robot=robot, barriere=barriere, question=lambda: interro(M("jaune"), (0, 0, 0), 1.15), pieces=pieces,
-              livre=livre, ampoule=ampoule, panneau=panneau, bulle=bulle, lecture=lecture, balance=balance, epi=epi, crayon=crayon, cagette=cagette, laitue=laitue)
+              livre=livre, ampoule=ampoule, panneau=panneau, bulle=bulle, lecture=lecture, balance=balance, epi=epi, crayon=crayon, cagette=cagette, laitue=laitue, **PERSOS)
 essai = os.environ.get("ESSAI")
 for nom in sys.argv[2:] or list(PICTOS):
     if os.path.exists(f"{dossier}/{nom}.png"):
@@ -263,6 +380,10 @@ for nom in sys.argv[2:] or list(PICTOS):
     s.view_settings.look = "None"
     s.view_settings.exposure = -0.15 if nom in ("laitue", "epi") else -0.75
     PICTOS[nom]()
-    camera((-2.0, -7.2, 2.5) if nom != "laitue" else (0, -5.4, 5.2), (0, 0, 0), ortho=2.9 if nom != "robot" else 3.0)
+    if nom in PERSOS:
+        s.view_settings.exposure = -0.55
+        camera((-1.7, -7.6, 1.2), (0, -0.1, 0.12), ortho=2.95)
+    else:
+        camera((-2.0, -7.2, 2.5) if nom != "laitue" else (0, -5.4, 5.2), (0, 0, 0), ortho=2.9 if nom != "robot" else 3.0)
     px = 300 if essai else 1000 if nom in ("loupe", "cible", "robot") else 640
     rendre(f"{dossier}/{nom}.png", px, px, 12 if essai else 40, transparent=True)

@@ -21,8 +21,7 @@ const partie = (n, fond, objet, phrase) => ({
 });
 const cote = (p) => (p * 0.75).toFixed(2);
 
-export const planches = ({ icones, reperes }) => {
-  const ico = (nom) => `<svg class="ico" viewBox="0 0 24 24">${icones[nom]}</svg>`;
+export const planches = ({ reperes }) => {
   const oeil = (id) => {
     const r = reperes[id];
     const trait = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -75,14 +74,14 @@ export const planches = ({ icones, reperes }) => {
       </section>`,
     },
     {
-      alt: 'Quatre rencontres : Adel, Bao Anh, Mustafa et Sandra, avec leur métier et un objet qui le représente.',
+      alt: 'Quatre rencontres : Adel, Bao Anh, Mustafa et Sandra, avec leur métier, chacun sous les traits d’un personnage.',
       html: `<section class="clair">
         <h2 class="titre" style="left:110px;top:90px;width:1700px">Quatre rencontres avant le premier&nbsp;écran.</h2>
         <div class="gens">
-          <div>${pic('epi', BLEU)}<h3>Adel</h3><p>Conseiller et ingénieur agronome, 15&nbsp;ans d’expérience. La&nbsp;Chaudronnerie.</p></div>
-          <div>${pic('crayon', VERT)}<h3>Bao Anh</h3><p>Ingénieur et designer. La&nbsp;Chaudronnerie.</p></div>
-          <div>${pic('laitue', JAUNE)}<h3>Mustafa</h3><p>Maraîcher, 57&nbsp;ans. Ancien professeur de sport, dans l’agriculture depuis 7&nbsp;ans.</p></div>
-          <div>${pic('cagette', CORAIL)}<h3>Sandra</h3><p>Marchande indépendante, 50&nbsp;ans. Dans le métier depuis toute jeune.</p></div>
+          <div>${pic('adel', BLEU)}<h3>Adel</h3><p>Conseiller et ingénieur agronome, 15&nbsp;ans d’expérience. La&nbsp;Chaudronnerie.</p></div>
+          <div>${pic('baoanh', VERT)}<h3>Bao Anh</h3><p>Ingénieur et designer. La&nbsp;Chaudronnerie.</p></div>
+          <div>${pic('mustafa', JAUNE)}<h3>Mustafa</h3><p>Maraîcher, 57&nbsp;ans. Ancien professeur de sport, dans l’agriculture depuis 7&nbsp;ans.</p></div>
+          <div>${pic('sandra', CORAIL)}<h3>Sandra</h3><p>Marchande indépendante, 50&nbsp;ans. Dans le métier depuis toute jeune.</p></div>
         </div>
         ${rang(1)}
       </section>`,
@@ -208,7 +207,7 @@ export const planches = ({ icones, reperes }) => {
         <div class="bandes">${[['ble', 'Céréales'], ['salade', 'Maraîchage'], ['herbe', 'Élevage'], ['vigne', 'Viticulture']]
           .map(([n, t]) => `<div style="background-image:url(images/champ-${n}.jpg)"><p>${t}</p></div>`).join('')}</div>
         <div class="pave"><h2 class="titre">Touchez une culture, le champ se&nbsp;replante.</h2>
-        <p class="corps">Une question, quatre images, de grandes zones à toucher. On répond d’un pouce, même&nbsp;dehors.</p></div>
+        <p class="corps">La culture choisie s’ouvre, les autres s’effacent. On répond d’un pouce, même&nbsp;dehors.</p></div>
         ${tel('activite', 'left:1110px;top:140px;--l:400px')}
       </section>`,
     },
@@ -288,13 +287,18 @@ export const planches = ({ icones, reperes }) => {
       </section>`,
     },
     {
-      alt: 'Le langage visuel : couleurs, typographie, pictogrammes et cultures en volume.',
-      html: `<section class="clair">
-        <h2 class="titre" style="left:110px;top:90px;width:1100px">Lisible dehors, d’un&nbsp;pouce.</h2>
-        <div class="couleurs"><i style="background:#0f2b2c;color:#fff">#0F2B2C</i><i style="background:#ffc629">#FFC629</i><i style="background:#dcefb8">#DCEFB8</i><i style="background:#f5f9ec">#F5F9EC</i></div>
-        <div class="lettres"><b>Aa</b><p>Instrument Sans, resserrée pour les titres, large pour les&nbsp;textes.</p></div>
-        <div class="pictos">${['temps', 'dos', 'euro', 'visite', 'appel', 'garder', 'main', 'loupe'].map(ico).join('')}<p>Un seul trait, une seule graisse&nbsp;: temps, pénibilité, coût, visite, appel, garder, main,&nbsp;chercher.</p></div>
-        <div class="matieres">${['ble', 'salade', 'herbe', 'vigne'].map((n) => `<i style="background-image:url(images/scene-${n}.jpg)"></i>`).join('')}</div>
+      alt: 'Le langage visuel : l’écran de la surface et la zone que le pouce atteint, les couleurs, la typographie et trois mesures de lisibilité.',
+      html: `<section class="pouce">
+        <svg class="portee" viewBox="0 0 1920 1080">${[980, 740, 500, 270].map((r, i) => `<circle cx="1190" cy="1010" r="${r}" fill="${['#ffcf47', '#ffd968', '#ffe48e', '#fff0bd'][i]}"/>`).join('')}</svg>
+        <h2 class="geant">Lisible dehors, d’un&nbsp;pouce.</h2>
+        ${tel('surface', 'left:725px;top:78px;--l:530px')}
+        <div class="nuancier">${['0f2b2c', 'f5f9ec', 'dcefb4', 'ffc629'].map((c) => `<i style="background:#${c}"></i>`).join('')}</div>
+        <p class="corps police">Instrument Sans, resserrée pour les titres, large pour les&nbsp;textes.</p>
+        <div class="mesures">
+          <div><b>14:1</b><p>Le contraste du texte, pour lire en plein&nbsp;soleil.</p></div>
+          <div><b>60&nbsp;px</b><p>La hauteur du bouton principal, pour ne pas avoir à&nbsp;viser.</p></div>
+          <div><b>En bas</b><p>Les réponses et l’action, là où le pouce&nbsp;arrive.</p></div>
+        </div>
       </section>`,
     },
     {

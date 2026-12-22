@@ -29,6 +29,7 @@ export const initParcours = (): void => {
   const choix = un('[data-par-choix]');
   const recherche = un('[data-par-recherche]');
   const boutonChercher = un('[data-par-chercher]');
+  const barre = un('[data-par-barre]');
   const radios = (nom: string) => tous<HTMLInputElement>(`input[name="${nom}"]`);
 
   const boite = (el: HTMLElement): Rect => {
@@ -72,11 +73,20 @@ export const initParcours = (): void => {
 
   const remplirFiche = () => {
     un('[data-par-nom]').textContent = choisie.nom;
-    un('[data-par-quoi]').textContent = choisie.quoi;
-    un('[data-par-cout]').textContent = NIVEAUX[choisie.cout - 1];
+    un('[data-par-titre]').textContent = choisie.nom;
+    un('[data-par-jauge]').dataset.parJauge = String(choisie.cout);
+    un('[data-par-niveau]').textContent = NIVEAUX[choisie.cout - 1];
+    un('[data-par-raisons]').replaceChildren(
+      ...choisie.raisons.map((r) => {
+        const li = document.createElement('li');
+        li.className = r.ok ? 'ok' : '';
+        li.textContent = r.texte;
+        return li;
+      }),
+    );
     un('[data-par-reste]').textContent = choisie.reste;
     un('[data-par-image]').dataset.techImage = choisie.id;
-    un<HTMLImageElement>('[data-par-photo]').src = scene(choisie.id);
+    tous<HTMLImageElement>('[data-par-photo], [data-par-vedette], [data-par-rappel]').forEach((i) => (i.src = scene(choisie.id)));
     remplirOeil();
     remplirEffet();
   };
@@ -120,13 +130,6 @@ export const initParcours = (): void => {
     radios('par-avec').forEach((r) => (r.checked = (r.value === 'avec') === avec));
   };
 
-  const span = (classe: string, texteSpan = '') => {
-    const s = document.createElement('span');
-    s.className = classe;
-    s.textContent = texteSpan;
-    return s;
-  };
-
   const carte = (t: Proposition) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -136,18 +139,9 @@ export const initParcours = (): void => {
     const image = document.createElement('img');
     image.src = scene(t.id);
     image.alt = '';
-    const cout = span('tech__cout');
-    cout.setAttribute('role', 'img');
-    cout.setAttribute('aria-label', `Investissement ${NIVEAUX[t.cout - 1]}`);
-    for (let n = 1; n <= 3; n++) {
-      const i = document.createElement('i');
-      i.textContent = '€';
-      if (n <= t.cout) i.className = 'on';
-      cout.append(i);
-    }
-    const raisons = span('tech__raisons');
-    t.raisons.forEach((r) => raisons.append(span(r.ok ? 'ok' : '', r.texte)));
-    b.append(image, span('tech__nom', t.nom), cout, raisons);
+    const nom = document.createElement('span');
+    nom.textContent = t.nom;
+    b.append(image, nom);
     return b;
   };
 
@@ -164,6 +158,7 @@ export const initParcours = (): void => {
   const recalculer = (voulu?: string) => {
     liste = recommander(activite, ha, priorite);
     choisie = liste.find((t) => t.id === voulu) ?? liste[0];
+    un<HTMLImageElement>('[data-par-fond]').src = scene(cultures[activite].plante);
     un('[data-par-recap]').textContent = `Pour ${ha.toLocaleString('fr-FR')} ha ${cultures[activite].de}`;
     choix.replaceChildren(...liste.map(carte));
     choisir(choisie.id);
@@ -185,7 +180,13 @@ export const initParcours = (): void => {
     ha = Math.max(1, arrondir(Number(surface.value) / 100));
     un('[data-par-ha]').textContent = ha.toLocaleString('fr-FR');
     surface.setAttribute('aria-valuetext', `${ha} hectare${ha > 1 ? 's' : ''}`);
-    surface.style.setProperty('--p', `${surface.value}%`);
+    // Le rail s'arrête au centre du curseur ; l'image recule quand la ferme grandit.
+    const part = Number(surface.value) / 100;
+    surface.style.setProperty('--p', `calc(${part * 100}% + ${20 - part * 40} * var(--u))`);
+    surface.closest<HTMLElement>('.decor')!.style.setProperty('--recul', String(2.1 - part * 1.1));
+    const terrains = ha / 0.7;
+    const rond = terrains < 20 ? Math.round(terrains) : terrains < 200 ? Math.round(terrains / 5) * 5 : Math.round(terrains / 100) * 100;
+    un('[data-par-repere]').textContent = `Environ ${rond.toLocaleString('fr-FR')} terrain${rond > 1 ? 's' : ''} de foot`;
     recalculer();
   });
   choix.addEventListener('click', (e) => {
@@ -238,6 +239,8 @@ export const initParcours = (): void => {
       if (k === i) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
     });
+    barre.inert = i === 0;
+    barre.querySelectorAll('li').forEach((l, k) => l.classList.toggle('fait', k < i));
     if (i !== 0) fermer(false);
     if (i === 5) avec = true;
     montrerChamp();
@@ -270,6 +273,7 @@ export const initParcours = (): void => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-par-aller]');
     if (b) aller(Number(b.dataset.parAller));
   });
+  un('[data-par-retour]').addEventListener('click', () => aller(Math.max(0, etape - 1)));
   document.querySelectorAll<HTMLElement>('[data-vers-ecran]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();

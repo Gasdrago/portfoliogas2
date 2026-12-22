@@ -1,10 +1,14 @@
 ---
 /** Pictogrammes de l'interface : un seul trait, une seule graisse. */
 interface Props {
-  nom: 'loupe' | 'fleche' | 'temps' | 'dos' | 'euro' | 'oui' | 'non' | 'visite' | 'appel' | 'garder' | 'fermer' | 'retour' | 'main';
+  nom: 'loupe' | 'fleche' | 'temps' | 'dos' | 'euro' | 'oui' | 'non' | 'visite' | 'appel' | 'garder' | 'fermer' | 'retour' | 'main' | 'pousse' | 'surface' | 'cible' | 'modifier';
 }
 const traces: Record<Props['nom'], string> = {
   main: '<path d="M7.500 13.500V6.200a1.500 1.500 0 0 1 3 0V11M10.500 10.500V4.700a1.500 1.500 0 0 1 3 0V11M13.500 11V6a1.500 1.500 0 0 1 3 0v5.500M16.500 9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.200a6 6 0 0 1-4.600-2.200L4 14.300a1.500 1.500 0 0 1 2.200-2l1.300 1.200"/>',
+  pousse: '<path d="M12 21v-9M12 13.500C12 9 9 6.500 4 6.500c0 4.500 3 7 8 7ZM12 11c0-4 2.700-7 8-7 0 4.500-2.700 7-8 7"/>',
+  surface: '<path d="M4 9V4h5M20 15v5h-5M4 4l6.500 6.500M20 20l-6.500-6.500M15 4h5v5M9 20H4v-5"/>',
+  cible: '<path d="M6 21V4M6 4.500h11.500l-2.500 4 2.500 4H6"/>',
+  modifier: '<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19ZM13.500 7l3.500 3.500"/>',
   loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
   fleche: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   temps: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/>',

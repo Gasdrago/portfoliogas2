@@ -72,7 +72,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       pour: ['temps', 'penibilite'],
       quoi: 'Une caméra lit le rang et garde le tracteur dessus.',
       effet: 'passage',
-      sans: 'La trajectoire dérive : des plants sont couchés, d’autres traités deux fois.',
+      sans: 'La trajectoire dérive : des plants sont couchés, d’autres traités deux fois.',
       avec: 'La caméra suit le rang. Le tracteur reste dans son passage.',
       reste: 'Le volant, le pas de travail et le dernier mot.',
     },
@@ -127,7 +127,7 @@ export const catalogue: Record<Activite, Tech[]> = {
       pour: ['temps'],
       quoi: 'Une alerte quand un animal change de comportement.',
       effet: 'alerte',
-      sans: 'Une vache va mal. Laquelle ? Il faut toutes les observer.',
+      sans: 'Une vache va mal. Laquelle ? Il faut toutes les observer.',
       avec: 'Celle qui a changé de comportement est signalée.',
       reste: 'L’approcher, l’examiner, la soigner.',
     },
@@ -166,7 +166,7 @@ export const recommander = (activite: Activite, ha: number, priorite: Priorite):
         score,
         raisons: [
           { ok: but, texte: but ? `Aide à ${priorites[priorite]}` : `Ne vise pas d’abord à ${priorites[priorite]}` },
-          { ok: taille, texte: taille ? `Adapté à ${ha} ha` : `Se justifie plutôt dès ${t.minHa} ha` },
+          { ok: taille, texte: taille ? `Adapté à ${ha.toLocaleString('fr-FR')} ha` : `Se justifie plutôt dès ${t.minHa} ha` },
         ],
       };
     })

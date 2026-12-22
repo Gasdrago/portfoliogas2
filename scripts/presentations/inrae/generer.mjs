@@ -47,13 +47,12 @@ for (let n = 1; n <= 4; n++)
 await Promise.all(travaux);
 
 // 2. Page des planches
-const icones = Object.fromEntries([...readFileSync(`${racine}src/components/inrae/Icone.astro`, 'utf8').matchAll(/^ {2}(\w+): '(.*)',$/gm)].map((m) => [m[1], m[2]]));
 const reperes = Object.fromEntries(['tracteur', 'desherbeur', 'enjambeur'].map((id) => [id, JSON.parse(readFileSync(`${scenes}oeil-${id}.json`, 'utf8'))]));
-const suite = planches({ icones, reperes });
+const suite = planches({ reperes });
 cpSync(`${racine}node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2`, `${rendu}sans.woff2`);
 // Pictogrammes : une image par couleur de fond réellement utilisée.
 const poses = new Set(suite.flatMap((p) => [...p.html.matchAll(/images\/(pic-(\w+)-(\w{6}))\.jpg/g)].map((m) => m.slice(1).join())));
-await Promise.all([...poses].map((v) => { const [f, nom, fond] = v.split(','); return sharp(`${ici}pictos/${nom}.webp`).trim().resize(820, 820, { fit: 'contain', background: `#${fond}` }).flatten({ background: `#${fond}` }).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toFile(`${images}${f}.jpg`); }));
+await Promise.all([...poses].map((v) => { const [f, nom, fond] = v.split(','); return sharp(`${ici}pictos/${nom}.webp`).trim().resize(820, 820, { fit: 'contain', position: 'bottom', background: `#${fond}` }).flatten({ background: `#${fond}` }).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toFile(`${images}${f}.jpg`); }));
 const police = "@font-face{font-family:'Instrument Sans Variable';src:url(sans.woff2) format('woff2-variations');font-weight:400 700;font-stretch:75% 100%}";
 writeFileSync(
   `${rendu}index.html`,

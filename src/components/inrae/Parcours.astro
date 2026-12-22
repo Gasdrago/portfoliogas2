@@ -19,7 +19,7 @@ const etapes = [
     nom: 'Activité',
     titre: 'Touchez une culture, le champ se replante.',
     texte:
-      'Une question, quatre images, de grandes zones à toucher : on répond d’un pouce, même dehors.',
+      'La culture choisie s’ouvre, les autres s’effacent. On répond d’un pouce, même dehors.',
   },
   {
     nom: 'Surface',
@@ -63,7 +63,7 @@ const buts = [
 const decisions = [
   ['essayer', 'Essayer d’abord', 'Voir la machine chez un agriculteur équipé', 'visite'],
   ['parler', 'En parler', 'Être rappelé par un conseiller', 'appel'],
-  ['attendre', 'Pas maintenant', 'Garder la fiche, y revenir quand je veux', 'garder'],
+  ['attendre', 'Pas maintenant', 'Garder la fiche, y revenir quand je veux', 'garder'],
 ] as const;
 
 // Toutes les technologies, une seule fois chacune, pour la recherche.
@@ -114,132 +114,158 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
         </div>
 
         <div class="tel" data-par-ecran role="group" aria-label="Interface manipulable">
-          <div class="app">
-            <!-- 1. Accueil -->
-            <div class="vue vue--accueil" data-par-vue="0">
-              <img class="accueil__fond" src={scene('accueil')} alt="" width="760" height="1200" loading="lazy" decoding="async" />
-              <p class="app__marque">À portée de main</p>
-              <p class="vue__geant">Parlons de votre ferme.</p>
-              <p class="vue__sous">Trois questions, puis des équipements qui lui ressemblent.</p>
-              <button type="button" class="app__go" data-par-aller="1">Commencer <Icone nom="fleche" /></button>
-              <button type="button" class="app__second" data-par-chercher aria-expanded="false" aria-controls="par-recherche">
-                <Icone nom="loupe" /> Chercher un équipement
-              </button>
+          <div class="app" data-par-app>
+            <div class="barre" data-par-barre inert>
+              <button type="button" data-par-retour aria-label="Écran précédent"><Icone nom="retour" /></button>
+              <ol role="list" aria-hidden="true">{etapes.slice(1).map(() => <li />)}</ol>
             </div>
 
-            <!-- 2. Activité -->
-            <div class="vue" data-par-vue="1">
-              <fieldset class="vue__plein">
-                <legend class="vue__titre">Que faites-vous sur votre ferme ?</legend>
-                <div class="tuiles">
-                  {
-                    activites.map(([nom, dessin]) => (
-                      <label class="tuile">
-                        <input type="radio" name="par-activite" value={nom} checked={nom === 'Maraîchage'} />
-                        <img src={scene(dessin)} alt="" width="560" height="640" loading="lazy" decoding="async" />
-                        <span>{nom}</span>
-                      </label>
-                    ))
-                  }
-                </div>
+            <!-- 1. Accueil -->
+            <div class="vue vue--accueil" data-par-vue="0">
+              <div class="decor">
+                <img src={scene('accueil')} alt="" width="760" height="1200" loading="lazy" decoding="async" />
+                <p class="app__marque">À portée de main</p>
+                <p class="vue__geant">Parlons de votre ferme.</p>
+              </div>
+              <div class="feuille">
+                <ol role="list" class="annonce">
+                  <li><Icone nom="pousse" /> Votre activité</li>
+                  <li><Icone nom="surface" /> Votre surface</li>
+                  <li><Icone nom="cible" /> Votre priorité</li>
+                </ol>
+                <button type="button" class="app__go" data-par-aller="1">Commencer <Icone nom="fleche" /></button>
+                <button type="button" class="app__second" data-par-chercher aria-expanded="false" aria-controls="par-recherche">
+                  <Icone nom="loupe" /> Chercher un équipement
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Activité : la culture choisie prend la place -->
+            <div class="vue vue--activite" data-par-vue="1">
+              <fieldset class="bandes">
+                <legend class="vue__titre">Que faites-vous sur votre ferme ?</legend>
+                {
+                  activites.map(([nom, dessin]) => (
+                    <label class="bande">
+                      <input type="radio" name="par-activite" value={nom} checked={nom === 'Maraîchage'} />
+                      <img src={scene(dessin)} alt="" width="560" height="640" loading="lazy" decoding="async" style={dessin === 'herbe' && 'object-position: 50% 53%'} />
+                      <span>{nom}</span>
+                      <i class="coche"><Icone nom="oui" /></i>
+                    </label>
+                  ))
+                }
               </fieldset>
               <button type="button" class="app__go" data-par-aller="2">Continuer <Icone nom="fleche" /></button>
             </div>
 
             <!-- 3. Surface et priorité -->
             <div class="vue" data-par-vue="2">
-              <div class="surface">
-                <label class="vue__titre" for="par-surface">Sur quelle surface ?</label>
+              <div class="decor decor--surface">
+                <img src={scene('salade')} alt="" width="560" height="640" decoding="async" data-par-fond />
+                <label class="vue__titre" for="par-surface">Sur quelle surface ?</label>
                 <output class="surface__ha" for="par-surface"><b data-par-ha>12</b> ha</output>
-                <input id="par-surface" type="range" min="0" max="100" value="36" step="1" data-par-surface aria-valuetext="12 hectares" />
-                <p class="surface__bornes" aria-hidden="true"><span>1 ha</span><span>1 000 ha</span></p>
+                <p class="surface__repere" data-par-repere>Environ 17 terrains de foot</p>
+                <div class="regle">
+                  <input id="par-surface" type="range" min="0" max="100" value="36" step="1" data-par-surface aria-valuetext="12 hectares" />
+                </div>
               </div>
-              <fieldset class="vue__plein">
-                <legend class="vue__titre vue__titre--petit">Ce qui compte le plus</legend>
-                <div class="buts">
+              <div class="feuille">
+                <fieldset class="buts">
+                  <legend class="vue__titre vue__titre--petit">Ce qui compte le plus</legend>
                   {
                     buts.map(([v, l, ico]) => (
-                      <label class="but">
+                      <label class="ligne">
                         <input type="radio" name="par-priorite" value={v} checked={v === 'penibilite'} />
-                        <span><Icone nom={ico} /> {l}</span>
+                        <span><i class="rond"><Icone nom={ico} /></i> {l} <i class="coche"><Icone nom="oui" /></i></span>
                       </label>
                     ))
                   }
-                </div>
-              </fieldset>
-              <button type="button" class="app__go" data-par-aller="3">Voir ma proposition <Icone nom="fleche" /></button>
+                </fieldset>
+                <button type="button" class="app__go" data-par-aller="3">Voir ma proposition <Icone nom="fleche" /></button>
+              </div>
             </div>
 
             <!-- 4. Proposition -->
             <div class="vue" data-par-vue="3">
-              <p class="vue__titre" data-par-recap>Pour 12 ha de maraîchage</p>
-              <div class="choix" data-par-choix aria-live="polite">
-                {
-                  depart.map((t, i) => (
-                    <button type="button" class="tech" data-tech={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                      <img src={scene(t.id)} alt="" width="960" height="720" loading="lazy" decoding="async" />
-                      <span class="tech__nom">{t.nom}</span>
-                      <span class="tech__cout" aria-label={`Investissement ${['faible', 'moyen', 'élevé'][t.cout - 1]}`}>
-                        {[1, 2, 3].map((n) => <i class:list={{ on: n <= t.cout }}>€</i>)}
-                      </span>
-                      <span class="tech__raisons">
-                        {t.raisons.map((r) => <span class:list={{ ok: r.ok }}>{r.texte}</span>)}
-                      </span>
-                    </button>
-                  ))
-                }
+              <div class="decor">
+                <img src={scene(depart[0].id)} alt="" width="960" height="720" loading="lazy" decoding="async" data-par-vedette />
+                <button type="button" class="recap" data-par-aller="2">
+                  <span data-par-recap>Pour 12 ha de maraîchage</span> <Icone nom="modifier" /><span class="sr-only">Modifier</span>
+                </button>
               </div>
-              <button type="button" class="app__go" data-par-aller="4">Voir ce que ça change <Icone nom="fleche" /></button>
+              <div class="feuille" aria-live="polite">
+                <div class="vedette">
+                  <p class="vue__titre" data-par-titre>{depart[0].nom}</p>
+                  <p class="cout" data-par-jauge={depart[0].cout}><i>€</i><i>€</i><i>€</i> <span>Investissement <b data-par-niveau>élevé</b></span></p>
+                  <ul role="list" class="raisons" data-par-raisons>
+                    {depart[0].raisons.map((r) => <li class:list={{ ok: r.ok }}>{r.texte}</li>)}
+                  </ul>
+                </div>
+                <div class="choix" data-par-choix role="group" aria-label="Équipements proposés">
+                  {
+                    depart.map((t, i) => (
+                      <button type="button" class="tech" data-tech={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                        <img src={scene(t.id)} alt="" width="960" height="720" loading="lazy" decoding="async" />
+                        <span>{t.nom}</span>
+                      </button>
+                    ))
+                  }
+                </div>
+                <button type="button" class="app__go" data-par-aller="4">Voir ce que ça change <Icone nom="fleche" /></button>
+              </div>
             </div>
 
             <!-- 5. Comprendre -->
             <div class="vue" data-par-vue="4">
-              <div class="fiche">
-                <div class="fiche__image" data-par-image data-tech-image={depart[0].id}>
-                  <img src={scene(depart[0].id)} alt="" width="960" height="720" decoding="async" data-par-photo />
-                  <div class="oeil" data-par-oeil hidden>
-                    <img alt="" width="960" height="720" decoding="async" />
-                    <svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-                    <p>Vu par la caméra</p>
-                  </div>
-                  <p class="fiche__cout">Investissement <strong data-par-cout>élevé</strong></p>
-                </div>
-                <div>
-                  <p class="vue__titre" data-par-nom>{depart[0].nom}</p>
-                  <p class="fiche__quoi" data-par-quoi>{depart[0].quoi}</p>
+              <div class="decor decor--fiche" data-par-image data-tech-image={depart[0].id}>
+                <img src={scene(depart[0].id)} alt="" width="960" height="720" decoding="async" data-par-photo />
+                <div class="oeil" data-par-oeil hidden>
+                  <img alt="" width="960" height="720" decoding="async" />
+                  <svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+                  <p>Vu par la caméra</p>
                 </div>
               </div>
-              <fieldset class="bascule">
-                <legend class="sr-only">Comparer le champ</legend>
-                <label><input type="radio" name="par-avec" value="sans" checked /><span>Sans</span></label>
-                <label><input type="radio" name="par-avec" value="avec" /><span>Avec</span></label>
-              </fieldset>
-              <p class="fiche__effet" data-par-effet aria-live="polite">{depart[0].sans}</p>
-              <p class="fiche__reste">
-                <Icone nom="main" />
-                <span><strong>Ce qui reste entre vos mains</strong> <span data-par-reste>{depart[0].reste}</span></span>
-              </p>
-              <button type="button" class="app__go" data-par-aller="5">Décider <Icone nom="fleche" /></button>
+              <div class="feuille feuille--fiche">
+                <fieldset class="bascule">
+                  <legend class="sr-only">Comparer le champ</legend>
+                  <label><input type="radio" name="par-avec" value="sans" checked /><span>Sans</span></label>
+                  <label><input type="radio" name="par-avec" value="avec" /><span>Avec</span></label>
+                </fieldset>
+                <div class="fiche">
+                  <p class="fiche__nom" data-par-nom>{depart[0].nom}</p>
+                  <p class="fiche__effet" data-par-effet aria-live="polite">{depart[0].sans}</p>
+                </div>
+                <p class="fiche__reste">
+                  <i class="rond"><Icone nom="main" /></i>
+                  <span>Ce qui reste entre vos mains <strong data-par-reste>{depart[0].reste}</strong></span>
+                </p>
+                <button type="button" class="app__go" data-par-aller="5">Décider <Icone nom="fleche" /></button>
+              </div>
             </div>
 
             <!-- 6. Décider -->
             <div class="vue" data-par-vue="5">
-              <p class="vue__titre">Et maintenant ?</p>
-              <div class="decisions">
-                {
-                  decisions.map(([v, t, d, ico]) => (
-                    <button type="button" class="decision" data-par-decision={v} aria-pressed="false">
-                      <Icone nom={ico} />
-                      <span>
-                        <strong>{t}</strong>
-                        {d}
-                      </span>
-                    </button>
-                  ))
-                }
+              <div class="decor decor--decider">
+                <img src={scene(depart[0].id)} alt="" width="960" height="720" loading="lazy" decoding="async" data-par-rappel />
+                <p class="vue__geant">Et maintenant&nbsp;?</p>
               </div>
-              <p class="vue__bilan" data-par-bilan aria-live="polite">Aucune de ces réponses n’engage un achat.</p>
-              <button type="button" class="app__second" data-par-aller="1"><Icone nom="retour" /> Changer mes réponses</button>
+              <div class="feuille">
+                <div class="decisions">
+                  {
+                    decisions.map(([v, t, d, ico]) => (
+                      <button type="button" class="ligne decision" data-par-decision={v} aria-pressed="false">
+                        <span>
+                          <i class="rond"><Icone nom={ico} /></i>
+                          <span class="decision__texte"><strong>{t}</strong> {d}</span>
+                          <i class="coche"><Icone nom="oui" /></i>
+                        </span>
+                      </button>
+                    ))
+                  }
+                </div>
+                <p class="vue__bilan" data-par-bilan aria-live="polite">Aucune de ces réponses n’engage un achat.</p>
+                <button type="button" class="app__second" data-par-aller="1"><Icone nom="retour" /> Changer mes réponses</button>
+              </div>
             </div>
 
             <!-- Recherche -->
@@ -406,78 +432,196 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     inset: 0;
     display: flex;
     flex-direction: column;
-    gap: calc(14 * var(--u));
-    padding: calc(24 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));
     background: var(--clair);
+  }
+
+  /* Le décor : l'image bord à bord, le titre posé dessus. */
+  .decor {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-bottom: calc(-26 * var(--u));
+    padding: calc(70 * var(--u)) calc(20 * var(--u)) calc(44 * var(--u));
+    overflow: hidden;
+    background: #2f2219;
+    color: #fff;
+  }
+
+  .decor > img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .decor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(9 26 24 / 0.82), rgb(9 26 24 / 0.12) 46%, rgb(9 26 24 / 0) 60%);
+  }
+
+  /* La feuille : tout ce qui se touche, à portée de pouce. */
+  .feuille {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    padding: calc(20 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(26 * var(--u)) calc(26 * var(--u)) 0 0;
+    background: var(--clair);
+    box-shadow: 0 calc(-10 * var(--u)) calc(30 * var(--u)) rgb(9 26 24 / 0.28);
   }
 
   .vue__titre {
     padding: 0;
     font-size: calc(27 * var(--u));
     font-weight: 650;
-    font-stretch: 86%;
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    font-stretch: 84%;
+    line-height: 1.02;
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
 
   .vue__titre--petit {
-    font-size: calc(19 * var(--u));
-    letter-spacing: -0.015em;
+    margin-bottom: calc(10 * var(--u));
+    font-size: calc(20 * var(--u));
+    letter-spacing: -0.018em;
   }
 
-  .vue__plein {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: calc(12 * var(--u));
-    min-height: 0;
+  .vue__geant {
+    font-size: calc(62 * var(--u));
+    font-weight: 660;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .app fieldset {
+    min-width: 0;
     padding: 0;
     margin: 0;
     border: 0;
   }
 
-  .vue__plein legend {
-    margin-bottom: calc(14 * var(--u));
+  .app i {
+    font-style: normal;
   }
 
+  /* Progression et retour, au même endroit sur tous les écrans */
+  .barre {
+    position: absolute;
+    inset: calc(14 * var(--u)) calc(16 * var(--u)) auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    transition: opacity var(--dur-2);
+  }
+
+  .barre[inert] {
+    opacity: 0;
+  }
+
+  .barre button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+    border-radius: 50%;
+    background: var(--clair);
+    box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgb(9 26 24 / 0.28);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .barre ol {
+    display: flex;
+    flex: 1;
+    gap: calc(5 * var(--u));
+  }
+
+  .barre li {
+    position: relative;
+    flex: 1;
+    height: calc(5 * var(--u));
+    overflow: hidden;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 0.42);
+  }
+
+  .barre li::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--soleil);
+    transform: translateX(-101%);
+    transition: transform 520ms var(--ease-out);
+  }
+
+  .barre li:global(.fait)::after {
+    transform: none;
+  }
+
+  /* Boutons */
   .app__go {
     display: flex;
     align-items: center;
     justify-content: space-between;
     min-height: calc(60 * var(--u));
-    margin-top: auto;
-    padding: calc(12 * var(--u)) calc(20 * var(--u));
-    border-radius: calc(18 * var(--u));
+    padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(24 * var(--u));
+    border-radius: 99px;
     background: var(--soleil);
-    font-size: calc(18 * var(--u));
+    box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) calc(-4 * var(--u)) rgb(150 104 0 / 0.5);
+    font-size: calc(19 * var(--u));
     font-weight: 650;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     text-align: left;
     transition:
       transform var(--dur-1) var(--ease-out),
       background var(--dur-1);
   }
 
+  .app__go :global(.ico) {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+    padding: calc(11 * var(--u));
+    border-radius: 50%;
+    background: var(--encre);
+    color: var(--soleil);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
   .app__second {
     display: flex;
     align-items: center;
-    gap: calc(10 * var(--u));
-    min-height: calc(48 * var(--u));
-    padding-inline: calc(6 * var(--u));
+    justify-content: center;
+    gap: calc(9 * var(--u));
+    min-height: calc(44 * var(--u));
     font-weight: 600;
-    text-align: left;
   }
 
   .app button:active,
-  .tuile:active,
-  .but:active {
+  .bande:active,
+  .ligne:active {
     transform: scale(0.98);
   }
 
   @media (hover: hover) {
     .app__go:hover {
       background: #ffd55e;
+    }
+
+    .app__go:hover :global(.ico) {
+      transform: translateX(calc(3 * var(--u)));
     }
 
     .app__second:hover {
@@ -487,97 +631,8 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     }
   }
 
-  /* Accueil */
-  .vue--accueil {
-    isolation: isolate;
-    background: #d9cdb8;
-  }
-
-  .app__marque {
-    display: flex;
-    align-items: center;
-    gap: calc(8 * var(--u));
-    font-weight: 650;
-  }
-
-  .accueil__fond {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 100%;
-  }
-
-  .vue--accueil .vue__sous {
-    font-weight: 550;
-    margin-bottom: auto;
-  }
-
-  .vue--accueil .app__second {
-    justify-content: center;
-    border-radius: calc(18 * var(--u));
-    background: var(--clair);
-  }
-
-  .vue__geant {
-    font-size: calc(62 * var(--u));
-    font-weight: 650;
-    font-stretch: 78%;
-    line-height: 0.92;
-    letter-spacing: -0.04em;
-  }
-
-  .vue__sous {
-    max-width: 24ch;
-    margin-bottom: calc(10 * var(--u));
-    font-size: calc(19 * var(--u));
-    line-height: 1.3;
-  }
-
-  .vue--accueil .app__go {
-    margin-top: 0;
-  }
-
-  /* Tuiles d'activité */
-  .tuiles {
-    display: grid;
-    flex: 1;
-    grid-template: 1fr 1fr / 1fr 1fr;
-    gap: calc(10 * var(--u));
-    min-height: 0;
-  }
-
-  .tuile {
-    position: relative;
-    overflow: hidden;
-    border-radius: calc(18 * var(--u));
-    background: #173f40;
-    cursor: pointer;
-    transition: transform var(--dur-1) var(--ease-out);
-  }
-
-  .tuile img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-3) var(--ease-out);
-  }
-
-  .tuile span {
-    position: absolute;
-    inset: auto calc(7 * var(--u)) calc(7 * var(--u));
-    padding: calc(7 * var(--u)) calc(11 * var(--u));
-    border-radius: calc(12 * var(--u));
-    background: var(--clair);
-    font-weight: 650;
-  }
-
-  .tuile input,
-  .but input,
+  .bande input,
+  .ligne input,
   .bascule input {
     position: absolute;
     opacity: 0;
@@ -588,341 +643,568 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     cursor: pointer;
   }
 
-  .tuile:has(input:checked) {
-    box-shadow:
-      0 0 0 calc(3 * var(--u)) var(--clair),
-      0 0 0 calc(7 * var(--u)) var(--encre);
+  .bande:has(input:focus-visible) {
+    outline: 3px solid var(--soleil);
+    outline-offset: -5px;
   }
 
-  .tuile:has(input:checked) img {
-    transform: scale(1.16);
-  }
-
-  .tuile input:checked ~ span {
-    background: var(--soleil);
-  }
-
-  .tuile:has(input:focus-visible),
-  .but input:focus-visible + span,
+  .ligne input:focus-visible + span,
   .bascule input:focus-visible + span {
     outline: 3px solid var(--encre);
     outline-offset: 3px;
   }
 
-  /* Surface */
-  .surface {
+  /* Repères partagés : un rond porte l'icône, une coche dit « choisi ». */
+  .rond,
+  .coche {
     display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
   }
 
-  .surface__ha {
-    font-size: calc(32 * var(--u));
-    font-weight: 600;
-    font-stretch: 80%;
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-
-  .surface__ha b {
-    font-size: calc(92 * var(--u));
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.05em;
-  }
-
-  .surface input {
-    appearance: none;
-    width: 100%;
-    height: calc(48 * var(--u));
-    margin: 0;
-    background: none;
-    cursor: grab;
-  }
-
-  .surface input::-webkit-slider-runnable-track {
-    height: calc(12 * var(--u));
-    border-radius: 99px;
-    background: linear-gradient(90deg, var(--encre) var(--p, 36%), #cfdccb var(--p, 36%));
-  }
-
-  .surface input::-moz-range-track {
-    height: calc(12 * var(--u));
-    border-radius: 99px;
-    background: linear-gradient(90deg, var(--encre) var(--p, 36%), #cfdccb var(--p, 36%));
-  }
-
-  .surface input::-webkit-slider-thumb {
-    appearance: none;
+  .rond {
     width: calc(40 * var(--u));
     height: calc(40 * var(--u));
-    margin-top: calc(-14 * var(--u));
-    border: calc(5 * var(--u)) solid var(--encre);
-    border-radius: 50%;
-    background: var(--soleil);
-  }
-
-  .surface input::-moz-range-thumb {
-    width: calc(30 * var(--u));
-    height: calc(30 * var(--u));
-    border: calc(5 * var(--u)) solid var(--encre);
-    border-radius: 50%;
-    background: var(--soleil);
-  }
-
-  .surface__bornes {
-    display: flex;
-    justify-content: space-between;
-    font-size: calc(14 * var(--u));
-    color: var(--encre-2);
-  }
-
-  .buts {
-    display: grid;
-    flex: 1;
-    grid-auto-rows: minmax(0, 1fr);
-    min-height: 0;
-    gap: calc(8 * var(--u));
-  }
-
-  .but {
-    position: relative;
-    cursor: pointer;
-  }
-
-  .but span {
-    display: flex;
-    align-items: center;
-    gap: calc(12 * var(--u));
-    height: 100%;
-    padding: calc(6 * var(--u)) calc(14 * var(--u));
-    border-radius: calc(14 * var(--u));
-    background: #e6efd8;
-    font-weight: 600;
+    background: var(--pousse);
     transition: background var(--dur-1);
   }
 
-  .but input:checked + span {
-    background: var(--encre);
-    color: var(--clair);
+  .rond :global(.ico) {
+    width: calc(23 * var(--u));
+    height: calc(23 * var(--u));
   }
 
-  /* Proposition */
-  .choix {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: calc(8 * var(--u));
-    min-height: 0;
+  .coche {
+    width: calc(26 * var(--u));
+    height: calc(26 * var(--u));
+    background: var(--soleil);
+    color: var(--encre);
+    transform: scale(0);
+    transition: transform var(--dur-2) var(--ease-out);
   }
 
-  .choix :global(.tech) {
-    display: grid;
-    grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr) auto;
-    gap: 0 calc(12 * var(--u));
-    align-items: center;
-    padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u));
-    border-radius: calc(16 * var(--u));
-    background: #e6efd8;
+  .coche :global(.ico) {
+    width: calc(17 * var(--u));
+    height: calc(17 * var(--u));
+    stroke-width: 3;
+  }
+
+  /* Une réponse : la même ligne pour la priorité et pour la décision */
+  .ligne {
+    position: relative;
+    display: block;
+    width: 100%;
     text-align: left;
+    cursor: pointer;
     transition: transform var(--dur-1) var(--ease-out);
   }
 
-  .choix :global(.tech img) {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: calc(12 * var(--u));
-  }
-
-  .choix :global(.tech__nom) {
-    font-weight: 650;
-    line-height: 1.12;
-  }
-
-  .choix :global(.tech__cout) {
+  .ligne > span {
     display: flex;
-    gap: 0.08em;
-    font-weight: 700;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    min-height: calc(54 * var(--u));
+    padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)) calc(7 * var(--u));
+    border-radius: calc(27 * var(--u));
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #cbd9c3;
+    font-size: calc(17 * var(--u));
+    font-weight: 600;
+    transition:
+      background var(--dur-1),
+      color var(--dur-1),
+      box-shadow var(--dur-1);
   }
 
-  .choix :global(.tech__cout i) {
-    font-style: normal;
-    opacity: 0.28;
+  .ligne .coche {
+    margin-left: auto;
   }
 
-  .choix :global(.tech__cout i.on) {
-    opacity: 1;
-  }
-
-  .choix :global(.tech__raisons) {
-    display: none;
-  }
-
-  .choix :global(.tech[aria-pressed='true']) {
-    flex: 1;
-    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
-    min-height: 0;
-    gap: calc(8 * var(--u)) calc(12 * var(--u));
-    padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+  .ligne input:checked + span,
+  .decision[aria-pressed='true'] > span {
     background: var(--encre);
-    color: var(--clair);
+    box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) calc(-8 * var(--u)) rgb(9 26 24 / 0.6);
+    color: #fff;
   }
 
-  .choix :global(.tech[aria-pressed='true'] img) {
-    grid-column: 1 / -1;
-    aspect-ratio: auto;
-    height: 100%;
-    min-height: 0;
-    border-radius: calc(11 * var(--u));
-  }
-
-  .choix :global(.tech[aria-pressed='true'] .tech__nom) {
-    padding-left: calc(8 * var(--u));
-    font-size: calc(21 * var(--u));
-    font-stretch: 88%;
-    letter-spacing: -0.015em;
-  }
-
-  .choix :global(.tech[aria-pressed='true'] .tech__cout) {
-    padding-right: calc(8 * var(--u));
-    font-size: calc(19 * var(--u));
+  .ligne input:checked + span .rond,
+  .decision[aria-pressed='true'] .rond {
+    background: #2b4d4c;
     color: var(--soleil);
   }
 
-  .choix :global(.tech[aria-pressed='true'] .tech__raisons) {
+  .ligne input:checked + span .coche,
+  .decision[aria-pressed='true'] .coche,
+  .bande input:checked ~ .coche {
+    transform: none;
+  }
+
+  /* 1. Accueil */
+  .vue--accueil .decor {
+    padding-top: calc(26 * var(--u));
+    background: #cfd8dc;
+    color: var(--encre);
+  }
+
+  .vue--accueil .decor > img {
+    object-position: 50% 40%;
+  }
+
+  .vue--accueil .decor::before {
+    content: none;
+  }
+
+  .app__marque {
+    margin-bottom: calc(14 * var(--u));
+    font-weight: 650;
+  }
+
+  .vue--accueil .vue__geant {
+    font-size: calc(68 * var(--u));
+  }
+
+  .annonce {
     display: grid;
-    grid-column: 1 / -1;
-    gap: calc(4 * var(--u));
-    padding-inline: calc(8 * var(--u));
-    font-size: calc(15 * var(--u));
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: calc(4 * var(--u));
   }
 
-  .choix :global(.tech__raisons span) {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
+  .annonce li {
+    display: grid;
+    justify-items: center;
+    gap: calc(6 * var(--u));
+    font-size: calc(14.5 * var(--u));
+    font-weight: 600;
+    text-align: center;
   }
 
-  .choix :global(.tech__raisons span::before) {
-    content: '';
-    flex: none;
-    width: 0.7em;
-    height: 0.7em;
-    border: 2px solid var(--soleil);
+  .annonce :global(.ico) {
+    width: calc(46 * var(--u));
+    height: calc(46 * var(--u));
+    padding: calc(10 * var(--u));
     border-radius: 50%;
+    background: var(--pousse);
   }
 
-  .choix :global(.tech__raisons span.ok::before) {
-    background: var(--soleil);
+  .vue--accueil .feuille {
+    padding-bottom: calc(8 * var(--u));
+    gap: calc(12 * var(--u));
   }
 
-  /* Comprendre */
-  .fiche {
-    display: grid;
-    flex: 1 1 calc(210 * var(--u));
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: calc(14 * var(--u));
+  .vue--accueil .app__second {
+    margin-top: calc(-6 * var(--u));
+  }
+
+  /* 2. Activité */
+  .vue--activite {
+    background: var(--encre);
+    color: #fff;
+    --focus: #ffc629;
+  }
+
+  .bandes {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
     min-height: 0;
   }
 
-  .fiche__image {
+  .bandes legend {
+    float: left;
+    padding: calc(74 * var(--u)) calc(20 * var(--u)) calc(16 * var(--u));
+  }
+
+  .bande {
     position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: end;
     min-height: 0;
     overflow: hidden;
-    border-radius: calc(16 * var(--u));
-    background: #2f2219;
+    padding: calc(12 * var(--u)) calc(20 * var(--u));
+    background: #173f40;
+    cursor: pointer;
+    transition: flex-grow 520ms var(--ease-out);
   }
 
-  .fiche__image img {
+  .bande img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 72%;
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .bande::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(9 26 24 / 0.78), rgb(9 26 24 / 0.3) 70%);
+    transition: opacity var(--dur-3);
+  }
+
+  .bande span,
+  .bande .coche {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bande span {
+    font-size: calc(26 * var(--u));
+    font-weight: 650;
+    font-stretch: 84%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-shadow: 0 1px calc(10 * var(--u)) rgb(9 26 24 / 0.7);
+    transform-origin: 0 100%;
+    transition: transform 520ms var(--ease-out);
+  }
+
+  .bande .coche {
+    width: calc(38 * var(--u));
+    height: calc(38 * var(--u));
+    margin-left: auto;
+  }
+
+  .bande .coche :global(.ico) {
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+
+  .bande:has(input:checked) {
+    flex-grow: 3;
+  }
+
+  .bande:has(input:checked)::after {
+    opacity: 0.55;
+  }
+
+  .bande:has(input:checked) img {
+    transform: scale(1.07);
+  }
+
+  .bande:has(input:checked) span {
+    transform: scale(1.6);
+  }
+
+  .vue--activite > .app__go {
+    margin: calc(14 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+    color: var(--encre);
+    box-shadow: none;
+  }
+
+  /* 3. Surface */
+  .decor--surface {
+    justify-content: end;
+    padding-bottom: calc(38 * var(--u));
+  }
+
+  .decor--surface::before {
+    background: linear-gradient(rgb(9 26 24 / 0.7), rgb(9 26 24 / 0.32) 40%, rgb(9 26 24 / 0.6));
+  }
+
+  .decor--surface > img {
+    transform: scale(var(--recul, 1.7));
+    transform-origin: 50% 82%;
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .decor--surface .vue__titre {
+    margin-bottom: auto;
+  }
+
+  .surface__ha {
+    font-size: calc(38 * var(--u));
+    font-weight: 600;
+    font-stretch: 80%;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+  }
+
+  .surface__ha b {
+    font-size: calc(108 * var(--u));
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+  }
+
+  .surface__repere {
+    margin-top: calc(6 * var(--u));
+    font-weight: 550;
+  }
+
+  /* Une règle graduée : on mesure, on ne remplit pas une jauge. */
+  .regle {
+    margin-inline: calc(-4 * var(--u));
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.85) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 30)) 50% 100% / calc(100% - 40 * var(--u)) calc(9 * var(--u)) no-repeat;
+  }
+
+  .regle input {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: calc(56 * var(--u));
+    margin: 0;
+    background: none;
+    cursor: grab;
+  }
+
+  .regle input:active {
+    cursor: grabbing;
+  }
+
+  .regle input::-webkit-slider-runnable-track {
+    height: calc(8 * var(--u));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--soleil) var(--p, 36%), rgb(255 255 255 / 0.5) var(--p, 36%));
+  }
+
+  .regle input::-moz-range-track {
+    height: calc(8 * var(--u));
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--soleil) var(--p, 36%), rgb(255 255 255 / 0.5) var(--p, 36%));
+  }
+
+  .regle input::-webkit-slider-thumb {
+    appearance: none;
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    margin-top: calc(-16 * var(--u));
+    border: calc(11 * var(--u)) solid #fff;
+    border-radius: 50%;
+    background: var(--encre);
+    box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(9 26 24 / 0.5);
+  }
+
+  .regle input::-moz-range-thumb {
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+    border: calc(11 * var(--u)) solid #fff;
+    border-radius: 50%;
+    background: var(--encre);
+    box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(9 26 24 / 0.5);
+  }
+
+  .regle input:focus-visible {
+    outline: 3px solid var(--soleil);
+    border-radius: calc(16 * var(--u));
+  }
+
+  /* Écran court : le chiffre se resserre, rien ne passe sous la barre. */
+  @container (min-aspect-ratio: 0.54) {
+    .decor--surface {
+      padding-block: calc(64 * var(--u)) calc(34 * var(--u));
+    }
+
+    .surface__ha b {
+      font-size: calc(80 * var(--u));
+    }
+
+    .regle input {
+      height: calc(50 * var(--u));
+    }
+
+    .buts .ligne > span {
+      min-height: calc(50 * var(--u));
+    }
+  }
+
+  .buts,
+  .decisions {
+    display: grid;
+    gap: calc(7 * var(--u));
+  }
+
+  /* 4. Proposition */
+  .recap {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: calc(8 * var(--u));
+    min-height: calc(44 * var(--u));
+    padding-inline: calc(17 * var(--u)) calc(15 * var(--u));
+    border-radius: 99px;
+    background: var(--clair);
+    color: var(--encre);
+    font-size: calc(15 * var(--u));
+    font-weight: 600;
+    box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgb(9 26 24 / 0.28);
+  }
+
+  .recap :global(.ico) {
+    width: calc(17 * var(--u));
+    height: calc(17 * var(--u));
+  }
+
+  .cout {
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+    margin-top: calc(9 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+
+  .cout i {
+    display: grid;
+    place-items: center;
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #a9bba6;
+    color: #566a58;
+    font-size: calc(13 * var(--u));
+    font-weight: 700;
+  }
+
+  .cout i:first-child,
+  .cout[data-par-jauge='2'] i:nth-child(2),
+  .cout[data-par-jauge='3'] i {
+    background: var(--soleil);
+    box-shadow: none;
+    color: var(--encre);
+  }
+
+  .cout span {
+    margin-left: calc(6 * var(--u));
+  }
+
+  .raisons {
+    display: grid;
+    gap: calc(5 * var(--u));
+    margin-top: calc(12 * var(--u));
+    font-size: calc(16 * var(--u));
+    font-weight: 550;
+  }
+
+  .raisons :global(li) {
+    display: flex;
+    align-items: center;
+    gap: calc(9 * var(--u));
+  }
+
+  .raisons :global(li::before) {
+    content: '';
+    flex: none;
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+    border-radius: 50%;
+    background: #f3d9cd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a2c14' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6v7M12 17.600v.1'/%3E%3C/svg%3E") center / 74% no-repeat;
+  }
+
+  .raisons :global(li.ok::before) {
+    background: #2f7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.500 4 4L18 8'/%3E%3C/svg%3E") center / 74% no-repeat;
+  }
+
+  .choix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(8 * var(--u));
+  }
+
+  .choix :global(.tech) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--u));
+    font-size: calc(13.5 * var(--u));
+    font-weight: 600;
+    line-height: 1.12;
+    text-align: left;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .choix :global(.tech span) {
+    min-height: 2.24em;
+  }
+
+  .choix :global(.tech img) {
+    width: 100%;
+    height: calc(62 * var(--u));
+    object-fit: cover;
+    border-radius: calc(14 * var(--u));
+    transition: box-shadow var(--dur-1);
+  }
+
+  .choix :global(.tech[aria-pressed='true'] img) {
+    box-shadow:
+      0 0 0 calc(2.5 * var(--u)) var(--clair),
+      0 0 0 calc(5.5 * var(--u)) var(--encre);
+  }
+
+  /* 5. Comprendre */
+  .decor--fiche::before {
+    z-index: 1;
+    background: linear-gradient(rgb(9 26 24 / 0.86), rgb(9 26 24 / 0.7) 15%, rgb(9 26 24 / 0) 34%);
+    pointer-events: none;
   }
 
   /* L'œil de la machine : l'image s'ouvre comme un diaphragme. */
   .oeil {
     position: absolute;
     inset: 0;
-    clip-path: circle(0% at 62% 40%);
-    transition: clip-path 700ms var(--ease-out);
+    clip-path: circle(0% at 50% 100%);
+    transition: clip-path 800ms var(--ease-out);
   }
 
   .oeil:global(.est-ouvert) {
-    clip-path: circle(100% at 62% 40%);
+    clip-path: circle(150% at 50% 100%);
   }
 
+  .oeil img,
   .oeil svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  .oeil p,
-  .fiche__cout {
-    position: absolute;
-    left: calc(8 * var(--u));
-    padding: calc(4 * var(--u)) calc(9 * var(--u));
-    border-radius: calc(8 * var(--u));
-    background: var(--encre);
-    color: var(--clair);
-    font-size: calc(14 * var(--u));
-    font-weight: 600;
+    object-fit: cover;
   }
 
   .oeil p {
-    top: calc(8 * var(--u));
+    position: absolute;
+    bottom: calc(72 * var(--u));
+    left: calc(16 * var(--u));
+    padding: calc(6 * var(--u)) calc(13 * var(--u));
+    border-radius: 99px;
     background: var(--soleil);
     color: var(--encre);
+    font-size: calc(15 * var(--u));
+    font-weight: 600;
   }
 
-  .fiche__cout {
-    bottom: calc(8 * var(--u));
-    font-weight: 500;
+  .feuille--fiche {
+    padding-top: 0;
   }
 
-  .fiche__reste {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: calc(12 * var(--u));
-    align-items: center;
-    min-height: calc(66 * var(--u));
-    padding: calc(10 * var(--u)) calc(14 * var(--u));
-    border-radius: calc(16 * var(--u));
-    background: var(--pousse);
-    font-size: calc(16 * var(--u));
-    line-height: 1.25;
-  }
-
-  .fiche__reste :global(.ico) {
-    width: calc(30 * var(--u));
-    height: calc(30 * var(--u));
-  }
-
-  .fiche__reste strong {
-    display: block;
-    font-size: calc(14 * var(--u));
-    font-weight: 650;
-  }
-
-  .fiche__reste + .app__go {
-    margin-top: 0;
-  }
-
-  .fiche__quoi {
-    margin-top: calc(5 * var(--u));
-    color: var(--encre-2);
-  }
-
+  /* La bascule chevauche l'image : elle agit sur elle. */
   .bascule {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    padding: calc(5 * var(--u));
-    margin: 0;
-    border: 0;
-    border-radius: calc(18 * var(--u));
-    background: #dbe6cf;
+    margin-top: calc(-31 * var(--u)) !important;
+    padding: calc(5 * var(--u)) !important;
+    border-radius: 99px;
+    background: var(--encre);
+    box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) calc(-4 * var(--u)) rgb(9 26 24 / 0.55);
+    color: #fff;
+  }
+
+  .bascule::before {
+    content: '';
+    position: absolute;
+    inset: calc(5 * var(--u)) 50% calc(5 * var(--u)) calc(5 * var(--u));
+    border-radius: 99px;
+    background: #fff;
+    transition:
+      transform 360ms var(--ease-out),
+      background 360ms;
+  }
+
+  .bascule:has(input[value='avec']:checked)::before {
+    background: var(--soleil);
+    transform: translateX(100%);
   }
 
   .bascule label {
@@ -930,77 +1212,132 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
   }
 
   .bascule span {
+    position: relative;
     display: grid;
     place-items: center;
-    min-height: calc(50 * var(--u));
-    border-radius: calc(14 * var(--u));
-    font-size: calc(19 * var(--u));
+    min-height: calc(52 * var(--u));
+    border-radius: 99px;
+    font-size: calc(20 * var(--u));
     font-weight: 650;
-    transition: background var(--dur-2) var(--ease-out);
+    transition: color var(--dur-2);
   }
 
   .bascule input:checked + span {
-    background: var(--encre);
-    color: var(--clair);
-  }
-
-  .bascule input[value='avec']:checked + span {
-    background: var(--soleil);
     color: var(--encre);
   }
 
+  .fiche {
+    min-height: calc(106 * var(--u));
+    padding-inline: calc(4 * var(--u));
+  }
+
+  .fiche__nom {
+    margin-bottom: calc(5 * var(--u));
+    color: var(--encre-2);
+    font-weight: 600;
+  }
+
   .fiche__effet {
-    min-height: 2.65em;
-    font-size: calc(16.5 * var(--u));
-    font-weight: 500;
+    font-size: calc(24 * var(--u));
+    font-weight: 620;
+    font-stretch: 86%;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
-  /* Décider */
-  .decisions {
-    display: grid;
-    flex: 1;
-    grid-auto-rows: 1fr;
-    min-height: 0;
-    gap: calc(8 * var(--u));
-  }
-
-  .decision {
+  .fiche__reste {
     display: flex;
     align-items: center;
-    gap: calc(14 * var(--u));
-    min-height: calc(86 * var(--u));
-    padding: calc(10 * var(--u)) calc(16 * var(--u));
-    border-radius: calc(18 * var(--u));
-    background: #e6efd8;
-    font-size: calc(15 * var(--u));
-    text-align: left;
-    transition:
-      background var(--dur-1),
-      transform var(--dur-1) var(--ease-out);
+    gap: calc(13 * var(--u));
+    padding: calc(12 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(22 * var(--u));
+    background: var(--pousse);
+    font-size: calc(14.5 * var(--u));
+    line-height: 1.24;
   }
 
-  .decision :global(.ico) {
-    width: calc(30 * var(--u));
-    height: calc(30 * var(--u));
+  .fiche__reste .rond {
+    width: calc(46 * var(--u));
+    height: calc(46 * var(--u));
+    background: var(--encre);
+    color: var(--soleil);
+  }
+
+  .fiche__reste .rond :global(.ico) {
+    width: calc(27 * var(--u));
+    height: calc(27 * var(--u));
+  }
+
+  .fiche__reste strong {
+    display: block;
+    font-size: calc(17 * var(--u));
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  /* 6. Décider */
+  .decor--decider {
+    justify-content: end;
+  }
+
+  .decor--decider .vue__geant {
+    font-size: calc(54 * var(--u));
+  }
+
+  .decor--decider::before {
+    background: linear-gradient(rgb(9 26 24 / 0.5), rgb(9 26 24 / 0.12) 35%, rgb(9 26 24 / 0.82));
+  }
+
+  .decision > span {
+    min-height: calc(66 * var(--u));
+    border-radius: calc(33 * var(--u));
+    font-size: calc(14.5 * var(--u));
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .decision .rond {
+    width: calc(50 * var(--u));
+    height: calc(50 * var(--u));
+  }
+
+  .decision__texte {
+    text-wrap: balance;
   }
 
   .decision strong {
     display: block;
-    font-size: calc(20 * var(--u));
+    font-size: calc(19 * var(--u));
+    font-weight: 650;
     letter-spacing: -0.015em;
   }
 
-  .decision[aria-pressed='true'] {
-    background: var(--soleil);
-  }
-
   .vue__bilan {
+    display: grid;
+    align-content: center;
     min-height: 2.7em;
-    font-weight: 500;
+    font-size: calc(15 * var(--u));
+    font-weight: 550;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .vue__bilan + .app__second {
-    margin-top: auto;
+    margin-block: calc(-8 * var(--u)) calc(-8 * var(--u));
+  }
+
+  /* L'image arrive avec un léger recul, l'écran se pose. */
+  :global(.js) .vue:not(:global(.est-la)) .decor:not(.decor--surface) > img {
+    transform: scale(1.14);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app *,
+    .app *::before,
+    .app *::after {
+      transition: none !important;
+    }
   }
 
   /* Recherche */
@@ -1010,8 +1347,8 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: calc(10 * var(--u));
-    padding: calc(20 * var(--u)) calc(14 * var(--u)) 0;
+    gap: calc(14 * var(--u));
+    padding: calc(16 * var(--u)) calc(16 * var(--u)) 0;
     background: var(--clair);
   }
 
@@ -1019,9 +1356,12 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     display: flex;
     align-items: center;
     gap: calc(10 * var(--u));
-    padding-left: calc(14 * var(--u));
-    border-radius: calc(16 * var(--u));
-    background: #e1ebd2;
+    padding-left: calc(18 * var(--u));
+    border-radius: 99px;
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 calc(1.5 * var(--u)) #cbd9c3,
+      0 calc(6 * var(--u)) calc(16 * var(--u)) calc(-8 * var(--u)) rgb(9 26 24 / 0.3);
   }
 
   .recherche__barre input {
@@ -1052,39 +1392,38 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
   }
 
   .recherche ul {
+    display: grid;
     flex: 1;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: calc(16 * var(--u)) calc(10 * var(--u));
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: #8fb09a transparent;
-    padding-bottom: calc(14 * var(--u));
+    padding: calc(4 * var(--u)) 0 calc(18 * var(--u));
   }
 
   .recherche li button {
-    display: flex;
-    align-items: center;
-    gap: calc(12 * var(--u));
     width: 100%;
-    padding: calc(6 * var(--u));
-    border-radius: calc(14 * var(--u));
+    color: var(--encre-2);
     font-size: calc(14 * var(--u));
     text-align: left;
   }
 
-  .recherche li button:hover {
-    background: #e6efd8;
-  }
-
   .recherche li img {
-    width: calc(60 * var(--u));
-    height: calc(52 * var(--u));
+    width: 100%;
+    height: calc(104 * var(--u));
+    margin-bottom: calc(8 * var(--u));
     object-fit: cover;
-    border-radius: calc(12 * var(--u));
+    border-radius: calc(18 * var(--u));
   }
 
   .recherche li strong {
     display: block;
+    color: var(--encre);
     font-size: calc(16 * var(--u));
+    line-height: 1.12;
   }
 
   .recherche > p {
@@ -1239,51 +1578,14 @@ const depart = recommander('Maraîchage', 12, 'penibilite');
     :global(.js) .par__legende p {
       display: none;
     }
-
-    :global(.js) .par__etapes {
-      display: flex;
-      gap: 0.35rem;
-      margin-top: 0.4rem;
-    }
-
-    .par__etapes li {
-      flex: 1;
-    }
-
-    .par__etapes button {
-      position: relative;
-      width: 100%;
-      height: 1.75rem;
-    }
-
-    .par__etapes button::before {
-      content: '';
-      position: absolute;
-      inset: 50% 0 auto;
-      height: 4px;
-      border-radius: 4px;
-      background: var(--fg);
-      opacity: 0.35;
-    }
-
-    .par__etapes button[aria-current='step']::before {
-      background: #ffc629;
-      opacity: 1;
-    }
-
-    .par__etapes span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
   }
 
   /* Fenêtres basses : l'interface prend la place, le texte reste lisible. */
   @media (min-width: 900px) and (max-height: 720px) {
     :global(.js) .tel {
-      height: calc(100svh - 2rem);
+      align-self: end;
+      height: calc(100svh - 5.25rem);
+      margin-bottom: 0.75rem;
       aspect-ratio: 0.56;
     }
   }
