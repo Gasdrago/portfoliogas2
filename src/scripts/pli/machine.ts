@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { LETTRES, VOIES, type Voie } from './tri';
+import { deplier, EXEMPLE, LETTRES, QUI, type Plan, type Qui } from './deplier';
+import { creerFeuilles, V_H, V_W } from './feuilles';
 
 /**
  * Le centre de tri. Les lettres tombent en vrac (simulation enregistrée, voir
- * scripts/pli/chute.py), puis le défilement les fait passer une à une devant le
- * lecteur et tomber dans l'une des trois voies.
+ * scripts/pli/chute.py). L'une d'elles passe devant le lecteur : l'IA la lit, la
+ * déplie en démarche, puis chaque volet rejoint le bac de celui qui agit.
  */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const doux = (v: number, a: number, b: number) => {
@@ -22,8 +23,8 @@ const RAIL = { debut: -3.7, y: 1.62, z: 0.06 };
 const LECTEUR = -1.5;
 const SORTIES = [1.7, 4.1, 6.5];
 // Défilement : première lettre, dernière lettre, et vitesse le long du rail.
-const PREMIERE = 1.45;
-const DERNIERE = 5.35;
+const PREMIERE = 4.25;
+const DERNIERE = 5.6;
 const LEVEE = 0.12;
 const BLEU = '#0c2f8f';
 
@@ -35,14 +36,14 @@ const vue = (c: [number, number, number], o: [number, number, number]): Vue => (
   cible: new THREE.Vector3(...c),
   oeil: new THREE.Vector3(...o),
 });
-/** Une vue par étape : accueil, fourmilière, lecteur, trois voies, démonstration. */
+/** Une vue par étape : accueil, fourmilière, lecture, dépliage, anticipation, répartition, démonstration. */
 const VUES: Vue[] = [
   vue([-6.4, 0.5, 0.3], [0.5, 4.1, 7.4]),
   vue([-6.4, 0.3, 0.3], [-0.9, 3.6, 4.9]),
   vue([LECTEUR, 2.15, 0], [-2.0, 0.8, 8]),
-  vue([SORTIES[0], 1.25, 0.5], [-1.1, 1.7, 5.6]),
-  vue([SORTIES[1], 1.25, 0.5], [-1.1, 1.7, 5.6]),
-  vue([SORTIES[2], 1.25, 0.5], [-1.1, 1.7, 5.6]),
+  vue([-0.7, 1.9, 0], [-2.2, 1.1, 11.4]),
+  vue([-0.2, 1.8, 0], [-1.6, 1.5, 11.4]),
+  vue([SORTIES[1] + 0.45, 1.3, 0.5], [3.4, 4.9, 11.8]),
   vue([2.75, 1.25, 0.3], [10.6, 6, 12.8]),
 ];
 
@@ -125,7 +126,10 @@ const dos = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 
 export interface Machine {
   regler(s: number): void;
-  envoyer(texte: string, voie: Voie): Promise<void>;
+  /** Glisse une demande dans la machine ; la promesse aboutit quand le pli est déplié. */
+  ouvrir(plan: Plan): Promise<void>;
+  /** L'usager signe : chaque volet part vers celui qui agit. */
+  signer(): void;
   activer(actif: boolean): void;
 }
 
@@ -228,7 +232,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
 
   const BAC = { y: 0.52, z0: 0.62, z1: 2.02 };
   SORTIES.forEach((x, i) => {
-    const v = VOIES[i];
+    const v = QUI[i];
     const couleur = mat(v.couleur, 0.45);
     // Panneau de la voie
     bloc(1.5, 0.52, 0.08, couleur, x, 2.52, -0.24, 0.05);
@@ -293,28 +297,22 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     return g;
   };
   /** Le code-barres est imprimé par le lecteur : il n'existe qu'une fois la lettre passée. */
-  const materiauLettre = (map: THREE.Texture, instance: boolean) => {
+  const materiauLettre = (map: THREE.Texture) => {
     const m = new THREE.MeshStandardMaterial({ map, roughness: 0.72 });
-    const u = { uCouleur: { value: new THREE.Color(VOIES[0].couleur) } };
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\nattribute float aFace; varying float vFace, vMondeX, vGraine; varying vec2 vPlat; ${instance ? 'attribute vec4 aLettre; varying vec3 vVoie;' : ''}`)
+        .replace('#include <common>', `#include <common>\nattribute float aFace; varying float vFace, vMondeX, vGraine; varying vec2 vPlat; attribute vec4 aLettre; varying vec3 vQui;`)
         .replace(
           '#include <uv_vertex>',
           `#include <uv_vertex>
           vFace = aFace; vPlat = uv;
-          ${
-            instance
-              ? `float cel = aFace > 1.5 ? ${LETTRES.length}.0 : aLettre.x;
+          float cel = aFace > 1.5 ? ${LETTRES.length}.0 : aLettre.x;
           vMapUv = vec2((mod(cel, ${COL}.0) + uv.x) / ${COL}.0, 1.0 - (floor(cel / ${COL}.0) + 1.0 - uv.y) / ${LIG}.0);
-          vVoie = aLettre.yzw; vGraine = aLettre.x;
-          vMondeX = (modelMatrix * instanceMatrix * vec4(position, 1.0)).x;`
-              : `vGraine = 5.0; vMondeX = (modelMatrix * vec4(position, 1.0)).x;`
-          }`,
+          vQui = aLettre.yzw; vGraine = aLettre.x;
+          vMondeX = (modelMatrix * instanceMatrix * vec4(position, 1.0)).x;`,
         );
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying float vFace, vMondeX, vGraine; varying vec2 vPlat; ${instance ? 'varying vec3 vVoie;' : 'uniform vec3 uCouleur;'}`)
+        .replace('#include <common>', `#include <common>\nvarying float vFace, vMondeX, vGraine; varying vec2 vPlat; varying vec3 vQui;`)
         .replace(
           '#include <map_fragment>',
           `if (vFace > 0.5) {
@@ -324,11 +322,11 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
             float b = floor((vPlat.x - 0.42) * 62.0);
             float dans = step(fract((vPlat.x - 0.42) * 62.0), 0.52);
             float la = step(0.38, fract(sin(b * 12.9898 + vGraine * 78.233) * 43758.5453));
-            diffuseColor.rgb = mix(diffuseColor.rgb, ${instance ? 'vVoie' : 'uCouleur'}, dans * la);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vQui, dans * la);
           }`,
         );
     };
-    return { m, u };
+    return m;
   };
 
   const gInst = geometrieLettre();
@@ -336,18 +334,18 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   const fin = (IMAGES - 1) * N * 7 + 2;
   // On prend les lettres du dessus en premier.
   const ordre = Array.from({ length: N }, (_, i) => i).sort((a, b) => donnees[fin + b * 7 + 1] - donnees[fin + a * 7 + 1]);
-  const motif: Voie[] = [1, 0, 2, 1, 0, 1, 2, 0];
+  const motif: Qui[] = [1, 0, 2, 0, 1, 0, 2, 1];
   const suite = [0, 0, 0];
   const lettres = ordre.map((i, rang) => {
     const voie = motif[rang % motif.length];
     const n = suite[voie]++;
     const modele = voie * 3 + (n % 3);
-    const c = new THREE.Color(VOIES[voie].couleur);
+    const c = new THREE.Color(QUI[voie].couleur);
     infos.set([modele, c.r, c.g, c.b], i * 4);
     return { i, rang, voie, n, depart: PREMIERE + (rang / (N - 1)) * (DERNIERE - PREMIERE) };
   });
   gInst.setAttribute('aLettre', new THREE.InstancedBufferAttribute(infos, 4));
-  const { m: mInst } = materiauLettre(tex, true);
+  const mInst = materiauLettre(tex);
   const masse = new THREE.InstancedMesh(gInst, mInst, N);
   masse.castShadow = true;
   masse.receiveShadow = true;
@@ -357,7 +355,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   const VITESSE = (1.28 * (N - 1)) / (DERNIERE - PREMIERE); // un écart constant entre deux lettres
   const DEBOUT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
   const RANGE = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.16, 0, 0));
-  const place = (voie: Voie, n: number, sortie: THREE.Vector3) => sortie.set(SORTIES[voie] + Math.sin(n * 7.3) * 0.05, BAC.y + H / 2 + 0.02, BAC.z0 + 0.12 + n * 0.029);
+  const place = (voie: Qui, n: number, sortie: THREE.Vector3) => sortie.set(SORTIES[voie] + Math.sin(n * 7.3) * 0.05, BAC.y + H / 2 + 0.02, BAC.z0 + 0.12 + n * 0.024);
 
   const p0 = new THREE.Vector3();
   const p1 = new THREE.Vector3();
@@ -377,7 +375,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     q0.normalize().slerp(q1.normalize(), k);
   };
   /** Trajet commun : tas → rail → lecteur → bac. d est la distance parcourue sur le rail. */
-  const surRail = (d: number, voie: Voie, n: number) => {
+  const surRail = (d: number, voie: Qui, n: number) => {
     const course = SORTIES[voie] - RAIL.debut;
     if (d <= course) {
       p0.set(RAIL.debut + d, RAIL.y, RAIL.z);
@@ -391,18 +389,129 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     q0.copy(DEBOUT).slerp(RANGE, t);
   };
 
-  /* ---- Démonstration ------------------------------------------------------- */
-  interface Envoi {
-    mesh: THREE.Mesh;
-    voie: Voie;
-    n: number;
-    t0: number;
-    fini: () => void;
-    lu: boolean;
-    rendu: boolean;
+  /* ---- Le pli -------------------------------------------------------------- */
+  /** Un pli en cours : ses volets, et l'état d'avancement de chaque geste (0 → 1). */
+  interface Pli {
+    feuilles: ReturnType<typeof creerFeuilles>;
+    /** Arrivée au lecteur, venue devant la caméra, dépliage, volet mis en avant, départ vers les bacs. */
+    arrive: number;
+    avance: number;
+    ouvre: number;
+    accent: number;
+    part: number;
+    rang: number;
   }
-  const envois: Envoi[] = [];
-  let numero = 0;
+  const nouveauPli = (plan: Plan, rang: number): Pli => {
+    const feuilles = creerFeuilles(plan, POLICE, petit);
+    feuilles.volets.forEach((v) => scene.add(v));
+    return { feuilles, arrive: 0, avance: 0, ouvre: 0, accent: 0, part: 0, rang };
+  };
+  const vedette = nouveauPli(deplier(EXEMPLE), 0);
+  const volantAccent = vedette.feuilles.plan.actions.findIndex((x) => x.prevu) + 1;
+  let demo: Pli | null = null;
+
+  const vp = new THREE.Vector3();
+  const vd = new THREE.Vector3();
+  const vh = new THREE.Vector3();
+  const attache = new THREE.Vector3();
+  const basQ = new THREE.Quaternion();
+  const rot = new THREE.Quaternion();
+  const pas = new THREE.Vector3();
+  const vq = new THREE.Quaternion();
+  const vq2 = new THREE.Quaternion();
+  const AX = new THREE.Vector3(1, 0, 0);
+  const AY = new THREE.Vector3(0, 1, 0);
+  const D = 7.4;
+
+  const poserPli = (pli: Pli) => {
+    const { volets } = pli.feuilles;
+    const n = volets.length;
+    const visible = pli.arrive > 0;
+    volets.forEach((v) => (v.visible = visible));
+    if (!visible) return;
+    const aspect = largeur / hauteur;
+    const portrait = aspect < 0.95;
+    const vis = 2 * D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    // Repère de la caméra : le pli se présente toujours de face, dans la zone laissée libre par le texte.
+    camera.getWorldDirection(vd);
+    vh.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    const libreL = portrait ? 0.86 * aspect * vis : 0.52 * aspect * vis;
+    const libreH = portrait ? 0.4 * vis : 0.82 * vis;
+    const eFerme = Math.min((libreL * 0.86) / V_W, 1.35);
+    const hautOuvert = n * V_H * 0.97;
+    // En portrait, le pli garde sa largeur et défile vers le haut quand on descend.
+    const eOuvert = portrait && pli === vedette ? libreL / V_W : Math.min(libreL / V_W, libreH / hautOuvert);
+    const ech = THREE.MathUtils.lerp(eFerme, eOuvert, pli.ouvre);
+    let haut = THREE.MathUtils.lerp(V_H / 2 - (portrait ? 0 : 0.9), hautOuvert / 2, pli.ouvre) * ech - (portrait ? 0 : 0.025 * vis * pli.ouvre);
+    if (portrait && pli === vedette) haut = THREE.MathUtils.lerp(haut, V_H * ech * (0.9 + 2.1 * doux(s, 3.1, 4.1)), pli.ouvre);
+
+    // Sur le rail, puis devant la caméra
+    const x = THREE.MathUtils.lerp(RAIL.debut - 0.6, LECTEUR, pli.arrive);
+    const eRail = 1.12 / V_W;
+    const e = THREE.MathUtils.lerp(eRail, ech, pli.avance);
+    vp.copy(camera.position).addScaledVector(vd, D).addScaledVector(vh, haut);
+    attache.set(x, 1.33 + V_H * eRail, RAIL.z + 0.02).lerp(vp, pli.avance);
+    basQ.identity().slerp(vq.copy(camera.quaternion).multiply(rot.setFromAxisAngle(AY, 0.16)), pli.avance);
+
+    // Chaque volet s'accroche au bas du précédent et se déplie à son tour.
+    let angle = 0;
+    for (let k = 0; k < n; k++) {
+      const t = k === 0 ? 1 : doux(pli.ouvre * (n - 0.2), k - 1, k + 0.6);
+      const sens = k % 2 ? 1 : -1;
+      angle += k === 0 ? -0.23 * pli.ouvre : sens * THREE.MathUtils.lerp(Math.PI * 0.992, 0.46, t);
+      vq.copy(basQ).multiply(rot.setFromAxisAngle(AX, angle));
+      pas.set(0, -V_H * e, 0).applyQuaternion(vq);
+      const v = volets[k];
+      v.position.copy(attache).addScaledVector(pas, 0.5);
+      v.quaternion.copy(vq);
+      let taille = e;
+      if (k === volantAccent && pli === vedette && pli.accent > 0) {
+        v.position.addScaledVector(vd, -1.15 * pli.accent);
+        v.quaternion.slerp(basQ, pli.accent);
+        taille *= 1 + 0.05 * pli.accent;
+      }
+      attache.add(pas);
+      // Départ : la lettre reste à l'usager, les volets rejoignent leur bac.
+      const q: Qui = k === 0 ? 1 : pli.feuilles.plan.actions[k - 1].qui;
+      const p = doux(pli.part * (1 + 0.14 * n), 0.14 * (n - 1 - k), 0.14 * (n - 1 - k) + 1);
+      if (p > 0) {
+        vp.set(SORTIES[q] + (k - 2) * 0.02, BAC.y + 0.36 + 0.03 * k, BAC.z0 + 1.16 + 0.035 * (k + pli.rang * 5));
+        v.position.lerp(vp, p);
+        v.position.y += Math.sin(p * Math.PI) * 0.7;
+        v.quaternion.slerp(vq2.setFromAxisAngle(AX, -0.16), p);
+        taille = THREE.MathUtils.lerp(taille, 1.2 / V_W, p);
+      }
+      v.scale.setScalar(taille);
+    }
+  };
+
+  const reglerVedette = () => {
+    vedette.arrive = s < 1.35 ? 0 : 0.001 + 0.999 * doux(s, 1.35, 1.8);
+    vedette.avance = doux(s, 1.78, 2.08);
+    vedette.feuilles.lire(doux(s, 1.95, 2.35));
+    vedette.ouvre = doux(s, 2.4, 3);
+    vedette.accent = doux(s, 3.55, 3.95) * (1 - doux(s, 4.2, 4.4));
+    vedette.part = clamp((s - 4.4) / 0.62);
+    if (s > 5.6) vedette.part = 1;
+  };
+
+  /* La démonstration suit l'horloge, pas le défilement. */
+  let t0 = 0;
+  let tSigne = -1;
+  let depliee: (() => void) | null = null;
+  const reglerDemo = () => {
+    if (!demo) return;
+    const t = horloge - t0;
+    demo.arrive = 0.001 + 0.999 * (1 - (1 - clamp(t / 0.8)) ** 3);
+    demo.avance = doux(t, 0.95, 1.7);
+    demo.feuilles.lire(doux(t, 1.3, 2.1));
+    demo.ouvre = doux(t, 2.1, 3.4);
+    demo.part = tSigne < 0 ? 0 : clamp((horloge - tSigne) / 1.9);
+    if (t > 2.9 && depliee) {
+      depliee();
+      depliee = null;
+    }
+  };
 
   /* ---- Boucle -------------------------------------------------------------- */
   let sCible = 0;
@@ -454,7 +563,7 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
   };
 
   const placer = () => {
-    let vu: Voie | null = null;
+    let vu: Qui | null = null;
     for (const l of lettres) {
       const t = s - l.depart;
       if (t <= 0) lire(l.i, chute);
@@ -477,29 +586,6 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     return vu;
   };
 
-  const DUREE = 3.4;
-  const demontrer = () => {
-    let vu: Voie | null = null;
-    for (const e of envois) {
-      const t = horloge - e.t0;
-      const course = SORTIES[e.voie] - RAIL.debut;
-      const lu = LECTEUR - RAIL.debut;
-      // Arrivée, arrêt net devant le lecteur, puis départ vers la voie.
-      const d = t < 0.9 ? lu * (1 - (1 - t / 0.9) ** 3) : t < 1.6 ? lu : lu + (course + 1.5 - lu) * doux(t, 1.6, DUREE);
-      surRail(clamp(d, 0, course + 1.5), e.voie, e.n);
-      e.mesh.position.copy(p0);
-      e.mesh.quaternion.copy(q0);
-      if (t > 0.5 && t < 2.1) vu = t > 1.25 ? e.voie : null;
-      if (t > 0.5 && t <= 1.25) ecrire('Lecture');
-      // La réponse s'affiche dès que la lettre quitte le lecteur.
-      if (t > 1.5 && !e.lu) {
-        e.lu = true;
-        e.fini();
-      }
-      if (t > DUREE) e.rendu = true;
-    }
-    return vu;
-  };
   const ecrire = (texte: string, fond = '#071d5c', encre = '#ffcc00') => {
     if (affiche === texte) return;
     affiche = texte;
@@ -517,52 +603,37 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     chute = Math.min(IMAGES - 1.001, chute + dt * 26);
     if (s > PREMIERE - 0.25) chute = IMAGES - 1.001;
     const a = placer();
-    const b = demontrer();
-    const vu = b ?? a;
-    if (vu !== null) ecrire(VOIES[vu].court, vu === 0 ? '#1238a6' : VOIES[vu].couleur, '#ffffff');
-    else if (!envois.some((e) => !e.rendu)) ecrire('Prêt');
-    const roule = s * VITESSE * 4 + horloge * (envois.some((e) => !e.rendu) ? 9 : 0);
+    reglerVedette();
+    reglerDemo();
+    const lit = (vedette.arrive > 0.6 && vedette.ouvre < 0.1) || (demo && demo.arrive > 0.6 && demo.ouvre < 0.1);
+    if (a !== null) ecrire(QUI[a].court, QUI[a].couleur, '#ffffff');
+    else ecrire(lit ? 'Lecture' : vedette.ouvre > 0.1 && vedette.part < 1 ? 'Compris' : 'Prêt');
+    const roule = s * 90 + (demo ? Math.min(horloge - t0, 0.8) * 9 : 0);
     rouleaux.forEach((r) => (r.rotation.z = -roule));
     rayon.material.opacity = 0.65 + 0.3 * Math.sin(horloge * 9);
     perche.position.y = 3.265 + Math.sin(horloge * 2.1) * 0.012;
     cadrer();
+    poserPli(vedette);
+    if (demo) poserPli(demo);
     renderer.render(scene, camera);
     id = requestAnimationFrame(boucle);
   };
 
   return {
     regler: (v) => (sCible = clamp(v, 0, VUES.length - 1)),
-    envoyer: (texte, voie) =>
+    ouvrir: (plan) =>
       new Promise((fini) => {
-        const c = document.createElement('canvas');
-        c.width = 1024;
-        c.height = Math.round((1024 * H) / L);
-        const mots = texte.trim().split(/\s+/);
-        const lignes = [''];
-        for (const m of mots) {
-          const l = lignes.length - 1;
-          if ((lignes[l] + m).length > 19 && lignes[l]) lignes.push(m);
-          else lignes[l] = `${lignes[l]} ${m}`.trim();
+        depliee?.();
+        if (demo) {
+          demo.feuilles.volets.forEach((v) => scene.remove(v));
+          demo.feuilles.liberer();
         }
-        if (lignes.length > 3) lignes.splice(2, Infinity, `${lignes[2]}…`);
-        enveloppe(c.getContext('2d')!, 0, 0, c.width, c.height, lignes, '#fffefa');
-        const map = new THREE.CanvasTexture(c);
-        map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = 8;
-        const { m, u } = materiauLettre(map, false);
-        u.uCouleur.value.set(VOIES[voie].couleur);
-        const mesh = new THREE.Mesh(gDemo, m);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        scene.add(mesh);
-        // Le bac garde les six derniers envois du visiteur.
-        if (envois.length >= 6) {
-          const vieux = envois.shift()!;
-          scene.remove(vieux.mesh);
-          vieux.fini();
-        }
-        envois.push({ mesh, voie, n: suite[voie] + (numero++ % 6), t0: horloge, fini, lu: false, rendu: false });
+        demo = nouveauPli(plan, 1);
+        t0 = horloge;
+        tSigne = -1;
+        depliee = fini;
       }),
+    signer: () => (tSigne = horloge),
     activer(actif) {
       cancelAnimationFrame(id);
       if (actif) {
@@ -572,11 +643,3 @@ export async function creerMachine(canvas: HTMLCanvasElement, base: string, oise
     },
   };
 }
-
-const gDemo = (() => {
-  const g = new THREE.BoxGeometry(L, E, H);
-  const face = new Float32Array(24);
-  for (let i = 0; i < 24; i++) face[i] = i >= 8 && i < 12 ? 1 : 0;
-  g.setAttribute('aFace', new THREE.BufferAttribute(face, 1));
-  return g;
-})();

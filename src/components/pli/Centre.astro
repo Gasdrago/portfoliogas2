@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import type { Project } from '@/data/projects';
 import { href } from '@/lib/url';
+import { EXEMPLE, PHOTO } from '@/scripts/pli/deplier';
 import oiseau from '@/assets/projects/la-poste/visuels/oiseau.webp';
 import machine from '@/assets/projects/la-poste/visuels/centre-de-tri.webp';
 
@@ -11,23 +12,7 @@ interface Props {
 
 const { project } = Astro.props;
 const oiseau3d = await getImage({ src: oiseau, width: 596, format: 'webp', quality: 88 });
-const voies = [
-  {
-    titre: 'La règle, quand elle suffit.',
-    exemple: 'Un numéro de suivi',
-    texte: 'Un numéro se reconnaît à son format. La page de suivi s’ouvre tout de suite, sans faire appel à un modèle.',
-  },
-  {
-    titre: 'L’IA, quand il faut comprendre.',
-    exemple: '« Je voulais juste des timbres simples\u00a0! »',
-    texte: 'Aucun menu ne porte ce nom. L’IA traduit la phrase en une page précise, puis demande confirmation avant de l’ouvrir.',
-  },
-  {
-    titre: 'Un postier, quand ça compte.',
-    exemple: 'Un colis abîmé, un doute, un litige',
-    texte: 'Une personne reprend, avec la demande sous les yeux. Si l’IA hésite, la lettre arrive ici elle aussi.',
-  },
-];
+const exemples = [PHOTO, 'Un cadeau pour le Japon avant Noël', 'Mon colis est abîmé et je pars demain'];
 ---
 
 <header
@@ -54,66 +39,89 @@ const voies = [
       </nav>
       <h1>Pli</h1>
       <p class="accroche">
-        Une seule entrée pour toutes les demandes faites à La Poste. L’IA trie, et sait aussi passer son tour.
+        Une phrase suffit. L’IA la déplie en démarche complète, et peut même envoyer un postier.
       </p>
-      <a class="bouton" href="#demo">Essayer le tri</a>
+      <a class="bouton" href="#demo">Déplier une demande</a>
     </div>
 
     <div class="etape" data-etape>
       <div class="feuille">
-        <h2>« Depuis laposte.fr, c’est une fourmilière. »</h2>
-        <p>
-          C’est l’avis d’un usager, qui remercie Google de l’avoir mené à la bonne page. Nos 15 entretiens vont dans le
-          même sens : presque personne n’explore le site.
-        </p>
-      </div>
-    </div>
-
-    <div class="etape" data-etape>
-      <div class="feuille">
-        <h2>On écrit sa demande. Pli la lit.</h2>
-        <p>
-          Pas de menu à comprendre, pas de profil à remplir. Chaque demande passe devant le même lecteur, qui choisit la
-          voie la plus simple capable d’y répondre.
-        </p>
-      </div>
-    </div>
-
-    {
-      voies.map((v, i) => (
-        <div class="etape" data-etape>
-          <div class="feuille" data-voie={i}>
-            <p class="feuille__exemple">{v.exemple}</p>
-            <h2>{v.titre}</h2>
-            <p>{v.texte}</p>
+        <h2>Même phrase, un an plus tard.</h2>
+        <blockquote>« {EXEMPLE} »</blockquote>
+        <dl class="avant-apres">
+          <div>
+            <dt>Post-it, 2025</dt>
+            <dd>« Pour envoyer un colis, vous devez choisir le service adapté… »</dd>
           </div>
-        </div>
-      ))
-    }
+          <div class="apres">
+            <dt>Pli, 2026</dt>
+            <dd>Quatre actions prêtes, dont une que personne n’avait demandée et une visite chez la grand-mère.</dd>
+          </div>
+        </dl>
+        <p class="note">Deux maquettes, aux réponses écrites d’avance.</p>
+      </div>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille">
+        <h2>L’IA lit toute la situation.</h2>
+        <p>
+          Un menu aurait fait choisir entre colis, courrier et déménagement. Pli garde les trois, les relie, et remarque
+          la grand-mère.
+        </p>
+      </div>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille">
+        <h2>Puis elle déplie.</h2>
+        <p>Une phrase devient quatre volets. Chacun montre ce qui est déjà prêt et qui agit : Pli, vous, ou un postier.</p>
+      </div>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille feuille--ia">
+        <h2>Elle voit venir la suite.</h2>
+        <p>
+          Un colis en retard arriverait à l’ancienne adresse. L’IA croise les deux dates et prépare un plan B, avant même
+          qu’on y pense.
+        </p>
+      </div>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille">
+        <h2>Vous signez, La Poste se met en route.</h2>
+        <p>
+          Rien ne part sans votre accord. Ensuite, chaque volet rejoint celui qui agit. Un chatbot s’arrête à l’écran ;
+          Pli, lui, peut sonner à la porte.
+        </p>
+      </div>
+    </div>
 
     <div class="etape etape--demo" data-etape id="demo">
       <div class="feuille feuille--demo">
-        <h2>À vous de poster.</h2>
+        <h2>À vous d’écrire.</h2>
         <noscript>La démonstration a besoin de JavaScript.</noscript>
         <form novalidate>
-          <label for="pli-demande">Votre demande, avec vos mots</label>
+          <label for="pli-demande">Votre situation, avec vos mots</label>
           <div class="saisie">
             <input
               id="pli-demande"
               name="demande"
               type="text"
-              maxlength="90"
+              maxlength="110"
               autocomplete="off"
-              placeholder="Je déménage le mois prochain"
+              placeholder="Je pars en vacances et j’attends un colis"
               aria-describedby="pli-erreur pli-note"
             />
-            <button class="bouton" type="submit">Trier</button>
+            <button class="bouton" type="submit">Déplier</button>
           </div>
-          <p id="pli-erreur" class="erreur" data-erreur hidden>Écrivez une demande, ou choisissez un exemple.</p>
+          <p id="pli-erreur" class="erreur" data-erreur hidden>Écrivez une phrase, ou choisissez un exemple.</p>
         </form>
         <ul role="list" class="exemples" aria-label="Exemples de demandes">
           {
-            ['6A12345678901', 'Je veux juste des timbres simples', 'Mon colis est arrivé abîmé'].map((e) => (
+            exemples.map((e) => (
               <li>
                 <button type="button" data-exemple>
                   {e}
@@ -122,36 +130,28 @@ const voies = [
             ))
           }
         </ul>
-        <div class="recu" data-recu data-voie="0" aria-live="polite">
-          <p class="recu__vide">Le cachet s’imprimera ici, avec la voie choisie et ce que Pli a utilisé.</p>
+        <div class="recu" data-recu>
+          <p class="recu__vide">Pli affichera ici ce qu’il a préparé, avant que vous signiez.</p>
           <div class="recu__corps">
-            <svg class="cachet" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <path id="pli-arc" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"></path>
-              </defs>
-              <circle cx="100" cy="100" r="94"></circle>
-              <circle cx="100" cy="100" r="62"></circle>
-              <text class="cachet__tour"><textPath href="#pli-arc" startOffset="2%" textLength="440">LE CACHET FAIT FOI • TRIÉ PAR PLI •</textPath></text>
-              <text x="100" y="97" data-cachet-voie></text>
-              <text x="100" y="120" class="cachet__date" data-cachet-date></text>
-            </svg>
-            <p class="recu__voie" data-voie-nom></p>
-            <p class="recu__titre" data-titre></p>
-            <p data-texte></p>
-            <dl>
-              <div>
-                <dt>Données utilisées</dt>
-                <dd data-donnees></dd>
-              </div>
-              <div>
-                <dt>Réponse fournie par</dt>
-                <dd data-source></dd>
-              </div>
-            </dl>
+            <ol role="list" data-actions aria-live="polite"></ol>
+            <div class="signature">
+              <button type="button" class="bouton" data-signer>Signer le pli</button>
+              <p data-signe role="status"></p>
+              <svg class="cachet" viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <path id="pli-arc" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"></path>
+                </defs>
+                <circle cx="100" cy="100" r="94"></circle>
+                <circle cx="100" cy="100" r="62"></circle>
+                <text class="cachet__tour"><textPath href="#pli-arc" startOffset="2%" textLength="440">LE CACHET FAIT FOI • SIGNÉ PAR VOUS •</textPath></text>
+                <text x="100" y="97">ACCORD</text>
+                <text x="100" y="120" class="cachet__date" data-cachet-date></text>
+              </svg>
+            </div>
           </div>
         </div>
         <p id="pli-note" class="note">
-          Démonstration scénarisée : des mots-clés jouent le rôle du modèle. Rien n’est envoyé ni conservé.
+          Démonstration scénarisée : des règles écrites d’avance jouent le rôle du modèle. Rien n’est envoyé.
         </p>
       </div>
     </div>
@@ -361,25 +361,39 @@ const voies = [
     color: var(--teinte);
   }
 
-  [data-voie='0'] {
-    --teinte: var(--regle);
-  }
-
-  [data-voie='1'] {
+  .feuille--ia {
     --teinte: var(--ia);
   }
 
-  [data-voie='2'] {
-    --teinte: var(--encre);
+  .feuille .note {
+    font-size: 0.9rem;
   }
 
-  .feuille__exemple {
-    justify-self: start;
-    padding: 0.3rem 0.7rem;
-    border-radius: 0.25rem;
-    background: var(--teinte);
-    color: #fff;
-    font-weight: 650;
+  blockquote {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .avant-apres {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .avant-apres dt {
+    font-weight: 700;
+  }
+
+  .avant-apres dd {
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .avant-apres .apres {
+    padding: 0.8rem 0.9rem;
+    margin-inline: -0.9rem;
+    border-radius: 0.35rem;
+    background: var(--jaune);
   }
 
   /* ---- Démonstration ---- */
@@ -455,7 +469,7 @@ const voies = [
   }
 
   .recu {
-    min-height: 15.5rem;
+    min-height: 16.5rem;
     padding-top: var(--space-s);
     border-top: 2px dashed rgb(16 19 28 / 0.3);
   }
@@ -471,67 +485,108 @@ const voies = [
   }
 
   .est-la .recu__corps {
-    display: flow-root;
-  }
-
-  .recu__corps > p + p {
-    margin-top: 0.5rem;
-  }
-
-  .recu__voie {
-    width: fit-content;
-    padding: 0.15rem 0.6rem;
-    border-radius: 0.25rem;
-    background: var(--teinte);
-    color: #fff;
-    font-weight: 700;
-  }
-
-  .recu__titre {
-    font-size: 1.5rem;
-    font-weight: 800;
-    font-stretch: 108%;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-  }
-
-  .recu [data-texte] {
-    max-width: 48ch;
-  }
-
-  dl {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-s);
-    clear: both;
-    padding-top: 0.7rem;
+    gap: 0.9rem;
   }
 
-  dt {
-    font-size: 0.875rem;
-    color: #4d5058;
+  .recu ol {
+    display: grid;
+    gap: 0.55rem;
   }
 
-  dd {
-    margin: 0;
+  .recu ol :global(li) {
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr);
+    column-gap: 0.7rem;
+    align-items: start;
+    line-height: 1.3;
+  }
+
+  .recu ol :global(svg) {
+    grid-row: span 3;
+    width: 1.7rem;
+    fill: none;
+    stroke: var(--teinte);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .recu ol :global([data-qui='0']) {
+    --teinte: var(--ia);
+  }
+
+  .recu ol :global([data-qui='1']) {
+    --teinte: var(--regle);
+  }
+
+  .recu ol :global([data-qui='2']) {
+    --teinte: var(--encre);
+  }
+
+  .recu ol :global(strong) {
+    font-weight: 750;
+  }
+
+  .recu ol :global(.qui) {
+    font-size: 0.9rem;
     font-weight: 650;
+    color: var(--teinte);
+  }
+
+  /* Sur grand écran, le détail se lit sur le pli en 3D ; ici, on garde l'essentiel. */
+  @media (min-width: 900px) {
+    .est-pret .recu ol :global(.detail) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .signature {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.25rem;
+  }
+
+  .signature p {
+    max-width: 24ch;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .centre:not(.est-pret) .est-signe .signature {
+    min-height: 7.6rem;
+  }
+
+  .est-signe [data-signer] {
+    display: none;
   }
 
   .cachet {
-    float: right;
-    width: 7.6rem;
-    margin: 0 -0.3rem 0.2rem 0.6rem;
-    shape-outside: circle(50%);
+    display: none;
+    position: absolute;
+    right: -0.3rem;
+    bottom: -0.4rem;
+    width: 7.4rem;
     fill: none;
-    stroke: var(--teinte);
+    stroke: var(--bleu);
     stroke-width: 4;
     rotate: 11deg;
-    opacity: 0.88;
+    opacity: 0.9;
     mix-blend-mode: multiply;
   }
 
+  .est-signe .cachet {
+    display: block;
+  }
+
   .cachet text {
-    fill: var(--teinte);
+    fill: var(--bleu);
     stroke: none;
     font-size: 25px;
     font-weight: 800;
@@ -554,8 +609,8 @@ const voies = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .est-la .cachet {
-      animation: tampon 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+    .est-signe .cachet {
+      animation: tampon 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   }
 
@@ -592,6 +647,10 @@ const voies = [
 
     .recu {
       min-height: 0;
+    }
+
+    .est-signe .signature {
+      min-height: 7.6rem;
     }
   }
 </style>

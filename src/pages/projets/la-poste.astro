@@ -11,40 +11,33 @@ import scenario from '@/assets/projects/la-poste/visuels/scenario-usage.webp';
 const project = getProject('la-poste');
 
 const constats = [
-  ['Presque personne n’explore le site. On y arrive par un lien direct, surtout pour suivre un colis.', 'Une seule entrée. Le suivi prend la voie la plus courte.'],
-  ['« Un service personnalisé ? » Non, à l’unanimité.', 'Personnaliser, c’est comprendre la demande. Pas remplir une fiche client.'],
-  ['L’IA fait gagner du temps, mais devient un danger si elle est mal utilisée.', 'Chaque réponse porte un cachet : la voie, les données utilisées et la source.'],
+  ['Presque personne n’explore le site. On y arrive par un lien direct, surtout pour suivre un colis.', 'Pli part d’une phrase ou d’une photo, jamais d’un menu.'],
+  ['« Un service personnalisé ? » Non, à l’unanimité.', 'Pli prépare une démarche propre à chaque situation, sans fiche client.'],
+  ['L’IA fait gagner du temps, mais devient un danger si elle est mal utilisée.', 'Pli montre tout avant d’agir, et attend la signature.'],
 ];
 
-const evolutions = [
-  ['On commence par', 'un profil (nom, âge, profession, handicap, domicile)', 'la demande, et rien d’autre'],
-  ['L’IA intervient', 'pour chaque question', 'seulement quand il faut comprendre une phrase'],
-  ['En cas de doute', 'rien n’est prévu', 'un postier reprend'],
-  ['La transparence', 'est un principe du dossier', 'se lit sur chaque réponse'],
+const roles = [
+  { fait: 'Lire une phrase ou une photo', qui: 0, donnees: 'Ce que vous envoyez', limite: 'Montre ce qu’elle a compris' },
+  { fait: 'Relier plusieurs démarches', qui: 0, donnees: 'Envois et démarches en cours', limite: 'Cite chaque source' },
+  { fait: 'Anticiper un problème', qui: 1, donnees: 'Dates et adresses', limite: 'Propose, ne déclenche rien' },
+  { fait: 'Remplir un formulaire', qui: 1, donnees: 'Votre phrase', limite: 'Laisse vide ce qu’elle ignore' },
+  { fait: 'Demander une visite', qui: 2, donnees: 'Adresse et motif', limite: 'Le postier peut reporter' },
+  { fait: 'Monter une réclamation', qui: 2, donnees: 'Preuves et dates', limite: 'Ne refuse jamais seule' },
 ];
-
-const usages = [
-  { demande: 'Suivre un envoi', voie: 0, pourquoi: 'Un numéro a un format fixe', garde: 'Le numéro est la seule donnée lue' },
-  { demande: 'Trouver un bureau', voie: 0, pourquoi: 'L’annuaire contient déjà la réponse', garde: 'Position demandée, jamais déduite' },
-  { demande: 'Acheter des timbres', voie: 1, pourquoi: 'Les mots des usagers ne sont pas ceux des menus', garde: 'Confirmation avant d’ouvrir la page' },
-  { demande: 'Déménager', voie: 1, pourquoi: 'Une phrase cache plusieurs démarches', garde: 'La page source est toujours citée' },
-  { demande: 'Signaler un colis abîmé', voie: 2, pourquoi: 'Il y a un préjudice à évaluer', garde: 'L’IA transmet, elle ne décide pas' },
-  { demande: 'Parler de son compte bancaire', voie: 2, pourquoi: 'Données sensibles et devoir de conseil', garde: 'Aucun conseil financier automatique' },
-];
-const voies = ['Règle simple', 'IA', 'Postier'];
+const quiDecide = ['Pli', 'L’usager', 'Le postier'];
 
 const etapes = [
-  ['Trier à blanc', 'Pli classe de vraies demandes sans répondre à personne. Des postiers comparent avec leur propre tri.'],
-  ['Ouvrir une voie', 'Une seule demande en service, les timbres, avec une relecture humaine de chaque réponse.'],
-  ['Élargir', 'On ajoute une demande quand la précédente tient, jamais toutes à la fois.'],
-  ['Retirer', 'Ce que la règle simple fait aussi bien quitte la voie IA.'],
+  ['Lire à blanc', 'Pli déplie de vraies demandes sans rien envoyer. Des postiers corrigent ses plis.'],
+  ['Une seule tournée', 'Un quartier, une démarche, et chaque pli relu avant de partir.'],
+  ['Élargir', 'On ajoute une démarche quand la précédente tient, jamais toutes à la fois.'],
+  ['Retirer', 'Ce qu’une règle simple fait aussi bien n’a plus besoin d’IA.'],
 ];
 
 const mesures = [
-  ['Demandes envoyées dans la bonne voie', 'les erreurs touchent surtout les mêmes usagers'],
-  ['Temps jusqu’à la bonne page', 'le menu reste plus rapide'],
-  ['Reprises par un postier, avec leur motif', 'les équipes reçoivent plus de travail qu’avant'],
-  ['Demandes résolues sans IA', 'cette part baisse sans raison'],
+  ['Volets signés sans correction', 'les usagers signent sans relire'],
+  ['Problèmes anticipés à raison', 'les fausses alertes deviennent du bruit'],
+  ['Visites jugées utiles par les postiers', 'la tournée s’allonge sans bénéfice'],
+  ['Demandes résolues sans IA', 'un modèle remplace une règle qui suffisait'],
 ];
 ---
 
@@ -52,6 +45,52 @@ const mesures = [
   <Centre slot="hero" project={project} />
 
   <div class="pli">
+    <section class="tour" aria-labelledby="tour">
+      <div class="container tour__grille">
+        <div class="tour__texte">
+          <h2 id="tour">L’IA la plus utile de La Poste sait envoyer quelqu’un.</h2>
+          <p>
+            Un assistant sait répondre. La Poste a des gens qui passent dans la rue. Pli relie les deux : il prépare la
+            visite, le postier fait ce qu’un écran ne sait pas faire.
+          </p>
+          <p>
+            J’ai été postier à Clamart, en emploi étudiant. Cette feuille de tournée est celle que je propose de leur
+            donner.
+          </p>
+          <Image
+            class="tour__oiseau"
+            src={oiseau}
+            alt="L’oiseau de Pli, bleu à crête jaune, inspiré du logo de La Poste."
+            widths={[300, 596]}
+            sizes="18rem"
+          />
+        </div>
+        <figure class="tournee-mobile">
+          <div class="ecran">
+            <p class="ecran__titre">Tournée du lundi</p>
+            <ol role="list">
+              <li><span>12</span><p>Rue des Lilas, 3 lettres</p></li>
+              <li><span>13</span><p>Rue des Lilas, 1 colis</p></li>
+              <li class="arret">
+                <span>14</span>
+                <div>
+                  <h3>Mme R., visite préparée par Pli</h3>
+                  <dl>
+                    <div><dt>Pourquoi je passe</dt><dd>Un proche déménage. Elle ne peut pas se déplacer.</dd></div>
+                    <div><dt>Déjà prêt</dt><dd>Le formulaire rempli, imprimé en gros caractères.</dd></div>
+                    <div class="doute"><dt>Ce que Pli ne sait pas</dt><dd>Si elle est d’accord. À lui demander d’abord.</dd></div>
+                    <div><dt>Au retour</dt><dd>Ma note corrige Pli pour les prochaines visites.</dd></div>
+                  </dl>
+                </div>
+              </li>
+              <li><span>15</span><p>Allée du Parc, 2 lettres</p></li>
+            </ol>
+          </div>
+          <figcaption>Maquette de la feuille de tournée. Personnes et adresses fictives.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="enquete" aria-labelledby="enquete">
       <div class="container bloc">
         <div class="tete">
@@ -73,63 +112,30 @@ const mesures = [
       </div>
     </section>
 
-    <section class="origine" aria-labelledby="origine">
-      <div class="container origine__grille">
-        <div class="origine__oiseau">
-          <Image src={oiseau} alt="Post-it, un oiseau bleu à crête jaune inspiré du logo de La Poste." widths={[400, 596]} sizes="(min-width: 900px) 34vw, 60vw" />
-        </div>
-        <div class="origine__texte">
-          <h2 id="origine">De Post-it à Pli.</h2>
-          <p>
-            En 2025, notre équipe de trois imagine Post-it, un assistant qui guide l’usager dans le site. Pli est ma
-            reprise du projet en 2026 : même enquête, même oiseau, mais une IA mieux placée.
-          </p>
-          <p>J’ai aussi été postier à Clamart, en emploi étudiant. Dans Pli, l’humain garde une voie à lui.</p>
-          <table>
-            <caption class="sr-only">Ce qui change entre Post-it et Pli</caption>
-            <thead>
-              <tr><td></td><th scope="col">Post-it, 2025</th><th scope="col">Pli, 2026</th></tr>
-            </thead>
-            <tbody>
-              {
-                evolutions.map(([sujet, avant, apres]) => (
-                  <tr>
-                    <th scope="row">{sujet}</th>
-                    <td data-nom="Post-it, 2025">{avant}</td>
-                    <td data-nom="Pli, 2026">{apres}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <section class="entreprise" data-surface="dark" aria-labelledby="entreprise">
       <div class="container bloc">
         <div class="tete">
-          <h2 id="entreprise">Intégrer l’IA, c’est d’abord décider où ne pas la mettre.</h2>
+          <h2 id="entreprise">Intégrer l’IA, c’est fixer ce qu’elle a le droit de faire.</h2>
           <p>
-            Pour chaque demande, l’entreprise choisit une voie, dit pourquoi, et fixe ce que la machine n’a pas le droit
-            de faire.
+            Chaque geste de l’IA a un responsable et une limite. Et un simple numéro de suivi n’appelle aucun modèle : une
+            règle suffit.
           </p>
         </div>
         <table class="plan">
-          <caption class="sr-only">Plan de tri : la voie, la raison et le garde-fou de chaque demande</caption>
+          <caption class="sr-only">Pour chaque geste de l’IA : qui décide, les données utilisées et la limite</caption>
           <thead>
             <tr>
-              <th scope="col">Demande</th><th scope="col">Voie</th><th scope="col">Pourquoi</th><th scope="col">Garde-fou</th>
+              <th scope="col">L’IA peut</th><th scope="col">Qui décide</th><th scope="col">Avec quoi</th><th scope="col">Limite</th>
             </tr>
           </thead>
           <tbody>
             {
-              usages.map((u) => (
+              roles.map((r) => (
                 <tr>
-                  <th scope="row">{u.demande}</th>
-                  <td><span class="voie" data-voie={u.voie}>{voies[u.voie]}</span></td>
-                  <td>{u.pourquoi}</td>
-                  <td>{u.garde}</td>
+                  <th scope="row">{r.fait}</th>
+                  <td><span class="qui" data-qui={r.qui}>{quiDecide[r.qui]}</span></td>
+                  <td data-nom="Avec">{r.donnees}</td>
+                  <td data-nom="Limite">{r.limite}</td>
                 </tr>
               ))
             }
@@ -172,8 +178,9 @@ const mesures = [
         <div class="tete">
           <h2 id="archive">Le point de départ, en six cases.</h2>
           <p>
-            Le scénario de 2025 : un usager perdu dans les menus, puis conduit à la bonne page. Prochaine étape, retourner
-            sur le terrain pour vérifier que l’IA l’aide vraiment.
+            En 2025, notre équipe de trois imagine Post-it, un assistant qui conduit à la bonne page. Pli est ma reprise
+            de 2026 : même enquête, même oiseau, mais une IA qui prépare la suite. Prochaine étape, la confronter au
+            terrain.
           </p>
         </div>
         <Figure
@@ -234,8 +241,7 @@ const mesures = [
     gap: var(--space-m);
   }
 
-  .tete p,
-  .origine__texte > p {
+  .tete p {
     max-width: 56ch;
     font-size: var(--step-1);
     line-height: 1.4;
@@ -302,53 +308,156 @@ const mesures = [
     }
   }
 
-  /* ---- De Post-it à Pli ---- */
-  .pli > .origine {
+  /* ---- La tournée ---- */
+  .pli > .tour {
     padding-bottom: 0;
     background: var(--jaune);
   }
 
-  .origine__grille {
+  .tour__grille {
     display: grid;
-    gap: var(--space-l) var(--space-xl);
+    gap: var(--space-xl);
   }
 
-  .origine__texte {
+  .tour__texte {
     display: grid;
     gap: var(--space-m);
     align-content: start;
-    padding-bottom: var(--space-2xl);
   }
 
-  .origine__oiseau {
-    align-self: end;
-    width: min(60vw, 100%);
-    margin-inline: auto;
+  .tour__texte > p {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
   }
 
-  .origine__oiseau img {
+  .tour__oiseau {
     display: block;
-    width: 100%;
+    width: min(18rem, 50vw);
     height: auto;
   }
 
-  @media (max-width: 899px) {
-    .origine__oiseau {
-      order: 2;
-    }
+  .tournee-mobile {
+    margin: 0;
+    padding-bottom: var(--space-2xl);
+  }
 
-    .origine__texte {
-      padding-bottom: 0;
-    }
+  .tournee-mobile figcaption {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .ecran {
+    max-width: 31rem;
+    margin-inline: auto;
+    padding: 1.6rem 1.2rem 1.4rem;
+    border: 0.75rem solid var(--encre);
+    border-radius: 2.6rem;
+    background: var(--papier);
+    box-shadow: 0 2.6rem 4rem -2rem rgb(110 60 0 / 0.6);
+  }
+
+  .ecran__titre {
+    margin-bottom: 1rem;
+    padding-inline: 0.4rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+
+  .ecran li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+    padding-block: 0.55rem;
+  }
+
+  .ecran li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.2rem - 2px);
+    top: 2rem;
+    bottom: -1rem;
+    border-left: 4px dotted rgb(12 47 143 / 0.45);
+  }
+
+  .ecran li > span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: #dfe5f6;
+    color: var(--bleu);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ecran .arret {
+    align-items: start;
+  }
+
+  .ecran .arret > span {
+    background: var(--ia);
+    color: #fff;
+  }
+
+  .arret > div {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.1rem;
+    border-radius: 0.7rem;
+    background: var(--bleu);
+    color: #fff;
+  }
+
+  .arret h3 {
+    font-size: 1.25rem;
+    font-stretch: 105%;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--jaune);
+  }
+
+  .arret dl {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .arret dt {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .arret dd {
+    margin: 0;
+    line-height: 1.32;
+  }
+
+  .arret .doute {
+    margin-inline: -0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.4rem;
+    background: var(--jaune);
+    color: var(--encre);
   }
 
   @media (min-width: 900px) {
-    .origine__grille {
-      grid-template-columns: 0.62fr 1fr;
+    .tour__grille {
+      grid-template-columns: 1.15fr 1fr;
     }
 
-    .origine__oiseau {
-      width: 100%;
+    .tour__texte {
+      grid-template-rows: auto auto auto 1fr;
+    }
+
+    .tour__oiseau {
+      align-self: end;
     }
   }
 
@@ -378,11 +487,6 @@ const mesures = [
     font-weight: 700;
   }
 
-  .origine td:last-child {
-    font-weight: 700;
-    color: var(--bleu);
-  }
-
   /* ---- Volet entreprise ---- */
   .entreprise {
     display: grid;
@@ -404,7 +508,7 @@ const mesures = [
     font-weight: 750;
   }
 
-  .voie {
+  .qui {
     display: inline-block;
     padding: 0.2rem 0.65rem;
     border-radius: 0.25rem;
@@ -414,12 +518,12 @@ const mesures = [
     color: var(--bleu);
   }
 
-  .voie[data-voie='1'] {
+  .qui[data-qui='0'] {
     background: var(--ia);
     color: #fff;
   }
 
-  .voie[data-voie='2'] {
+  .qui[data-qui='2'] {
     background: var(--encre);
     color: #fff;
   }

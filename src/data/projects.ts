@@ -171,7 +171,7 @@ export const projects: Project[] = [
     question: 'Quel avenir pour l’IA à La Poste ?',
     discipline: 'UX design & IA',
     summary:
-      'Une seule entrée pour toutes les demandes : Pli trie entre règle simple, IA et postier, et dit toujours pourquoi.',
+      'Une phrase suffit : l’IA de Pli la déplie en démarche complète, anticipe la suite et peut envoyer un postier.',
     tasks: [],
     context: 'Projet d’entreprise — CY École de Design',
     team: 'Gaspard Bayle, Kevidu D. Kussiyage, Alexandre Vo Thanh',
@@ -183,12 +183,12 @@ export const projects: Project[] = [
       'Principes d’une IA éthique',
       'Mascotte et scénario d’usage',
       'Prototype web de 2025',
-      'Tri interactif et plan d’intégration de l’IA (reprise 2026)',
+      'Démonstration interactive et plan d’intégration de l’IA (reprise 2026)',
     ],
     theme: 'laposte',
     cover: laposteCentre,
     coverAlt:
-      'Pli, un centre de tri en 3D : les demandes passent devant un lecteur, puis tombent dans trois bacs, règle simple, IA et postier.',
+      'Pli, un centre de tri en 3D : une demande se déplie en plusieurs actions, réparties entre Pli, l’usager et un postier.',
     thumb: laposteMascot,
     thumbAlt: 'La mascotte du projet : un oiseau bleu à crête jaune, dérivé du logo de La Poste.',
     deck: laposteDeck,
