@@ -1,7 +1,7 @@
 import type { Tech } from './catalogue';
 import { hash, poser, surImage, type Plante } from './dessin';
 import { scene as sceneUrl } from './scenes';
-import { ajuster, boucle, clamp, distRect, lerp, pointeur, smooth, type Rect } from './outils';
+import { ajuster, boucle, clamp, distRect, lerp, pointeur, smooth, type Rect } from '../recit/outils';
 
 /**
  * Le champ de la solution : vu du ciel, il se replante selon l'activité,

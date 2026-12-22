@@ -1,7 +1,7 @@
 import { catalogue, cultures, recommander, type Activite, type Priorite, type Proposition } from './catalogue';
 import { creerChamp } from './champ';
 import { oeil, scene } from './scenes';
-import { avancement, clamp, type Rect } from './outils';
+import { avancement, clamp, type Rect } from '../recit/outils';
 import { reducedMotion } from '../motion';
 
 const NIVEAUX = ['faible', 'moyen', 'élevé'];

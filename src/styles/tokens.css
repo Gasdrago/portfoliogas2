@@ -140,14 +140,14 @@
 
 /* Mobotix — blanc clinique et bleu pervenche */
 [data-theme='mobotix'] {
-  --bg: #f3f5fa;
-  --bg-raised: #e4e9f5;
-  --fg: #111a33;
-  --fg-muted: #36405c;
-  --fg-subtle: #58627d;
-  --accent: #ff5a1f; /* orange de la bouée Sun Scan */
-  --accent-text: #2f4fd6;
-  --focus: #2f4fd6;
+  --bg: #ffffff;
+  --bg-raised: #e3f4f5;
+  --fg: #06182c;
+  --fg-muted: #35495d;
+  --fg-subtle: #54677a;
+  --accent: #ff4d12; /* orange de la bouée Sun Scan */
+  --accent-text: #0b6277;
+  --focus: #0b6277;
 }
 
 /* INRAE — vert profond et teal */

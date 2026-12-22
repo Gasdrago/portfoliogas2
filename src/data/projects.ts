@@ -1,7 +1,9 @@
 import type { ImageMetadata } from 'astro';
-import mobotixPortrait from '@/assets/crops/mobotix-app-portrait.jpg';
+import mobotixCouverture from '@/assets/mobotix/vues/couverture.jpg';
+import mobotixVignette from '@/assets/mobotix/vues/vignette.jpg';
 import laposteMascot from '@/assets/crops/laposte-postit.jpg';
 import inraeAlts from '@/assets/projects/inrae/planches/alts.json';
+import mobotixAlts from '@/assets/projects/mobotix/planches/alts.json';
 import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
 import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
 import earthCover from '@/assets/crops/earth-evobim.jpg';
@@ -87,7 +89,7 @@ const renaultDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/renault/*.png', { eager: true }),
 );
 const mobotixDeck = sortDeck(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/mobotix/*.png', { eager: true }),
+  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/mobotix/planches/*.jpg', { eager: true }),
 );
 const inraeDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/inrae/planches/*.jpg', { eager: true }),
@@ -251,13 +253,12 @@ export const projects: Project[] = [
       'Maquettes de l’application',
     ],
     theme: 'mobotix',
-    cover: slide(mobotixDeck, 20),
-    coverAlt:
-      'Maquettes de l’application Sun Scan : écran d’accueil, alerte de sortie de zone, niveau de risque et statistiques de fréquentation.',
-    thumb: mobotixPortrait,
-    thumbAlt:
-      'Écrans superposés de l’application Sun Scan : démarrage, alerte « sortie de zone », niveau de risque et statistiques.',
+    cover: mobotixCouverture,
+    coverAlt: 'Sur une chaise haute, face à la plage, un maître-nageur ; à côté, une bouée de sauvetage orange percée d’un objectif de caméra.',
+    thumb: mobotixVignette,
+    thumbAlt: 'La bouée-caméra Sun Scan fixée à la chaise du maître-nageur, parasols et sable derrière.',
     deck: mobotixDeck,
+    presentation: { pdf: 'presentations/mobotix-sun-scan.pdf', alts: mobotixAlts },
   },
   {
     slug: 'manuels-scolaires-numeriques',

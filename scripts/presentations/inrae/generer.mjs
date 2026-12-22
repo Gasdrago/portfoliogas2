@@ -4,12 +4,11 @@
  *   node scripts/presentations/inrae/generer.mjs    (planches + PDF)
  * Les images passent en JPEG : le PDF les reprend telles quelles.
  */
-import { createRequire } from 'node:module';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import sharp from 'sharp';
+import { composer } from '../composer.mjs';
 import { planches } from './planches.mjs';
 
-const { chromium } = createRequire('/')('playwright');
 const ici = new URL('.', import.meta.url).pathname;
 const racine = new URL('../../../', import.meta.url).pathname;
 const rendu = `${ici}rendu/`;
@@ -49,50 +48,13 @@ await Promise.all(travaux);
 // 2. Page des planches
 const reperes = Object.fromEntries(['tracteur', 'desherbeur', 'enjambeur'].map((id) => [id, JSON.parse(readFileSync(`${scenes}oeil-${id}.json`, 'utf8'))]));
 const suite = planches({ reperes });
-cpSync(`${racine}node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2`, `${rendu}sans.woff2`);
 // Pictogrammes : une image par couleur de fond réellement utilisée.
 const poses = new Set(suite.flatMap((p) => [...p.html.matchAll(/images\/(pic-(\w+)-(\w{6}))\.jpg/g)].map((m) => m.slice(1).join())));
 await Promise.all([...poses].map((v) => { const [f, nom, fond] = v.split(','); return sharp(`${ici}pictos/${nom}.webp`).trim().resize(820, 820, { fit: 'contain', position: 'bottom', background: `#${fond}` }).flatten({ background: `#${fond}` }).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toFile(`${images}${f}.jpg`); }));
-const police = "@font-face{font-family:'Instrument Sans Variable';src:url(sans.woff2) format('woff2-variations');font-weight:400 700;font-stretch:75% 100%}";
-writeFileSync(
-  `${rendu}index.html`,
-  `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Technologies à portée de main — INRAE — Gaspard Bayle</title><style>${police}${readFileSync(`${ici}style.css`, 'utf8')}</style><body>${suite.map((p) => p.html).join('\n')}</body></html>`,
-);
-
-// 3. Planches et PDF
-const navigateur = await chromium.launch();
-const page = await navigateur.newPage({ viewport: { width: 1920, height: 1080 } });
-await page.goto(`file://${rendu}index.html`, { waitUntil: 'load' });
-await page.evaluate(() => document.fonts.ready);
-// Rien ne doit sortir de sa planche ni passer sous un écran.
-const soucis = await page.evaluate(() =>
-  [...document.querySelectorAll('section')].flatMap((s, i) => {
-    const c = s.getBoundingClientRect();
-    const textes = [...s.querySelectorAll('h1,h2,h3,p,blockquote,figcaption,li')].map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, r.getBoundingClientRect()]; });
-    const tels = [...s.querySelectorAll('.tel')].map((n) => n.getBoundingClientRect());
-    const touche = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    const out = [];
-    textes.forEach(([n, r], k) => {
-      const nom = `${i + 1} « ${n.textContent.slice(0, 40)} »`;
-      if (r.left < c.left + 20 || r.right > c.right - 20 || r.top < c.top + 20 || r.bottom > c.bottom - 20) out.push(`déborde : ${nom}`);
-      if (tels.some((t) => touche(r, t))) out.push(`sous un écran : ${nom}`);
-      textes.slice(k + 1).forEach(([m, q]) => { if (!n.contains(m) && !m.contains(n) && touche(r, q)) out.push(`se touchent : ${nom} / « ${m.textContent.slice(0, 30)} »`); });
-      if (parseFloat(getComputedStyle(n).fontSize) < 24) out.push(`trop petit : ${nom}`);
-    });
-    return out;
-  }),
-);
-console.log(soucis.length ? soucis.join('\n') : 'Mise en page : rien à signaler');
-
-const dossier = `${racine}src/assets/projects/inrae/planches/`;
-mkdirSync(dossier, { recursive: true });
-for (const f of readdirSync(dossier)) unlinkSync(dossier + f);
-const cadres = await page.$$('section');
-for (const [i, c] of cadres.entries()) await c.screenshot({ path: `${dossier}${String(i + 1).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 });
-writeFileSync(`${dossier}alts.json`, JSON.stringify(suite.map((p) => p.alt), null, 2) + '\n');
-
-const pdf = `${racine}public/presentations/inrae-technologies-a-portee-de-main.pdf`;
-if (!existsSync(`${racine}public/presentations`)) mkdirSync(`${racine}public/presentations`);
-await page.pdf({ path: pdf, width: '1920px', height: '1080px', printBackground: true, tagged: true });
-await navigateur.close();
-console.log(suite.length, 'planches, PDF', (statSync(pdf).size / 1e6).toFixed(1), 'Mo');
+await composer({
+  ici,
+  suite,
+  titre: 'Technologies à portée de main — INRAE — Gaspard Bayle',
+  dossier: 'src/assets/projects/inrae/planches/',
+  fichier: 'public/presentations/inrae-technologies-a-portee-de-main.pdf',
+});

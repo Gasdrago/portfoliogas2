@@ -1,0 +1,1040 @@
+---
+/**
+ * L'application Sun Scan : quatre écrans manipulables, et sa version montagne.
+ * Données de démonstration ; 45 personnes et 65 % viennent des maquettes.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('@/assets/mobotix/vues/*.jpg', { eager: true });
+const vue = async (nom: string, widths: number[]) => {
+  const im = Object.entries(fichiers).find(([c]) => c.endsWith(`/${nom}.jpg`))![1].default;
+  const g = await getImage({ src: im, widths, format: 'webp', quality: 82 });
+  return { src: g.src, srcset: g.srcSet.attribute };
+};
+const plage = await vue('direct', [1000, 1500]);
+const montagne = await vue('neige-l', [1100, 2200]);
+const ouvPlage = await vue('accueil', [450, 900]);
+const ouvNeige = await vue('neige-p', [450, 900]);
+const alerte = await vue('alerte', [450, 900]);
+const carte = await vue('carte', [550, 1100]);
+
+const ecrans = [
+  { id: 'demarrage', nom: 'Démarrage', texte: 'Un lieu, la référence de l’appareil, et la garde commence.' },
+  { id: 'accueil', nom: 'Accueil', texte: 'L’essentiel d’un regard : l’image en direct, le niveau de risque, les derniers événements.' },
+  { id: 'chiffres', nom: 'Statistiques', texte: 'Combien de personnes, de quel âge, à quel endroit. Rien qui distraie de l’eau.' },
+  { id: 'alerte', nom: 'Alerte', texte: 'Un mot, une image, deux gestes : appeler ou localiser.' },
+];
+
+const evenements = [
+  ['5 min', 'Un nageur sort de la zone de baignade', 'zone', 'Un skieur sort de la piste balisée'],
+  ['45 min', 'Un enfant est sans accompagnateur', 'enfant', 'Un enfant est sans accompagnateur'],
+  ['1 h', 'Danger marin', 'mer', 'Visibilité réduite'],
+] as const;
+
+const ages = [
+  ['Enfants', 11],
+  ['Ados', 8],
+  ['Adultes', 21],
+  ['Seniors', 5],
+] as const;
+
+const traces: Record<string, string> = {
+  fleche: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  retour: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  zone: '<circle cx="8.500" cy="14.500" r="5.500" stroke-dasharray="2.500 3"/><path d="M12 11l7.500-7.500M14 3.500h5.500V9"/>',
+  enfant: '<circle cx="12" cy="6.500" r="3"/><path d="M12 9.500V15M7.500 11.500l4.500 1 4.500-1M9 21l3-6 3 6"/>',
+  mer: '<path d="M3 9.500c2 0 2-1.700 4.500-1.700S10 9.500 12 9.500s2-1.700 4.500-1.700S19 9.500 21 9.500M3 16c2 0 2-1.700 4.500-1.700S10 16 12 16s2-1.700 4.500-1.700S19 16 21 16"/>',
+  accueil: '<path d="M4 11.500 12 5l8 6.500V20h-5.500v-5h-5v5H4Z"/>',
+  chiffres: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  alerte: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4"/>',
+  appel: '<path d="M20.500 15.800v2.900a1.900 1.900 0 0 1-2.100 1.900C10.600 19.900 4.100 13.400 3.400 5.600A1.900 1.900 0 0 1 5.300 3.500h2.900l1.600 4.200-2 1.500a13 13 0 0 0 5 5l1.500-2Z"/>',
+  lieu: '<path d="M12 21s-6.800-6-6.800-11.200a6.800 6.800 0 0 1 13.600 0C18.800 15 12 21 12 21Z"/><circle cx="12" cy="9.800" r="2.400"/>',
+  oui: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  soleil: '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>',
+  neige: '<path d="M3 19 10 6l3.500 6.500L15.500 9 21 19ZM7.700 10.500 10 12.500l2-1.500"/>',
+};
+const svg = (nom: string) =>
+  `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${traces[nom]}</svg>`;
+
+// Repères de la carte : le poste est à (0, -6), la personne à (0.6, 13.6), en mètres.
+const surCarte = (x: number, y: number) => [50 + (x * 100) / ((36 * 1100) / 1300), 50 - ((y - 8) * 100) / 36];
+const [px, py] = surCarte(0.6, 13.6);
+const [cx, cy] = surCarte(0, -6);
+---
+
+<section class="appli" id="application" data-appli data-lieu="plage" data-surface="dark" aria-labelledby="appli-titre">
+  <div class="appli__lieux" aria-hidden="true">
+    <img class="est-plage" src={plage.src} srcset={plage.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" />
+    <img class="est-neige" src={montagne.src} srcset={montagne.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" />
+  </div>
+
+  <div class="appli__cadre container">
+    <div class="appli__texte">
+      <h2 id="appli-titre">Peu d’écrans, l’essentiel à l’œil.</h2>
+      <div class="appli__onglets" role="tablist" aria-label="Écrans de l’application" aria-orientation="vertical">
+        {
+          ecrans.map((e, i) => (
+            <button type="button" role="tab" id={`onglet-${e.id}`} aria-controls={`ecran-${e.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-appli-vers={e.id}>
+              <span>{e.nom}</span>
+              <span class="appli__detail">
+                <span>{e.texte}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="tel">
+      <div class="app" data-appli-app data-ecran="demarrage">
+        <!-- Démarrage -->
+        <div class="ecran" id="ecran-demarrage" role="tabpanel" aria-labelledby="onglet-demarrage" data-appli-ecran="demarrage">
+          <img class="plein est-plage" src={ouvPlage.src} srcset={ouvPlage.srcset} sizes="380px" alt="" loading="lazy" decoding="async" />
+          <img class="plein est-neige" src={ouvNeige.src} srcset={ouvNeige.srcset} sizes="380px" alt="" loading="lazy" decoding="async" />
+          <div class="ouverture">
+            <p class="ouverture__nom"><span class="est-plage">Sun</span><span class="est-neige">Snow</span> Scan</p>
+            <button type="button" class="lieu" data-appli-lieu role="switch" aria-checked="false" aria-label="Version montagne">
+              <Fragment set:html={svg('soleil')} /><Fragment set:html={svg('neige')} />
+            </button>
+          </div>
+          <div class="feuille">
+            <dl class="champs">
+              <div>
+                <dt>Localisation</dt>
+                <dd><span class="est-plage">Plage, poste 2</span><span class="est-neige">Piste, poste 4</span></dd>
+              </div>
+              <div>
+                <dt>Référence de l’appareil</dt>
+                <dd><span class="est-plage">SUN 02</span><span class="est-neige">SNOW 04</span></dd>
+              </div>
+            </dl>
+            <button type="button" class="aller" data-appli-vers="accueil">C’est parti <Fragment set:html={svg('fleche')} /></button>
+          </div>
+        </div>
+
+        <!-- Accueil -->
+        <div class="ecran" id="ecran-accueil" role="tabpanel" aria-labelledby="onglet-accueil" data-appli-ecran="accueil" hidden>
+          <div class="direct">
+            <img class="est-plage" src={plage.src} srcset={plage.srcset} sizes="700px" alt="Image en direct de la baignade." loading="lazy" decoding="async" />
+            <img class="est-neige" src={montagne.src} srcset={montagne.srcset} sizes="700px" alt="Image en direct de la piste." loading="lazy" decoding="async" />
+            <p><i></i>En direct</p>
+          </div>
+          <div class="feuille feuille--menu">
+            <div class="risque">
+              <p><b>65</b> %</p>
+              <div>
+                <p>Niveau de risque</p>
+                <div class="risque__jauge"><i></i></div>
+              </div>
+            </div>
+            <ul role="list" class="evenements">
+              {
+                evenements.map(([quand, quoi, ic, neige]) => (
+                  <li>
+                    <span class="rond" set:html={svg(ic)} />
+                    <p><span class="est-plage">{quoi}</span><span class="est-neige">{neige}</span></p>
+                    <time>{quand}</time>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="ecran" id="ecran-chiffres" role="tabpanel" aria-labelledby="onglet-chiffres" data-appli-ecran="chiffres" hidden>
+          <div class="direct direct--carte">
+            <img class="est-plage" src={carte.src} srcset={carte.srcset} sizes="380px" alt="La baignade vue du ciel, avec la position des nageurs." loading="lazy" decoding="async" />
+            <img class="est-neige" src={montagne.src} srcset={montagne.srcset} sizes="700px" alt="La piste et ses skieurs." loading="lazy" decoding="async" />
+            <p>Répartition</p>
+          </div>
+          <div class="feuille feuille--menu">
+            <p class="total"><b>45</b> personnes</p>
+            <ul role="list" class="ages">
+              {ages.map(([nom, n]) => (
+                <li style={`--n:${n}`}>
+                  <span>{nom}</span>
+                  <i></i>
+                  <b>{n}</b>
+                </li>
+              ))}
+            </ul>
+            <div class="froid">
+              <p>Risque d’hypothermie</p>
+              <div role="img" aria-label="Faible, premier niveau sur quatre"><i></i><i></i><i></i><i></i></div>
+              <b>Faible</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerte -->
+        <div class="ecran ecran--alerte" id="ecran-alerte" role="tabpanel" aria-labelledby="onglet-alerte" data-appli-ecran="alerte" hidden>
+          <div class="vuealerte">
+            <img class="plein" src={alerte.src} srcset={alerte.srcset} sizes="380px" alt="Une personne en difficulté, encadrée sur l’image." loading="lazy" decoding="async" />
+            <i class="viseur" aria-hidden="true"></i>
+          </div>
+          <div class="cartealerte" inert>
+            <div style={`--px:${px.toFixed(1)}%;--py:${py.toFixed(1)}%;--cx:${cx.toFixed(1)}%;--cy:${cy.toFixed(1)}%`}>
+              <img src={carte.src} srcset={carte.srcset} sizes="380px" alt="" loading="lazy" decoding="async" />
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1={cx} y1={cy} x2={px} y2={py + 3.4} vector-effect="non-scaling-stroke" />
+              </svg>
+              <i class="ici"></i>
+              <i class="labas"></i>
+            </div>
+          </div>
+          <button type="button" class="retour" data-appli-vers="accueil" aria-label="Fermer l’alerte" set:html={svg('retour')} />
+          <div class="feuille feuille--alerte">
+            <div class="mot">
+              <p class="mot__nom">Noyade</p>
+              <p>À 20 m du poste, droit devant</p>
+            </div>
+            <div class="gestes">
+              <button type="button" data-appli-geste="appeler"><Fragment set:html={svg('appel')} /><span>Appeler</span></button>
+              <button type="button" data-appli-geste="localiser" aria-pressed="false"><Fragment set:html={svg('lieu')} /><span>Localiser</span></button>
+            </div>
+            <p class="gestes__dit" aria-live="polite" data-appli-dit></p>
+          </div>
+        </div>
+
+        <nav class="menu" aria-label="Menu de l’application" data-appli-menu inert>
+          {
+            [['accueil', 'Accueil'], ['chiffres', 'Statistiques'], ['alerte', 'Alerte']].map(([id, nom]) => (
+              <button type="button" data-appli-vers={id}>
+                <Fragment set:html={svg(id)} />
+                <span>{nom}</span>
+              </button>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+
+    <div class="appli__cote">
+      <p class="appli__invite">Et à la montagne&nbsp;?</p>
+      <p>Le même système se décline sur les pistes.</p>
+      <button type="button" class="appli__lieu" data-appli-lieu aria-pressed="false">
+        <span class="est-plage">Passer à Snow Scan</span><span class="est-neige">Revenir à Sun Scan</span>
+      </button>
+      <p class="appli__note">Maquette, données de démonstration.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .appli {
+    --nuit: 6 24 44;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #06182c;
+    color: #fff;
+  }
+
+  .appli__lieux {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .appli__lieux img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 700ms;
+  }
+
+  .appli__lieux::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(var(--nuit) / 0.9), rgb(var(--nuit) / 0.8) 32%, rgb(var(--nuit) / 0.3) 56%, rgb(var(--nuit) / 0.8) 78%);
+  }
+
+  /* Un lieu à la fois : la plage ou la montagne */
+  .appli[data-lieu='plage'] .est-neige,
+  .appli[data-lieu='neige'] .est-plage {
+    display: none;
+  }
+
+  .appli[data-lieu] :is(.appli__lieux, .ecran) > img:is(.est-neige, .est-plage) {
+    display: block;
+  }
+
+  .appli[data-lieu='plage'] :is(.appli__lieux, .ecran) > img.est-neige,
+  .appli[data-lieu='neige'] :is(.appli__lieux, .ecran) > img.est-plage {
+    opacity: 0;
+  }
+
+  .appli__cadre {
+    display: grid;
+    gap: var(--space-xl) var(--col-gap);
+    align-items: center;
+    padding-block: var(--space-2xl);
+  }
+
+  .appli h2 {
+    max-width: 11ch;
+    font-size: var(--step-4);
+    font-stretch: 78%;
+    line-height: 0.93;
+    letter-spacing: -0.038em;
+  }
+
+  .appli__onglets {
+    display: grid;
+    margin-top: var(--space-l);
+  }
+
+  .appli__onglets button {
+    padding: 0.7rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.28);
+    text-align: left;
+    font-size: var(--step-2);
+    font-weight: 600;
+    font-stretch: 86%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #c5d5e2;
+    transition: color var(--dur-1);
+  }
+
+  .appli__onglets button[aria-selected='true'] {
+    color: #ffc21a;
+  }
+
+  .appli__onglets button:focus-visible,
+  .appli__lieu:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .appli__detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 450ms var(--ease-out);
+  }
+
+  .appli__detail > span {
+    overflow: hidden;
+    max-width: 34ch;
+    font-size: var(--step-0);
+    font-weight: 500;
+    font-stretch: 100%;
+    line-height: 1.42;
+    letter-spacing: 0;
+    color: #fff;
+  }
+
+  .appli__onglets button[aria-selected='true'] .appli__detail {
+    grid-template-rows: 1fr;
+    padding-top: 0.4rem;
+  }
+
+  .appli__cote {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+
+  .appli__invite {
+    font-size: var(--step-3);
+    font-weight: 600;
+    font-stretch: 80%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .appli__lieu {
+    min-height: 3.25rem;
+    margin-top: 0.6rem;
+    padding: 0.6rem 1.6rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #06182c;
+    font-weight: 650;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .appli__note {
+    margin-top: 1rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  @media (min-width: 900px) {
+    .appli__cadre {
+      grid-template-columns: 5fr minmax(20rem, 4fr) 3fr;
+      min-height: 100svh;
+      padding-block: calc(var(--header-h) + 1rem) 2.5rem;
+    }
+
+    .appli__cote {
+      align-self: end;
+      padding-bottom: 2rem;
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .appli__cadre {
+      grid-template-columns: 1fr 22rem;
+    }
+
+    .appli__cote {
+      grid-column: 1 / -1;
+      padding: 0;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .appli__lieux::after {
+      background: linear-gradient(rgb(var(--nuit) / 0.9), rgb(var(--nuit) / 0.74) 40%, rgb(var(--nuit) / 0.4) 60%, rgb(var(--nuit) / 0.85));
+    }
+
+    .tel {
+      margin-inline: auto;
+    }
+  }
+
+  /* ---- L'appareil ------------------------------------------------------- */
+  .tel {
+    container-type: size;
+    justify-self: center;
+    width: min(100%, 23.5rem);
+    height: 47rem;
+    overflow: hidden;
+    border: 0.55rem solid #04101f;
+    border-radius: 2.9rem;
+    background: #fff;
+    box-shadow: 0 2.5rem 4rem -1rem rgb(var(--nuit) / 0.75);
+  }
+
+  @media (min-width: 900px) {
+    .tel {
+      --h: max(33rem, min(47rem, 100svh - var(--header-h) - 3rem));
+      width: calc(var(--h) / 2);
+      height: var(--h);
+    }
+  }
+
+  .app {
+    --u: min(100cqw / 355, 100cqh / 640);
+    --encre: #06182c;
+    --encre-2: #43566a;
+    --eau: #d5f3f4;
+    --orange: #ff4d12;
+    position: relative;
+    height: 100cqh;
+    color: var(--encre);
+    font-size: calc(16 * var(--u));
+    line-height: 1.3;
+    --focus: #06182c;
+  }
+
+  .ecran {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+
+  .ecran[hidden] {
+    display: none;
+  }
+
+  .ecran:not([hidden]) {
+    animation: entre 420ms var(--ease-out);
+  }
+
+  @keyframes entre {
+    from {
+      opacity: 0;
+      transform: scale(1.025);
+    }
+  }
+
+  .plein {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 600ms;
+  }
+
+  .feuille {
+    position: relative;
+    display: grid;
+    gap: calc(16 * var(--u));
+    padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));
+    border-radius: calc(28 * var(--u)) calc(28 * var(--u)) 0 0;
+    background: #fff;
+  }
+
+  .feuille--menu {
+    margin-top: calc(-26 * var(--u));
+    padding-bottom: calc(92 * var(--u));
+  }
+
+  .app :global(.ic) {
+    width: calc(24 * var(--u));
+    height: calc(24 * var(--u));
+    flex: none;
+  }
+
+  .app button {
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      background var(--dur-1);
+  }
+
+  .app button:active {
+    transform: scale(0.97);
+  }
+
+  .app button:focus-visible {
+    outline: 3px solid var(--encre);
+    outline-offset: 2px;
+  }
+
+  /* Démarrage */
+  #ecran-demarrage {
+    background: #7fb2dc;
+  }
+
+  #ecran-demarrage .plein.est-plage {
+    height: 71%;
+    object-position: 50% 43%;
+  }
+
+  .ouverture {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: calc(26 * var(--u)) calc(20 * var(--u));
+    color: #fff;
+  }
+
+  .ouverture__nom {
+    width: min-content;
+    font-size: calc(82 * var(--u));
+    font-weight: 660;
+    font-stretch: 77%;
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+  }
+
+  .ouverture__nom span {
+    display: block;
+  }
+
+  .lieu {
+    position: relative;
+    display: flex;
+    gap: calc(4 * var(--u));
+    padding: calc(4 * var(--u));
+    border-radius: 99px;
+    background: rgb(6 24 44 / 0.72);
+    color: #fff;
+  }
+
+  .lieu :global(.ic) {
+    position: relative;
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    padding: calc(9 * var(--u));
+    transition: color 300ms;
+  }
+
+  .lieu::before {
+    content: '';
+    position: absolute;
+    left: calc(4 * var(--u));
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    border-radius: 50%;
+    background: #ffc21a;
+    transition:
+      transform 400ms var(--ease-out),
+      background 300ms;
+  }
+
+  .appli[data-lieu='neige'] .lieu::before {
+    background: #fff;
+    transform: translateX(calc(44 * var(--u)));
+  }
+
+  .appli[data-lieu='plage'] .lieu :global(.ic:first-of-type),
+  .appli[data-lieu='neige'] .lieu :global(.ic:last-of-type) {
+    color: var(--encre);
+  }
+
+  .champs {
+    display: grid;
+    gap: calc(8 * var(--u));
+  }
+
+  .champs > div {
+    padding: calc(9 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(16 * var(--u));
+    background: var(--eau);
+  }
+
+  .champs dt {
+    font-size: calc(13.5 * var(--u));
+    color: var(--encre-2);
+  }
+
+  .champs dd {
+    font-size: calc(18 * var(--u));
+    font-weight: 640;
+  }
+
+  .aller {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(60 * var(--u));
+    padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(24 * var(--u));
+    border-radius: 99px;
+    background: var(--orange);
+    font-size: calc(19 * var(--u));
+    font-weight: 660;
+  }
+
+  .aller :global(.ic) {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+    padding: calc(11 * var(--u));
+    border-radius: 50%;
+    background: var(--encre);
+    color: #fff;
+  }
+
+  /* Accueil et statistiques : l'image d'abord */
+  .direct {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .direct img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 62%;
+  }
+
+  .direct--carte img {
+    object-position: 50% 42%;
+  }
+
+  .direct p {
+    position: absolute;
+    top: calc(16 * var(--u));
+    left: calc(16 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    padding: calc(6 * var(--u)) calc(14 * var(--u));
+    border-radius: 99px;
+    background: #fff;
+    font-size: calc(15 * var(--u));
+    font-weight: 640;
+  }
+
+  .direct p i {
+    width: calc(9 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .risque {
+    display: flex;
+    align-items: flex-end;
+    gap: calc(16 * var(--u));
+  }
+
+  .risque > p {
+    font-size: calc(26 * var(--u));
+    font-weight: 640;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .risque b,
+  .total b {
+    font-size: calc(76 * var(--u));
+    font-weight: 660;
+    font-stretch: 78%;
+    line-height: 0.76;
+    letter-spacing: -0.05em;
+  }
+
+  .risque > div {
+    flex: 1;
+    font-size: calc(15 * var(--u));
+    font-weight: 600;
+  }
+
+  .risque__jauge {
+    height: calc(12 * var(--u));
+    margin-top: calc(7 * var(--u));
+    border-radius: 99px;
+    background: var(--eau);
+  }
+
+  .risque__jauge i {
+    display: block;
+    width: 65%;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffc21a;
+    transform-origin: left;
+    animation: remplit 900ms var(--ease-out) 150ms backwards;
+  }
+
+  @keyframes remplit {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .evenements {
+    display: grid;
+  }
+
+  .evenements li {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    min-height: calc(56 * var(--u));
+    border-top: 1px solid #d8e3ea;
+  }
+
+  .evenements .rond {
+    display: grid;
+    place-items: center;
+    width: calc(38 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--eau);
+  }
+
+  .evenements .rond :global(.ic) {
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+  }
+
+  .evenements p {
+    flex: 1;
+    font-weight: 600;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
+  .evenements time {
+    font-size: calc(14 * var(--u));
+    color: var(--encre-2);
+    white-space: nowrap;
+  }
+
+  .total {
+    display: flex;
+    align-items: baseline;
+    gap: calc(8 * var(--u));
+    font-size: calc(22 * var(--u));
+    font-weight: 640;
+    line-height: 1;
+  }
+
+  .ages {
+    display: grid;
+    gap: calc(7 * var(--u));
+  }
+
+  .ages li {
+    display: grid;
+    grid-template-columns: calc(66 * var(--u)) 1fr calc(24 * var(--u));
+    align-items: center;
+    gap: calc(8 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+
+  .ages i {
+    width: calc(var(--n) / 21 * 100%);
+    height: calc(18 * var(--u));
+    border-radius: calc(5 * var(--u));
+    background: #17a7b0;
+    transform-origin: left;
+    animation: remplit 700ms var(--ease-out) 120ms backwards;
+  }
+
+  .ages b {
+    text-align: right;
+    font-weight: 640;
+  }
+
+  .froid {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    padding-top: calc(12 * var(--u));
+    border-top: 1px solid #d8e3ea;
+    font-size: calc(15 * var(--u));
+  }
+
+  .froid p {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .froid div {
+    display: flex;
+    gap: calc(3 * var(--u));
+  }
+
+  .froid i {
+    width: calc(14 * var(--u));
+    height: calc(8 * var(--u));
+    border-radius: 9px;
+    background: #cfdde5;
+  }
+
+  .froid i:first-child {
+    background: #17a7b0;
+  }
+
+  /* Alerte */
+  .ecran--alerte {
+    justify-content: flex-end;
+    background: #0b8fae;
+  }
+
+  .vuealerte,
+  .cartealerte {
+    position: absolute;
+    inset: 0 0 calc(200 * var(--u));
+    overflow: hidden;
+    transition: opacity 350ms;
+  }
+
+  .vuealerte .plein {
+    object-position: 50% 24%;
+  }
+
+  .cartealerte {
+    opacity: 0;
+  }
+
+  .app:global(.est-localise) .vuealerte {
+    opacity: 0;
+  }
+
+  .app:global(.est-localise) .cartealerte {
+    opacity: 1;
+  }
+
+  .cartealerte > div {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, (100cqh - 200 * var(--u)) * 1100 / 1300);
+    aspect-ratio: 1100 / 1300;
+    transform: translate(-50%, -52%);
+  }
+
+  .cartealerte :is(img, svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cartealerte line {
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-dasharray: 2 9;
+    stroke-linecap: round;
+  }
+
+  .ici,
+  .labas {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .ici {
+    left: var(--cx);
+    top: var(--cy);
+    width: calc(22 * var(--u));
+    aspect-ratio: 1;
+    border: calc(5 * var(--u)) solid #fff;
+    background: var(--encre);
+  }
+
+  .labas {
+    left: var(--px);
+    top: var(--py);
+    width: calc(52 * var(--u));
+    aspect-ratio: 1;
+    border: calc(4 * var(--u)) solid var(--orange);
+    box-shadow: 0 0 0 calc(3 * var(--u)) #fff;
+  }
+
+  .viseur {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: calc(204 * var(--u));
+    aspect-ratio: 1.15;
+    border: calc(4 * var(--u)) solid var(--orange);
+    border-radius: calc(16 * var(--u));
+    box-shadow: 0 0 0 calc(3 * var(--u)) #fff;
+    transform: translate(-50%, -50%);
+    animation: cale 600ms var(--ease-out) backwards;
+  }
+
+  @keyframes cale {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.7);
+    }
+  }
+
+  .retour {
+    position: absolute;
+    top: calc(14 * var(--u));
+    left: calc(14 * var(--u));
+    display: grid;
+    place-items: center;
+    width: calc(46 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .feuille--alerte {
+    background: var(--orange);
+  }
+
+  .mot__nom {
+    font-size: calc(74 * var(--u));
+    font-weight: 670;
+    font-stretch: 77%;
+    line-height: 0.84;
+    letter-spacing: -0.045em;
+  }
+
+  .mot p:last-child {
+    margin-top: calc(8 * var(--u));
+    font-weight: 620;
+  }
+
+  .gestes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(8 * var(--u));
+  }
+
+  .gestes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8 * var(--u));
+    min-height: calc(64 * var(--u));
+    border-radius: calc(20 * var(--u));
+    background: var(--encre);
+    color: #fff;
+    font-size: calc(18 * var(--u));
+    font-weight: 650;
+  }
+
+  .gestes button:last-child {
+    background: #fff;
+    color: var(--encre);
+  }
+
+  .gestes__dit {
+    min-height: calc(20 * var(--u));
+    font-size: calc(15 * var(--u));
+    font-weight: 620;
+    text-align: center;
+  }
+
+  /* Menu bas */
+  .menu {
+    position: absolute;
+    inset: auto calc(10 * var(--u)) calc(10 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: calc(5 * var(--u));
+    border-radius: calc(24 * var(--u));
+    background: var(--encre);
+    color: #c5d5e2;
+    transition:
+      opacity 250ms,
+      transform 400ms var(--ease-out);
+  }
+
+  .menu[inert] {
+    opacity: 0;
+    transform: translateY(120%);
+  }
+
+  .menu button {
+    display: grid;
+    justify-items: center;
+    gap: calc(2 * var(--u));
+    padding: calc(7 * var(--u)) 0 calc(6 * var(--u));
+    border-radius: calc(19 * var(--u));
+    font-size: calc(13 * var(--u));
+    font-weight: 600;
+  }
+
+  .menu button:global([aria-current='true']) {
+    background: #fff;
+    color: var(--encre);
+  }
+
+  .menu button:focus-visible {
+    outline-color: #ffc21a;
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .appli__onglets button:hover {
+      color: #ffc21a;
+    }
+
+    .aller:hover {
+      background: #ff7038;
+    }
+
+    .appli__lieu:hover {
+      background: #ffc21a;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .appli :is(.ecran, .viseur, .ages i, .risque__jauge i) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { initAppli } from '@/scripts/mobotix/appli';
+  initAppli();
+</script>

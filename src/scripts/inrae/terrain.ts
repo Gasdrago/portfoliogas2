@@ -1,5 +1,5 @@
 import { hash, poser } from './dessin';
-import { ajuster, avancement, boucle } from './outils';
+import { ajuster, avancement, boucle } from '../recit/outils';
 import { reducedMotion } from '../motion';
 
 /** Bande de terrain : défilement vertical converti en travelling latéral. */

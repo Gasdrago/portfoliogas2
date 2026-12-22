@@ -1,0 +1,558 @@
+---
+/**
+ * « Vous êtes de garde » : trouver, parmi les nageurs, la personne en
+ * difficulté. Puis la même scène avec Sun Scan. Démonstration scénarisée :
+ * aucune détection réelle, seul le temps du visiteur est mesuré.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import places from '@/assets/mobotix/garde/positions.json';
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('@/assets/mobotix/garde/*.{webp,jpg}', { eager: true });
+const fichier = (nom: string) => Object.entries(fichiers).find(([c]) => c.includes(`/${nom}.`))![1].default;
+const nageurs = await Promise.all(
+  Array.from({ length: 12 }, async (_, i) => (await getImage({ src: fichier(`n${String(i).padStart(2, '0')}`), format: 'webp', quality: 86 })).src),
+);
+const fond = async (nom: string, widths: number[]) => (await getImage({ src: fichier(nom), widths, format: 'webp', quality: 80 })).srcSet.attribute;
+const large = await fond('fond-l', [1100, 1650, 2200]);
+const haut = await fond('fond-p', [720, 1080]);
+const formats = ['l', 'p'] as const;
+---
+
+<section class="garde" data-garde data-etat="avant" data-surface="dark" aria-labelledby="garde-titre">
+  <div class="garde__scene" data-garde-scene>
+    {
+      formats.map((f) => (
+        <div class={`mer mer--${f}`} data-garde-mer={f}>
+          <img
+            srcset={f === 'l' ? large : haut}
+            sizes={f === 'l' ? 'max(100vw, 177svh)' : 'max(100vw, 56svh)'}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            data-garde-fond
+          />
+          <canvas aria-hidden="true" />
+          {places[f].map((n, i) => (
+            <button
+              type="button"
+              class="nageur"
+              style={`--x:${n.x}%;--y:${n.y}%;--l:${n.l}%;--d:${((i * 37) % 23) / 10}s;--t:${(2.8 + ((i * 13) % 9) / 6).toFixed(2)}s;--o:${Math.round(n.x * 9)}ms`}
+              data-nageur={n.m === places.detresse ? 'aide' : 'bien'}
+              aria-label={`Nageur ${i + 1}`}
+              disabled
+            >
+              <img src={nageurs[n.m]} alt="" width="420" height="420" loading="lazy" decoding="async" />
+              <i aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="garde__voile" aria-hidden="true"></div>
+
+  <div class="garde__texte container">
+    <div class="bloc bloc--avant">
+      <h2 id="garde-titre">Vous êtes de&nbsp;garde.</h2>
+      <p>Une personne va avoir besoin d’aide. À vous de la trouver, à l’œil&nbsp;nu.</p>
+      <button type="button" class="go" data-garde-aller="veille">Prendre la garde</button>
+    </div>
+
+    <div class="bloc bloc--trouve" tabindex="-1" data-garde-resultat>
+      <p class="garde__gros" data-garde-temps>Trouvée.</p>
+      <p data-garde-suite>Reprenez la même scène, avec Sun&nbsp;Scan au poste.</p>
+      <button type="button" class="go" data-garde-aller="scan">Revoir avec Sun Scan</button>
+    </div>
+  </div>
+
+  <div class="garde__barre container" data-garde-barre>
+    <p><span data-garde-chrono>0,0 s</span> Touchez la personne en&nbsp;difficulté.</p>
+    <button type="button" data-garde-aller="passe">Je ne la vois pas</button>
+  </div>
+
+  <div class="alerte" data-garde-alerte tabindex="-1" role="group" aria-label="Alerte Sun Scan">
+    <div class="alerte__tete">
+      <p class="alerte__nom">Noyade</p>
+      <p data-garde-ou>Zone de baignade</p>
+    </div>
+    <div class="alerte__actions">
+      <button type="button" data-garde-aller="localise">Localiser</button>
+      <button type="button" data-garde-aller="appelle">Appeler</button>
+    </div>
+    <div class="alerte__fin" tabindex="-1" data-garde-fin>
+      <p data-garde-decision></p>
+      <button type="button" data-garde-aller="avant">Recommencer</button>
+    </div>
+  </div>
+
+  <p class="garde__mention container">Démonstration scénarisée. Le projet est un concept, la détection n’est pas réelle.</p>
+  <p class="sr-only" aria-live="polite" data-garde-dit></p>
+</section>
+
+<style>
+  .garde {
+    --nuit: 6 24 44;
+    position: relative;
+    display: grid;
+    height: max(100svh, 34rem);
+    overflow: clip;
+    background: #0b8fae;
+    color: #fff;
+  }
+
+  .garde__scene {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  .mer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .mer--l {
+    aspect-ratio: 2200 / 1240;
+    width: max(100vw, max(100svh, 34rem) * 2200 / 1240);
+  }
+
+  .mer--p {
+    display: none;
+    aspect-ratio: 1080 / 1920;
+    width: max(100vw, max(100svh, 34rem) * 1080 / 1920);
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .mer--l {
+      display: none;
+    }
+
+    .mer--p {
+      display: block;
+    }
+  }
+
+  .mer > img,
+  .mer > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mer > canvas {
+    opacity: 0;
+  }
+
+  /* L'image d'un nageur fait 2,5 m de côté ; l'eau passe un peu sous son centre. */
+  .nageur {
+    position: absolute;
+    left: calc(var(--x) - var(--l) / 2);
+    top: var(--y);
+    width: var(--l);
+    aspect-ratio: 1;
+    margin-top: calc(var(--l) * -0.56);
+    cursor: inherit;
+    transition: filter 500ms;
+  }
+
+  .mer--p .nageur {
+    margin-top: calc(var(--l) * -0.56);
+  }
+
+  .nageur img {
+    width: 100%;
+    height: 100%;
+    animation: flotte var(--t) ease-in-out var(--d) infinite alternate;
+  }
+
+  .nageur[data-nageur='aide'] img {
+    animation: lutte 1.5s ease-in-out infinite alternate;
+  }
+
+  .garde[data-etat='avant'] .nageur[data-nageur='aide'] {
+    opacity: 0;
+  }
+
+  .garde[data-etat='veille'] .nageur {
+    cursor: pointer;
+  }
+
+  .nageur[data-nageur='aide'] {
+    transition: opacity 900ms;
+  }
+
+  @keyframes flotte {
+    from {
+      transform: translateY(-1.6%) rotate(-1.4deg);
+    }
+
+    to {
+      transform: translateY(2.2%) rotate(1.6deg);
+    }
+  }
+
+  @keyframes lutte {
+    from {
+      transform: translateY(0) rotate(-4deg);
+    }
+
+    to {
+      transform: translateY(7%) rotate(4deg);
+    }
+  }
+
+  /* Le cadre posé par la caméra */
+  .nageur i {
+    position: absolute;
+    inset: 22% 14% 28%;
+    border-radius: 0.6rem;
+    opacity: 0;
+    transform: scale(1.5);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
+  }
+
+  .nageur:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -8px;
+    border-radius: 1rem;
+  }
+
+  .garde:is([data-etat='scan'], [data-etat='alerte']) .nageur i {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--o),
+      transform 420ms var(--ease-out) var(--o);
+  }
+
+  .garde[data-etat='alerte'] .nageur[data-nageur='bien'] i {
+    opacity: 0.38;
+    transition: opacity 400ms;
+  }
+
+  .garde:is([data-etat='alerte'], [data-etat='trouve']) .nageur[data-nageur='aide'] {
+    z-index: 2;
+  }
+
+  .garde:is([data-etat='alerte'], [data-etat='trouve']) .nageur[data-nageur='aide'] i {
+    inset: 8% 4% 16%;
+    opacity: 1;
+    transform: none;
+    box-shadow:
+      inset 0 0 0 4px #ff4d12,
+      0 0 0 3px #fff;
+    animation: appel 1s ease-out 3;
+  }
+
+  @keyframes appel {
+    from {
+      outline: 0 solid rgb(255 77 18 / 0.9);
+      outline-offset: 0;
+    }
+
+    to {
+      outline: 6px solid rgb(255 77 18 / 0);
+      outline-offset: 2.4rem;
+    }
+  }
+
+  .nageur::after {
+    content: 'Tout va bien';
+    position: absolute;
+    left: 50%;
+    bottom: 78%;
+    padding: 0.35rem 0.8rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #0b2545;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 0.6rem);
+    transition:
+      opacity 200ms,
+      transform 300ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .nageur:global(.est-bien) {
+    z-index: 3;
+  }
+
+  .nageur:global(.est-bien)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Textes */
+  .garde__voile {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(var(--nuit) / 0.88), rgb(var(--nuit) / 0.66) 38%, rgb(var(--nuit) / 0) 78%);
+    transition: opacity 600ms;
+    pointer-events: none;
+  }
+
+  .garde:is([data-etat='veille'], [data-etat='scan'], [data-etat='alerte']) .garde__voile {
+    opacity: 0;
+  }
+
+  .garde__texte {
+    position: relative;
+    display: grid;
+    align-items: end;
+    padding-bottom: clamp(4.5rem, 11svh, 7rem);
+    pointer-events: none;
+  }
+
+  .bloc {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 400ms,
+      transform 600ms var(--ease-out),
+      visibility 0s 400ms;
+  }
+
+  .garde[data-etat='avant'] .bloc--avant,
+  .garde[data-etat='trouve'] .bloc--trouve {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .garde h2,
+  .garde__gros {
+    max-width: 12ch;
+    font-size: clamp(3.4rem, min(0.6rem + 9vw, 22svh), 11rem);
+    font-weight: 600;
+    font-stretch: 77%;
+    line-height: 0.88;
+    letter-spacing: -0.042em;
+  }
+
+  .bloc p:not(.garde__gros) {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.36;
+  }
+
+  .go {
+    min-height: 3.75rem;
+    padding: 0.75rem 2rem;
+    border-radius: 99px;
+    background: #ff4d12;
+    color: #06182c;
+    font-size: var(--step-1);
+    font-weight: 650;
+    transition:
+      background var(--dur-1),
+      transform var(--dur-1) var(--ease-out);
+  }
+
+  .garde button:active {
+    transform: scale(0.98);
+  }
+
+  .garde :is(.go, .garde__barre button, .alerte button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .garde__barre {
+    position: absolute;
+    inset: auto 0 clamp(3.25rem, 8svh, 5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 400ms;
+    pointer-events: none;
+  }
+
+  .garde[data-etat='veille'] .garde__barre {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .garde__barre p {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.8rem 1.5rem;
+    border-radius: 1.6rem;
+    background: rgb(var(--nuit) / 0.9);
+    font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .garde__barre span {
+    min-width: 4.6ch;
+    font-size: var(--step-2);
+    font-stretch: 84%;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .garde__barre button {
+    min-height: 3.25rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #06182c;
+    font-weight: 650;
+    pointer-events: auto;
+  }
+
+  .garde__mention {
+    position: absolute;
+    inset: auto 0 1.1rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  .garde:is([data-etat='veille'], [data-etat='scan'], [data-etat='alerte']) .garde__mention {
+    color: rgb(var(--nuit));
+  }
+
+  /* L'alerte, telle que l'application l'affiche */
+  .alerte {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(3.25rem, 8svh, 5rem);
+    z-index: 4;
+    display: grid;
+    gap: 1.25rem;
+    width: min(25rem, 100% - 2 * var(--gutter));
+    padding: 1.5rem;
+    border-radius: 2rem;
+    background: #ff4d12;
+    color: #06182c;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(var(--nuit) / 0.7);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.96);
+    transition:
+      opacity 250ms,
+      transform 550ms var(--ease-out);
+  }
+
+  .garde[data-etat='alerte'] .alerte {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .alerte__nom {
+    font-size: 3.6rem;
+    font-weight: 660;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .alerte__tete p:last-child {
+    margin-top: 0.4rem;
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  .alerte__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .alerte button {
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 99px;
+    background: #06182c;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+
+  .alerte__actions button:first-child {
+    background: #fff;
+    color: #06182c;
+  }
+
+  .alerte__fin {
+    display: none;
+    gap: 1.1rem;
+    justify-items: start;
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .garde:global(.est-decide) .alerte__actions {
+    display: none;
+  }
+
+  .garde:global(.est-decide) .alerte__fin {
+    display: grid;
+  }
+
+  .garde [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .go:hover {
+      background: #ff7038;
+    }
+
+    .garde__barre button:hover {
+      background: #ffe3d8;
+    }
+
+    .alerte button:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .garde__barre {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nageur img,
+    .nageur i {
+      animation: none !important;
+    }
+  }
+
+  /* Sans script, la scène reste une image. */
+  :global(html:not(.js)) .garde .go {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initGarde } from '@/scripts/mobotix/garde';
+  initGarde();
+</script>
