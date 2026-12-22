@@ -1,0 +1,250 @@
+---
+/**
+ * Des objectifs à l'idée : trois points deviennent trois disques, qui se
+ * retournent sur les trois pistes, puis se rejoignent en un seul.
+ */
+import { Image } from 'astro:assets';
+import robot from '@/assets/mobotix/illustrations/robot.webp';
+import camo from '@/assets/mobotix/illustrations/camo.svg?url';
+
+const objectifs = [
+  ['Changer l’image de la caméra', 'Une caméra de bienveillance, pas de surveillance.'],
+  ['Une caméra pour vous', 'Rendre service aux usagers.'],
+  ['Changer le design du produit', 'Lui donner une apparence plus adaptée.'],
+];
+---
+
+<section class="trois" data-trois data-surface="light" aria-label="Des objectifs à l’idée">
+  <div class="trois__scene">
+    <h2 class="container" data-t-titre>Changer la relation entre l’humain et la&nbsp;caméra.</h2>
+    <ol role="list" class="disques disques--objectifs">
+      {
+        objectifs.map(([t, d]) => (
+          <li data-t-objectif>
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2 class="container" data-t-titre>Trois pistes, dessinées puis&nbsp;fusionnées.</h2>
+    <ul role="list" class="disques disques--pistes">
+      <li data-t-piste>
+        <div>
+          <Image src={robot} alt="" width={440} loading="lazy" />
+          <h3>Mini-vigile</h3>
+          <p>Mettre l’intelligence du robot au service de l’humain.</p>
+        </div>
+      </li>
+      <li data-t-piste>
+        <div>
+          <svg viewBox="0 0 200 392" aria-hidden="true">
+            <rect x="4" y="4" width="192" height="384" rx="34" fill="#14234b"></rect>
+            <rect x="15" y="15" width="170" height="362" rx="24" fill="#fff"></rect>
+            <rect x="66" y="24" width="68" height="17" rx="8.500" fill="#14234b"></rect>
+            <rect x="34" y="70" width="132" height="86" rx="12" fill="#3d5ce6"></rect>
+            <rect x="34" y="170" width="132" height="22" rx="8" fill="#a9d3f5"></rect>
+            <rect x="34" y="204" width="92" height="22" rx="8" fill="#a9d3f5"></rect>
+            <rect x="34" y="316" width="132" height="36" rx="18" fill="#14234b"></rect>
+          </svg>
+          <h3>Application</h3>
+          <p>Faire le lien entre le téléphone et la caméra.</p>
+        </div>
+      </li>
+      <li data-t-piste>
+        <div>
+          <img src={camo} alt="" width="386" height="386" loading="lazy" />
+          <h3>Camouflage</h3>
+          <p>Habiller la caméra pour la rendre plus discrète.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="fusion" data-t-fusion>
+      <div class="container">
+        <h2 data-t-mot>VisionPro+</h2>
+        <p data-t-mot>Notre idée&nbsp;: un œil augmenté pour les professionnels.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trois {
+    position: relative;
+    background: #fff;
+    color: var(--marine);
+  }
+
+  .trois h2 {
+    padding-block: var(--space-xl) var(--space-l);
+    font-size: clamp(2.4rem, min(1.2rem + 3.3vw, 9svh), 4.6rem);
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+
+  .disques {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-m);
+  }
+
+  .disques li {
+    --d: clamp(17rem, min(30vw, 58svh), 34rem);
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+    text-align: center;
+  }
+
+  .disques li > div {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--d) * 0.025);
+    width: 74%;
+  }
+
+  .disques--objectifs li {
+    background: var(--bleu);
+    color: #fff;
+  }
+
+  .disques--objectifs li:nth-child(2) {
+    background: var(--ciel);
+    color: var(--marine);
+  }
+
+  .disques--objectifs li:nth-child(3) {
+    background: var(--marine);
+  }
+
+  .disques--pistes li {
+    background: var(--brume);
+    mix-blend-mode: multiply;
+  }
+
+  .disques--pistes :is(img, svg) {
+    width: auto;
+    height: calc(var(--d) * 0.44);
+  }
+
+  .disques h3 {
+    font-size: calc(var(--d) * 0.082);
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .disques p {
+    max-width: 24ch;
+    font-size: max(0.875rem, calc(var(--d) * 0.045));
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .fusion {
+    display: grid;
+    align-items: center;
+    margin-top: var(--space-xl);
+    padding-block: var(--space-2xl);
+    background: var(--bleu);
+    color: #fff;
+  }
+
+  .fusion h2 {
+    padding: 0;
+    font-size: clamp(3.6rem, 15.5vw, 17rem);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+
+  .fusion p {
+    max-width: 24ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .trois:global(.est-anime) {
+    height: 640svh;
+  }
+
+  .trois:global(.est-anime) .trois__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .trois:global(.est-anime) .trois__scene > h2 {
+    position: absolute;
+    inset: calc(var(--header-h) + min(0.5rem, 1svh)) 0 auto;
+    padding-block: 0;
+  }
+
+  .trois:global(.est-anime) .disques {
+    display: block;
+  }
+
+  .trois:global(.est-anime) .disques li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  .trois:global(.est-anime) .fusion {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    clip-path: circle(0 at 50% 50%);
+  }
+
+  @media (min-width: 900px) {
+    .trois h2.container {
+      padding-right: 32vw;
+    }
+
+    .trois:global(.est-anime) .disques li {
+      --d: min(30vw, 62svh, 38rem);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .trois h2:not([data-t-mot]) {
+      font-size: 2.1rem;
+    }
+
+    .trois:global(.est-anime) .disques li {
+      --d: min(62vw, 31svh);
+    }
+
+    .disques--pistes li > div {
+      width: 84%;
+    }
+
+    .trois:global(.est-anime) .disques--pistes :is(img, svg) {
+      height: calc(var(--d) * 0.38);
+    }
+
+    .trois:global(.est-anime) .disques p {
+      font-size: 0.8125rem;
+      line-height: 1.22;
+    }
+  }
+</style>

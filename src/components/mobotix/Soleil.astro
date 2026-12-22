@@ -1,0 +1,315 @@
+---
+/**
+ * Ouverture de l'étude de cas Mobotix : le soleil se lève sur la mer, puis
+ * devient l'œil d'une caméra qui suit le pointeur.
+ */
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<header class="soleil" data-soleil data-surface="light">
+  <div class="soleil__scene">
+    <div class="soleil__titre" data-s-titre>
+      <h1 class="container"><span class="sr-only">{project.client} — </span><span>Sun</span> <span>Scan</span></h1>
+    </div>
+    <div class="soleil__mer" data-s-mer aria-hidden="true"></div>
+    <div class="soleil__nuit" data-s-nuit aria-hidden="true"></div>
+    <div class="astre" data-s-astre aria-hidden="true">
+      <div class="oeil" data-s-oeil>
+        <i class="oeil__iris"></i>
+        <i class="oeil__anneau"></i>
+        <i class="oeil__pupille"></i>
+        <i class="oeil__eclat"></i>
+      </div>
+      <div class="viseur" data-s-viseur><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="soleil__pied" data-s-pied>
+      <div class="container">
+        <p class="soleil__question">Une caméra au bénéfice des usagers, pour Mobotix.</p>
+        <nav class="t-meta" aria-label="Fil d’Ariane">
+          <a class="link link--quiet" href={href('projets/')}>Projets</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{project.index} — {project.client}</span>
+        </nav>
+      </div>
+    </div>
+
+    <div class="soleil__paroles">
+      <p class="container" data-s-parole><span>D’habitude, une caméra surveille.</span></p>
+      <p class="container" data-s-parole><span>Comment en faire un outil <b>pour</b> l’utilisateur&nbsp;?</span></p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .soleil {
+    position: relative;
+    background: var(--ciel);
+    color: var(--marine);
+  }
+
+  .soleil__scene {
+    position: relative;
+    overflow: hidden;
+    min-height: 100svh;
+  }
+
+  .soleil__titre {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    height: 74svh;
+    align-items: end;
+  }
+
+  .soleil h1 {
+    font-size: min(37svh, 25vw);
+    font-weight: 700;
+    font-stretch: 82%;
+    line-height: 0.79;
+    letter-spacing: -0.055em;
+    margin-bottom: -0.035em;
+  }
+
+  .soleil h1 span:not(.sr-only) {
+    display: block;
+    margin-left: -0.035em;
+  }
+
+  .soleil__mer,
+  .soleil__nuit {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    background: var(--bleu);
+    transform: translateY(74%);
+  }
+
+  .soleil__nuit {
+    background: var(--marine);
+    transform: translateY(100%);
+  }
+
+  .astre {
+    --d: min(62svh, 46vw);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--d);
+    height: var(--d);
+    transform: translate3d(calc(70vw - var(--d) / 2), calc(74svh - var(--d) / 2), 0);
+    clip-path: inset(0 -1px 50% -1px);
+  }
+
+  .oeil {
+    --ouvre: 0;
+    --doux: 0;
+    --gx: 0;
+    --gy: 0;
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--jaune);
+    overflow: hidden;
+  }
+
+  .oeil i {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+  }
+
+  .oeil__iris {
+    width: 72%;
+    height: 72%;
+    background: color-mix(in srgb, #fff calc(var(--doux) * 100%), var(--marine));
+    transform: translate(calc(var(--gx) * 9%), calc(var(--gy) * 9%)) scale(var(--ouvre));
+  }
+
+  .oeil__anneau {
+    width: 52%;
+    height: 52%;
+    background: var(--bleu);
+    transform: translate(calc(var(--gx) * 24%), calc(var(--gy) * 24%)) scale(var(--ouvre));
+  }
+
+  .oeil__pupille {
+    width: 26%;
+    height: 26%;
+    background: var(--marine);
+    transform: translate(calc(var(--gx) * 74%), calc(var(--gy) * 74%)) scale(calc(var(--ouvre) * (1 + var(--doux) * 0.3)));
+  }
+
+  .oeil__eclat {
+    width: 9%;
+    height: 9%;
+    background: #fff;
+    transform: translate(calc(var(--gx) * 200% + 90%), calc(var(--gy) * 200% - 90%)) scale(var(--ouvre));
+  }
+
+  .viseur {
+    position: absolute;
+    inset: -5%;
+    opacity: 0;
+  }
+
+  .viseur i {
+    position: absolute;
+    width: 14%;
+    aspect-ratio: 1;
+    border: solid #fff;
+    border-width: 3px 0 0 3px;
+  }
+
+  .viseur i:nth-child(2) {
+    right: 0;
+    rotate: 90deg;
+  }
+
+  .viseur i:nth-child(3) {
+    right: 0;
+    bottom: 0;
+    rotate: 180deg;
+  }
+
+  .viseur i:nth-child(4) {
+    bottom: 0;
+    rotate: 270deg;
+  }
+
+  .soleil__pied {
+    position: absolute;
+    inset: 74svh 0 auto;
+    display: grid;
+    height: 26svh;
+    align-items: center;
+    color: #fff;
+  }
+
+  .soleil__pied .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-s) var(--col-gap);
+  }
+
+  .soleil__question {
+    max-width: 24ch;
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .soleil__pied nav {
+    color: #fff;
+  }
+
+  .soleil__paroles {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: 100svh;
+    padding-block: var(--space-xl);
+    position: relative;
+    background: var(--marine);
+    color: #fff;
+  }
+
+  .soleil__paroles p {
+    font-size: clamp(2.7rem, min(0.9rem + 5.4vw, 13svh), 7.4rem);
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+  }
+
+  .soleil__paroles span {
+    display: block;
+    max-width: 11ch;
+    text-wrap: balance;
+  }
+
+  .soleil__paroles b {
+    color: var(--jaune);
+    font-weight: inherit;
+  }
+
+  @media (max-width: 899px) {
+    .astre {
+      --d: min(76vw, 46svh);
+      transform: translate3d(calc(50vw - var(--d) / 2), calc(74svh - var(--d) * 0.54), 0);
+      clip-path: inset(0 -1px 46% -1px);
+    }
+
+    .soleil__titre {
+      inset: calc(var(--header-h) + 0.75rem) 0 auto;
+      height: auto;
+    }
+
+    .soleil h1 {
+      font-size: min(38vw, 21svh);
+    }
+
+    .soleil__pied .container {
+      display: grid;
+      justify-content: start;
+    }
+  }
+
+  .soleil:global(.est-anime) {
+    height: 500svh;
+  }
+
+  .soleil:global(.est-anime) .soleil__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .soleil:global(.est-anime) .soleil__titre,
+  .soleil:global(.est-anime) .astre {
+    will-change: transform;
+  }
+
+  .soleil:global(.est-anime) .astre {
+    clip-path: none;
+  }
+
+  .soleil:global(.est-anime) .soleil__paroles {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .soleil:global(.est-anime) .soleil__paroles p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (max-width: 899px) {
+    .soleil:global(.est-anime) .soleil__paroles p {
+      align-items: end;
+      padding-bottom: 7svh;
+    }
+  }
+</style>
+
+<script>
+  import { initRecit } from '@/scripts/mobotix/recit';
+  initRecit();
+</script>

@@ -1,16 +1,19 @@
 ---
 import { Image } from 'astro:assets';
 import CaseStudy from '@/layouts/CaseStudy.astro';
-import Veille from '@/components/mobotix/Veille.astro';
+import Soleil from '@/components/mobotix/Soleil.astro';
 import Garde from '@/components/mobotix/Garde.astro';
-import Objet from '@/components/mobotix/Objet.astro';
 import Appli from '@/components/mobotix/Appli.astro';
 import { getProject } from '@/data/projects';
+import Trois from '@/components/mobotix/Trois.astro';
+import Regard from '@/components/mobotix/Regard.astro';
+import Eclate from '@/components/mobotix/Eclate.astro';
 import piscine from '@/assets/mobotix/piscine.jpg';
-import louis from '@/assets/mobotix/vues/louis.jpg';
-import camouflage from '@/assets/mobotix/pistes/camouflage.webp';
-import vigile from '@/assets/mobotix/pistes/vigile.webp';
-import telephone from '@/assets/mobotix/pistes/telephone.webp';
+import poste from '@/assets/mobotix/poste.jpg';
+import bras from '@/assets/mobotix/bras.webp';
+import bouee from '@/assets/mobotix/bouee.webp';
+import famille from '@/assets/mobotix/illustrations/famille.webp';
+import qr from '@/assets/mobotix/illustrations/qr.svg?url';
 
 const project = getProject('mobotix-sun-scan');
 
@@ -21,34 +24,10 @@ const faits = [
   ['Missions', `${project.tasks.join('. ')}.`],
   ['Livrables', `${project.deliverables.join(', ')}.`],
 ];
-
-const pistes = [
-  {
-    image: camouflage,
-    piste: 'Un habillage de caméra',
-    idee: 'Rendre la caméra plus discrète.',
-    devient: 'La bouée',
-    texte: 'Un objet de secours, à sa place sur la plage.',
-  },
-  {
-    image: vigile,
-    piste: 'Un mini-vigile assistant',
-    idee: 'Mettre l’intelligence du robot au service de l’humain.',
-    devient: 'L’alerte',
-    texte: 'La caméra repère, le maître-nageur décide.',
-  },
-  {
-    image: telephone,
-    piste: 'Un gadget pour téléphone',
-    idee: 'Relier le téléphone et la caméra.',
-    devient: 'L’application',
-    texte: 'Elle fait la jonction entre les deux autres.',
-  },
-];
 ---
 
 <CaseStudy slug={project.slug} surface="light">
-  <Veille slot="hero" project={project} />
+  <Soleil slot="hero" project={project} />
 
   <section class="bref container" aria-label="Le projet en bref">
     <p class="bref__resume">
@@ -67,69 +46,33 @@ const pistes = [
     </dl>
   </section>
 
-  <Garde />
+  <Trois />
 
-  <section class="louis" aria-label="Profil cible">
-    <Image
-      class="louis__photo"
-      src={louis}
-      alt=""
-      widths={[600, 1000, louis.width]}
-      sizes="(min-width: 900px) 40vw, 100vw"
-      format="webp"
-      quality={84}
-      loading="lazy"
-    />
-    <figure class="container">
-      <blockquote>
-        « Je trouverais utile de pouvoir bénéficier d’une aide pouvant élargir mon champ de vision, et donc réduire mon
-        temps de réaction et d’action. »
-      </blockquote>
-      <figcaption>Louis, maître-nageur sur une plage. Le profil pour qui Sun Scan est dessiné.</figcaption>
-    </figure>
-  </section>
-
-  <section class="pistes container" aria-labelledby="pistes-titre">
-    <h2 id="pistes-titre">Trois pistes. Aucune abandonnée.</h2>
-    <ol role="list">
-      {
-        pistes.map((p) => (
-          <li data-reveal>
-            <Image src={p.image} alt="" widths={[260, 520]} sizes="260px" format="webp" quality={88} loading="lazy" />
-            <div>
-              <h3>{p.piste}</h3>
-              <p>{p.idee}</p>
-            </div>
-            <svg viewBox="0 0 120 24" aria-hidden="true">
-              <path d="M2 12h112M104 3l10 9-10 9" />
-            </svg>
-            <div class="pistes__fin">
-              <p class="pistes__nom">
-                <span class="sr-only">devient </span>
-                {p.devient}
-              </p>
-              <p>{p.texte}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section class="poc" aria-labelledby="poc-titre">
-    <div class="container poc__cadre">
-      <div class="poc__texte">
-        <h2 id="poc-titre">Une caméra pour votre sécurité&nbsp;: qui dit oui&nbsp;?</h2>
-        <p>
-          Avant de dessiner l’objet, un test à la porte de la piscine Suzanne Berlioux, à Paris. Une affiche, un QR code, une
-          boîte de bracelets. Comment réagit-on à une caméra présentée comme une protection ?
-        </p>
-        <p>
-          La question posée pendant le test : « Si le maître-nageur avait des yeux augmentés, que pourrait-il
-          faire ? »
-        </p>
+  <section class="poc container" aria-labelledby="poc-titre">
+    <h2 id="poc-titre">L’idée de bienveillance <span class="lie">est-elle</span> bien&nbsp;respectée&nbsp;?</h2>
+    <p class="poc__intro">
+      Un test à la porte de la piscine Suzanne Berlioux, à Paris, pour voir comment les gens réagissent à une caméra
+      installée pour leur sécurité.
+    </p>
+    <div class="somme">
+      <div class="affiche" data-reveal>
+        <p>Prenez un bracelet pour votre&nbsp;sécurité</p>
+        <img src={qr} alt="" width="250" height="250" loading="lazy" />
+        <p>Pour plus d’information, scannez le QR&nbsp;code</p>
       </div>
-      <p class="poc__affiche" data-reveal><span>Prenez un bracelet pour votre sécurité</span></p>
+      <span aria-label="plus">+</span>
+      <svg class="boite" viewBox="0 0 420 380" role="img" aria-label="une boîte de bracelets" data-reveal>
+        <path d="M60 190 210 250v116L60 306Z" fill="#4a6cf0"></path>
+        <path d="M210 250 360 190v116L210 366Z" fill="#3451c4"></path>
+        <path d="M60 190 210 130l150 60-150 60Z" fill="#14234b"></path>
+        <path d="M210 130 360 190 390 90 240 30Z" fill="#7d96f6"></path>
+        <g fill="none" stroke-width="13">
+          <ellipse cx="170" cy="184" rx="40" ry="17" stroke="#7ec3f5"></ellipse>
+          <ellipse cx="236" cy="200" rx="40" ry="17" stroke="#fff"></ellipse>
+          <ellipse cx="232" cy="168" rx="40" ry="17" stroke="#ff4d12"></ellipse>
+        </g>
+      </svg>
+      <span aria-label="égale">=</span>
       <Image
         class="poc__photo"
         src={piscine}
@@ -141,18 +84,42 @@ const pistes = [
         loading="lazy"
       />
     </div>
+    <p class="poc__question">
+      Question posée pendant le test&nbsp;: «&nbsp;Si le maître-nageur avait des yeux augmentés, que pourrait-il
+      faire&nbsp;?&nbsp;»
+    </p>
   </section>
 
-  <Objet />
+  <Regard />
+  <Eclate />
+
+  <section class="pose container" aria-labelledby="pose-titre">
+    <h2 id="pose-titre">Un bras, une bouée, et la chaise devient un&nbsp;poste augmenté.</h2>
+    <div class="somme somme--pose">
+      <Image src={bras} alt="Le bras articulé" width={500} loading="lazy" data-reveal />
+      <span aria-label="plus">+</span>
+      <Image src={bouee} alt="la bouée-caméra" width={600} loading="lazy" data-reveal />
+      <span aria-label="égale">=</span>
+      <Image class="pose__photo" src={poste} alt="Photomontage : la bouée-caméra fixée à la chaise haute de deux maîtres-nageurs, face à la mer." widths={[poste.width]} sizes="(min-width: 900px) 50vw, 100vw" quality={88} loading="lazy" />
+    </div>
+  </section>
+
+  <Garde />
   <Appli />
+
+  <section class="fin container" aria-label="Conclusion">
+    <p>Pour une sécurité <b>bienveillante</b> de la&nbsp;population.</p>
+    <Image src={famille} alt="Illustration : une famille se promène au bord de l’eau." widths={[600, famille.width]} sizes="(min-width: 900px) 55vw, 100vw" loading="lazy" />
+  </section>
 </CaseStudy>
 
 <style>
   h2 {
     font-size: var(--step-4);
-    font-stretch: 78%;
-    line-height: 0.94;
-    letter-spacing: -0.037em;
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 0.98;
+    letter-spacing: -0.034em;
   }
 
   .bref {
@@ -182,134 +149,75 @@ const pistes = [
     color: var(--fg-muted);
   }
 
-  .louis {
-    display: grid;
-    background: #ffc21a;
-    color: #06182c;
-  }
-
-  .louis :global(.louis__photo) {
-    width: 100%;
-    height: 100%;
-    max-height: 110vw;
-    object-fit: cover;
-    object-position: 50% 30%;
-  }
-
-  .louis figure {
-    margin-block: 0;
-    padding-block: var(--space-xl);
-  }
-
-  .louis blockquote {
-    margin: 0;
-    font-size: clamp(2.2rem, 1rem + 3.9vw, 5.4rem);
-    font-weight: 600;
-    font-stretch: 79%;
-    line-height: 0.98;
-    letter-spacing: -0.036em;
-    text-wrap: balance;
-  }
-
-  .louis figcaption {
-    margin-top: var(--space-l);
-    font-size: var(--step-1);
-    font-weight: 500;
-  }
-
-  .pistes {
+  .poc,
+  .pose {
     padding-block: var(--space-2xl);
   }
 
-  .pistes h2 {
-    max-width: 12ch;
-    margin-bottom: var(--space-xl);
+  .poc h2,
+  .pose h2 {
+    max-width: 17ch;
+    text-wrap: balance;
   }
 
-  .pistes li {
+  .lie {
+    white-space: nowrap;
+  }
+
+  .poc__intro {
+    max-width: 48ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  /* Une addition : deux éléments, un résultat. */
+  .somme {
     display: grid;
-    gap: var(--space-s) var(--col-gap);
+    justify-items: center;
     align-items: center;
-    padding-block: var(--space-l);
-    border-top: 1px solid var(--border-strong);
+    gap: var(--space-s) var(--col-gap);
+    margin-top: var(--space-xl);
   }
 
-  .pistes li :global(img) {
-    width: 9rem;
-    height: auto;
-    margin-left: -0.75rem;
+  .somme > span {
+    font-size: clamp(3.5rem, 2rem + 4vw, 7rem);
+    line-height: 1;
   }
 
-  .pistes h3 {
-    font-size: var(--step-2);
-    font-stretch: 86%;
-    line-height: 1.05;
+  .affiche {
+    display: grid;
+    justify-items: center;
+    align-content: space-between;
+    gap: var(--space-m);
+    width: min(100%, 19rem);
+    aspect-ratio: 34 / 46;
+    padding: 1.75rem 1.5rem;
+    border: 2px solid var(--marine);
+    text-align: center;
+  }
+
+  .affiche p:first-child {
+    font-size: 2.4rem;
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1;
     letter-spacing: -0.02em;
   }
 
-  .pistes li p {
-    margin-top: 0.35rem;
-    color: var(--fg-muted);
+  .affiche img {
+    width: 42%;
+    height: auto;
   }
 
-  .pistes li .pistes__nom {
-    margin: 0;
-    font-size: var(--step-4);
-    font-weight: 600;
-    font-stretch: 78%;
-    line-height: 0.95;
-    letter-spacing: -0.038em;
-    color: #c93400;
+  .affiche p:last-child {
+    font-size: var(--step--1);
   }
 
-  .pistes svg {
-    width: 5rem;
-    fill: none;
-    stroke: #c93400;
-    stroke-width: 3;
-  }
-
-  .poc {
-    padding-block: var(--space-2xl);
-    background: #06182c;
-    color: #fff;
-  }
-
-  .poc__cadre {
-    display: grid;
-    gap: var(--space-l) var(--col-gap);
-  }
-
-  .poc__texte {
-    display: grid;
-    align-content: start;
-    gap: var(--space-m);
-  }
-
-  .poc h2 {
-    max-width: 12ch;
-    text-wrap: balance;
-  }
-
-  .poc__texte p {
-    max-width: 44ch;
-    font-size: var(--step-1);
-    line-height: 1.42;
-  }
-
-  .poc__affiche {
-    display: grid;
-    align-content: end;
+  .boite {
     width: min(100%, 22rem);
-    aspect-ratio: 388 / 693;
-    padding: 1.5rem;
-    background: #35c9cb;
-    color: #06182c;
-    font-size: clamp(2.8rem, 1.6rem + 2.4vw, 4rem);
-    font-weight: 660;
-    font-stretch: 77%;
-    line-height: 0.92;
-    letter-spacing: -0.04em;
   }
 
   .poc :global(.poc__photo) {
@@ -317,37 +225,51 @@ const pistes = [
     height: auto;
   }
 
-  @media (max-width: 599px) {
-    .poc__affiche {
-      width: auto;
-      aspect-ratio: auto;
-    }
+  .poc__question {
+    max-width: 30ch;
+    margin-top: var(--space-xl);
+    font-size: var(--step-3);
+    font-weight: 600;
+    font-stretch: 90%;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
 
-  @media (min-width: 600px) and (max-width: 899px) {
-    .poc__cadre {
-      grid-template-columns: 1fr 1fr;
-    }
+  .somme--pose > :global(img:not(.pose__photo)) {
+    width: auto;
+    height: clamp(18rem, 34vw, 34rem);
+  }
 
-    .poc__texte {
-      grid-column: 1 / -1;
-    }
+  .somme--pose > :global(.pose__photo) {
+    width: 100%;
+    height: auto;
+  }
 
-    .poc__affiche {
-      width: 100%;
-    }
+  .fin {
+    display: grid;
+    gap: var(--space-l) var(--col-gap);
+    align-items: center;
+    padding-block: var(--space-2xl);
+  }
 
-    .louis :global(.louis__photo) {
-      max-height: 75vw;
-    }
+  .fin p {
+    font-size: var(--step-4);
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 0.98;
+    letter-spacing: -0.034em;
+    text-wrap: balance;
+  }
 
-    .pistes li {
-      grid-template-columns: 9rem 1fr 1fr;
-    }
+  .fin b {
+    color: var(--bleu);
+    font-weight: inherit;
+  }
 
-    .pistes svg {
-      display: none;
-    }
+  .fin :global(img) {
+    width: 100%;
+    height: auto;
   }
 
   @media (min-width: 900px) {
@@ -355,45 +277,16 @@ const pistes = [
       grid-template-columns: 7fr 5fr;
     }
 
-    .louis {
-      grid-template-columns: 7fr 5fr;
-      min-height: min(100svh, 60rem);
+    .somme {
+      grid-template-columns: 3fr auto 3.4fr auto 4fr;
     }
 
-    .louis figure {
-      grid-row: 1;
-      align-self: center;
-      width: 100%;
-      margin-inline: 0;
+    .somme--pose {
+      grid-template-columns: 1.7fr auto 1.9fr auto 6.4fr;
     }
 
-    .louis :global(.louis__photo) {
-      grid-column: 2;
-      max-height: none;
-    }
-
-    .pistes li {
-      grid-template-columns: 2fr 4fr 1.5fr 5fr;
-      padding-block: var(--space-m);
-    }
-
-    .pistes li :global(img) {
-      width: min(100%, 13rem);
-    }
-
-    .poc__cadre {
-      grid-template-columns: 6fr 3fr 3fr;
-      align-items: stretch;
-    }
-
-    .poc__affiche {
-      width: auto;
-      aspect-ratio: auto;
-    }
-
-    .poc__texte {
-      align-content: space-between;
-      padding-right: var(--space-l);
+    .fin {
+      grid-template-columns: 5fr 7fr;
     }
   }
 </style>

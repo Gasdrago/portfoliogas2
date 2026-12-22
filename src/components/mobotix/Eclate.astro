@@ -1,0 +1,192 @@
+---
+/**
+ * La bouée s'ouvre et le module optique se démonte au défilement. Les légendes
+ * suivent chaque pièce grâce aux repères calculés par scripts/blender/eclate.py.
+ */
+import { href } from '@/lib/url';
+
+const pieces = [
+  ['bague', 'Bague inox', 'h'],
+  ['joint', 'Joint étanche', 'b'],
+  ['vitre', 'Vitre de protection', 'h'],
+  ['fut', 'Fût', 'b'],
+  ['l1', 'Lentille frontale', 'h'],
+  ['l2', 'Lentille centrale', 'b'],
+  ['iris', 'Diaphragme', 'h'],
+  ['l3', 'Lentille arrière', 'b'],
+  ['capteur', 'Capteur d’image', 'h'],
+  ['boitier', 'Boîtier', 'b'],
+] as const;
+---
+
+<section class="eclate" data-eclate data-base={href('media/mobotix/eclate/')} data-surface="dark" aria-labelledby="eclate-titre">
+  <div class="eclate__scene">
+    <canvas aria-hidden="true"></canvas>
+    <div class="eclate__legendes" aria-hidden="true">
+      <svg>{pieces.map(([id]) => <path data-e-trait={id} />)}</svg>
+      {pieces.map(([id, nom, cote]) => <p data-e-piece={id} data-cote={cote}>{nom}</p>)}
+    </div>
+    <div class="eclate__texte">
+      <div class="container" data-e-temps>
+        <h2 id="eclate-titre">La caméra se cache dans une&nbsp;bouée.</h2>
+        <p>L’objet que chacun associe déjà au secours.</p>
+      </div>
+      <img class="eclate__fixe" src={href('media/mobotix/eclate/l/050.webp')} alt="La caméra démontée : bague, joint, vitre, fût, trois lentilles, diaphragme, capteur et boîtier, alignés sur un même axe." width="1600" height="1000" loading="lazy" decoding="async" />
+      <div class="container" data-e-temps>
+        <h3>Dedans, un œil complet.</h3>
+        <p>Vitre, lentilles, diaphragme, capteur&nbsp;: la caméra se glisse d’un bloc entre les deux coques. Éclaté de principe&nbsp;: l’agencement intérieur est une hypothèse.</p>
+      </div>
+      <div class="container" data-e-temps>
+        <h3>Refermée, c’est une bouée de&nbsp;sauvetage.</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .eclate {
+    position: relative;
+    background: var(--bleu);
+    color: #fff;
+    --focus: #fff;
+  }
+
+  .eclate__texte {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-2xl);
+  }
+
+  .eclate :is(h2, h3) {
+    max-width: 11ch;
+    font-size: clamp(2.6rem, min(1rem + 4.6vw, 11.5svh), 6.4rem);
+    font-weight: 700;
+    font-stretch: 86%;
+    line-height: 0.94;
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
+
+  .eclate__texte p {
+    max-width: 36ch;
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.36;
+  }
+
+  .eclate__fixe {
+    width: min(100%, var(--container));
+    margin-inline: auto;
+    height: auto;
+  }
+
+  .eclate canvas,
+  .eclate__legendes {
+    display: none;
+  }
+
+  .eclate:global(.est-anime) {
+    height: 680svh;
+  }
+
+  .eclate:global(.est-anime) .eclate__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .eclate:global(.est-anime) .eclate__fixe {
+    display: none;
+  }
+
+  .eclate:global(.est-anime) canvas {
+    position: absolute;
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .eclate:global(.est-anime) .eclate__texte {
+    position: static;
+    padding: 0;
+  }
+
+  .eclate:global(.est-anime) [data-e-temps] {
+    position: absolute;
+    inset: auto 0 clamp(1.75rem, 7svh, 4.5rem);
+    visibility: hidden;
+  }
+
+  .eclate:global(.est-anime) .eclate__legendes {
+    position: absolute;
+    display: block;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .eclate__legendes svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .eclate__legendes p {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: clamp(0.8125rem, 0.6rem + 0.5vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 900px) {
+    .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: end;
+      gap: var(--space-l);
+    }
+
+    .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) h3 {
+      font-size: clamp(2.2rem, min(1rem + 2.6vw, 7.5svh), 4rem);
+    }
+
+    .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) p {
+      max-width: 46ch;
+      margin: 0;
+      font-size: var(--step-0);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .eclate:global(.est-anime) :is(h2, h3) {
+      font-size: clamp(2.1rem, 9.4vw, 3.4rem);
+    }
+
+    .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) h3 {
+      display: none;
+    }
+
+    .eclate:global(.est-anime) [data-e-temps]:nth-of-type(2) p {
+      max-width: none;
+      padding: 1rem 1.25rem;
+      border-radius: 1rem;
+      background: var(--marine);
+      font-size: 0.9375rem;
+    }
+  }
+</style>
+
+<script>
+  import { initEclate } from '@/scripts/mobotix/eclate';
+  initEclate();
+</script>

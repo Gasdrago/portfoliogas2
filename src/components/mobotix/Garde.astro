@@ -51,8 +51,6 @@ const formats = ['l', 'p'] as const;
     }
   </div>
 
-  <div class="garde__voile" aria-hidden="true"></div>
-
   <div class="garde__texte container">
     <div class="bloc bloc--avant">
       <h2 id="garde-titre">Vous êtes de&nbsp;garde.</h2>
@@ -295,28 +293,20 @@ const formats = ['l', 'p'] as const;
   }
 
   /* Textes */
-  .garde__voile {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgb(var(--nuit) / 0.88), rgb(var(--nuit) / 0.66) 38%, rgb(var(--nuit) / 0) 78%);
-    transition: opacity 600ms;
-    pointer-events: none;
-  }
-
-  .garde:is([data-etat='veille'], [data-etat='scan'], [data-etat='alerte']) .garde__voile {
-    opacity: 0;
-  }
-
   .garde__texte {
     position: relative;
     display: grid;
     align-items: end;
-    padding-bottom: clamp(4.5rem, 11svh, 7rem);
+    justify-items: start;
+    padding-bottom: clamp(3.75rem, 9svh, 6rem);
     pointer-events: none;
   }
 
   .bloc {
     grid-area: 1 / 1;
+    padding: clamp(1.5rem, 1rem + 1.8vw, 2.75rem);
+    border-radius: 1.75rem;
+    background: var(--marine);
     display: grid;
     justify-items: start;
     gap: var(--space-m);
@@ -341,7 +331,7 @@ const formats = ['l', 'p'] as const;
   .garde h2,
   .garde__gros {
     max-width: 12ch;
-    font-size: clamp(3.4rem, min(0.6rem + 9vw, 22svh), 11rem);
+    font-size: clamp(3rem, min(1rem + 5.4vw, 15svh), 7rem);
     font-weight: 600;
     font-stretch: 77%;
     line-height: 0.88;
@@ -430,12 +420,9 @@ const formats = ['l', 'p'] as const;
     position: absolute;
     inset: auto 0 1.1rem;
     font-size: var(--step--1);
-    font-weight: 500;
-    pointer-events: none;
-  }
-
-  .garde:is([data-etat='veille'], [data-etat='scan'], [data-etat='alerte']) .garde__mention {
+    font-weight: 600;
     color: rgb(var(--nuit));
+    pointer-events: none;
   }
 
   /* L'alerte, telle que l'application l'affiche */

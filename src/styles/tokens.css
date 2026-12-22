@@ -141,13 +141,20 @@
 /* Mobotix — blanc clinique et bleu pervenche */
 [data-theme='mobotix'] {
   --bg: #ffffff;
-  --bg-raised: #e3f4f5;
-  --fg: #06182c;
-  --fg-muted: #35495d;
-  --fg-subtle: #54677a;
+  --bg-raised: #e4edfd;
+  --fg: #14234b;
+  --fg-muted: #40507c;
+  --fg-subtle: #55648c;
   --accent: #ff4d12; /* orange de la bouée Sun Scan */
-  --accent-text: #0b6277;
-  --focus: #0b6277;
+  --accent-text: #3451c4;
+  --focus: #3451c4;
+  /* Aplats de l'étude de cas : ciel, mer, nuit. Le jaune est
+     celui du soleil et du regard ; l'orange reste à la bouée et à l'alerte. */
+  --marine: #14234b;
+  --bleu: #3d5ce6;
+  --ciel: #a9d3f5;
+  --brume: #e4edfd;
+  --jaune: #ffc21a;
 }
 
 /* INRAE — vert profond et teal */
