@@ -63,6 +63,7 @@ public/
   cv/              CV PDF
   media/           vidéo d'ambiance compressée
 scripts/manette/   modèle 3D de la manette en pièces détachées (source de public/media/idf/eclate/manette.glb)
+scripts/pli/       chute des lettres du centre de tri, simulée dans Blender (source de public/media/laposte/chute.bin)
 sources/           originaux non publiés (vidéos brutes, visuels écartés)
 ```
 

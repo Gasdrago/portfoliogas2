@@ -1,0 +1,597 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Project } from '@/data/projects';
+import { href } from '@/lib/url';
+import oiseau from '@/assets/projects/la-poste/visuels/oiseau.webp';
+import machine from '@/assets/projects/la-poste/visuels/centre-de-tri.webp';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const oiseau3d = await getImage({ src: oiseau, width: 596, format: 'webp', quality: 88 });
+const voies = [
+  {
+    titre: 'La règle, quand elle suffit.',
+    exemple: 'Un numéro de suivi',
+    texte: 'Un numéro se reconnaît à son format. La page de suivi s’ouvre tout de suite, sans faire appel à un modèle.',
+  },
+  {
+    titre: 'L’IA, quand il faut comprendre.',
+    exemple: '« Je voulais juste des timbres simples\u00a0! »',
+    texte: 'Aucun menu ne porte ce nom. L’IA traduit la phrase en une page précise, puis demande confirmation avant de l’ouvrir.',
+  },
+  {
+    titre: 'Un postier, quand ça compte.',
+    exemple: 'Un colis abîmé, un doute, un litige',
+    texte: 'Une personne reprend, avec la demande sous les yeux. Si l’IA hésite, la lettre arrive ici elle aussi.',
+  },
+];
+---
+
+<header
+  class="centre"
+  data-centre
+  data-surface="light"
+  data-base={href('media/laposte/')}
+  data-oiseau={oiseau3d.src}
+>
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('est-anime');
+  </script>
+  <div class="centre__scene" aria-hidden="true">
+    <Image class="centre__fixe" src={machine} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 900px) 62vw, 100vw" loading="lazy" />
+    <canvas></canvas>
+  </div>
+
+  <div class="centre__etapes">
+    <div class="etape etape--accueil" data-etape>
+      <nav class="fil" aria-label="Fil d’Ariane">
+        <a class="link link--quiet" href={href('projets/')}>Projets</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.client}</span>
+      </nav>
+      <h1>Pli</h1>
+      <p class="accroche">
+        Une seule entrée pour toutes les demandes faites à La Poste. L’IA trie, et sait aussi passer son tour.
+      </p>
+      <a class="bouton" href="#demo">Essayer le tri</a>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille">
+        <h2>« Depuis laposte.fr, c’est une fourmilière. »</h2>
+        <p>
+          C’est l’avis d’un usager, qui remercie Google de l’avoir mené à la bonne page. Nos 15 entretiens vont dans le
+          même sens : presque personne n’explore le site.
+        </p>
+      </div>
+    </div>
+
+    <div class="etape" data-etape>
+      <div class="feuille">
+        <h2>On écrit sa demande. Pli la lit.</h2>
+        <p>
+          Pas de menu à comprendre, pas de profil à remplir. Chaque demande passe devant le même lecteur, qui choisit la
+          voie la plus simple capable d’y répondre.
+        </p>
+      </div>
+    </div>
+
+    {
+      voies.map((v, i) => (
+        <div class="etape" data-etape>
+          <div class="feuille" data-voie={i}>
+            <p class="feuille__exemple">{v.exemple}</p>
+            <h2>{v.titre}</h2>
+            <p>{v.texte}</p>
+          </div>
+        </div>
+      ))
+    }
+
+    <div class="etape etape--demo" data-etape id="demo">
+      <div class="feuille feuille--demo">
+        <h2>À vous de poster.</h2>
+        <noscript>La démonstration a besoin de JavaScript.</noscript>
+        <form novalidate>
+          <label for="pli-demande">Votre demande, avec vos mots</label>
+          <div class="saisie">
+            <input
+              id="pli-demande"
+              name="demande"
+              type="text"
+              maxlength="90"
+              autocomplete="off"
+              placeholder="Je déménage le mois prochain"
+              aria-describedby="pli-erreur pli-note"
+            />
+            <button class="bouton" type="submit">Trier</button>
+          </div>
+          <p id="pli-erreur" class="erreur" data-erreur hidden>Écrivez une demande, ou choisissez un exemple.</p>
+        </form>
+        <ul role="list" class="exemples" aria-label="Exemples de demandes">
+          {
+            ['6A12345678901', 'Je veux juste des timbres simples', 'Mon colis est arrivé abîmé'].map((e) => (
+              <li>
+                <button type="button" data-exemple>
+                  {e}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="recu" data-recu data-voie="0" aria-live="polite">
+          <p class="recu__vide">Le cachet s’imprimera ici, avec la voie choisie et ce que Pli a utilisé.</p>
+          <div class="recu__corps">
+            <svg class="cachet" viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <path id="pli-arc" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"></path>
+              </defs>
+              <circle cx="100" cy="100" r="94"></circle>
+              <circle cx="100" cy="100" r="62"></circle>
+              <text class="cachet__tour"><textPath href="#pli-arc" startOffset="2%" textLength="440">LE CACHET FAIT FOI • TRIÉ PAR PLI •</textPath></text>
+              <text x="100" y="97" data-cachet-voie></text>
+              <text x="100" y="120" class="cachet__date" data-cachet-date></text>
+            </svg>
+            <p class="recu__voie" data-voie-nom></p>
+            <p class="recu__titre" data-titre></p>
+            <p data-texte></p>
+            <dl>
+              <div>
+                <dt>Données utilisées</dt>
+                <dd data-donnees></dd>
+              </div>
+              <div>
+                <dt>Réponse fournie par</dt>
+                <dd data-source></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <p id="pli-note" class="note">
+          Démonstration scénarisée : des mots-clés jouent le rôle du modèle. Rien n’est envoyé ni conservé.
+        </p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '@/scripts/pli/centre';
+</script>
+
+<style>
+  .centre {
+    position: relative;
+    background: var(--jaune);
+    color: var(--encre);
+  }
+
+  .centre__scene {
+    overflow: hidden;
+  }
+
+  .centre__fixe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Page fixe : la machine à côté du titre, puis les feuilles en grille. */
+  .centre:not(.est-anime) {
+    padding-bottom: var(--space-xl);
+  }
+
+  @media (min-width: 900px) {
+    .centre:not(.est-anime) .centre__scene {
+      position: absolute;
+      inset: 0 0 auto auto;
+      width: 60%;
+      height: 100svh;
+    }
+
+    .centre:not(.est-anime) .centre__etapes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-m);
+    }
+
+    .centre:not(.est-anime) .etape {
+      align-content: start;
+      padding: 0;
+    }
+
+    .centre:not(.est-anime) .etape--accueil {
+      grid-column: 1 / -1;
+      align-content: center;
+      min-height: 100svh;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .centre:not(.est-anime) .centre__scene {
+      padding-top: 4rem;
+    }
+
+    .centre:not(.est-anime) .etape--accueil {
+      padding-top: 1rem;
+    }
+  }
+
+  .centre canvas {
+    display: none;
+  }
+
+  /* Animé : la scène reste à l'écran, les feuilles défilent devant. */
+  .est-anime .centre__scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .est-anime .centre__scene canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  .est-anime .centre__fixe {
+    display: none;
+  }
+
+  .est-pret.est-anime .centre__scene canvas {
+    opacity: 1;
+  }
+
+  .est-anime .centre__etapes {
+    position: relative;
+    margin-top: -100svh;
+  }
+
+  .centre__etapes {
+    padding-inline: var(--gutter);
+    pointer-events: none;
+  }
+
+  .centre__etapes :is(a, button, input, .feuille) {
+    pointer-events: auto;
+  }
+
+  .etape {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    padding-block: var(--space-m);
+  }
+
+  .est-anime .etape {
+    min-height: 84svh;
+  }
+
+  .est-anime .etape:is(.etape--accueil, .etape--demo) {
+    min-height: 100svh;
+  }
+
+  .etape--accueil {
+    position: relative;
+    padding-top: 7rem;
+    gap: var(--space-m);
+  }
+
+  .fil {
+    display: flex;
+    gap: 0.6em;
+    font-weight: 600;
+  }
+
+  h1 {
+    margin-left: -0.05em;
+    font-size: clamp(7rem, 24vw, 23rem);
+    font-weight: 850;
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+    line-height: 0.74;
+    padding-block: 0.06em;
+    color: var(--bleu);
+  }
+
+  .accroche {
+    max-width: 24ch;
+    font-size: clamp(1.35rem, 0.9rem + 1.5vw, 2.1rem);
+    font-weight: 650;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.4rem 1.5rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--bleu);
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    font-stretch: 110%;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur-1, 0.18s) var(--ease-out);
+  }
+
+  .bouton:hover {
+    background: var(--encre);
+  }
+
+  .bouton:active {
+    transform: translateY(1px);
+  }
+
+  /* Une feuille sortie de l'enveloppe */
+  .feuille {
+    --teinte: var(--bleu);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    width: min(100%, 29rem);
+    padding: clamp(1.4rem, 2.4vw, 2.2rem);
+    border-radius: 0.35rem;
+    background: var(--papier);
+    box-shadow: 0 1.6rem 3rem -1.4rem rgb(110 60 0 / 0.5);
+  }
+
+  .feuille h2 {
+    font-size: clamp(1.8rem, 1.1rem + 2vw, 2.9rem);
+    font-weight: 800;
+    font-stretch: 108%;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--teinte);
+  }
+
+  [data-voie='0'] {
+    --teinte: var(--regle);
+  }
+
+  [data-voie='1'] {
+    --teinte: var(--ia);
+  }
+
+  [data-voie='2'] {
+    --teinte: var(--encre);
+  }
+
+  .feuille__exemple {
+    justify-self: start;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.25rem;
+    background: var(--teinte);
+    color: #fff;
+    font-weight: 650;
+  }
+
+  /* ---- Démonstration ---- */
+  .feuille--demo {
+    width: min(100%, 31rem);
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 650;
+  }
+
+  .saisie {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .saisie .bouton {
+    min-width: 7.2rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0 0.9rem;
+    border: 2px solid var(--encre);
+    border-radius: 0.4rem;
+    background: #fff;
+    color: var(--encre);
+    font: inherit;
+    font-size: 1.05rem;
+    caret-color: var(--ia);
+  }
+
+  input::placeholder {
+    color: #62666f;
+    opacity: 1;
+  }
+
+  input[aria-invalid] {
+    border-color: var(--ia);
+  }
+
+  .erreur {
+    margin-top: 0.4rem;
+    font-weight: 650;
+    color: var(--ia);
+  }
+
+  .exemples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .exemples button {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.8rem;
+    border: 1.5px solid rgb(16 19 28 / 0.35);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .exemples button:hover {
+    border-color: var(--encre);
+    background: var(--jaune);
+  }
+
+  .recu {
+    min-height: 15.5rem;
+    padding-top: var(--space-s);
+    border-top: 2px dashed rgb(16 19 28 / 0.3);
+  }
+
+  .recu__vide {
+    max-width: 34ch;
+    color: #4d5058;
+  }
+
+  .recu__corps,
+  .est-la .recu__vide {
+    display: none;
+  }
+
+  .est-la .recu__corps {
+    display: flow-root;
+  }
+
+  .recu__corps > p + p {
+    margin-top: 0.5rem;
+  }
+
+  .recu__voie {
+    width: fit-content;
+    padding: 0.15rem 0.6rem;
+    border-radius: 0.25rem;
+    background: var(--teinte);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .recu__titre {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-stretch: 108%;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .recu [data-texte] {
+    max-width: 48ch;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+    clear: both;
+    padding-top: 0.7rem;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: #4d5058;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .cachet {
+    float: right;
+    width: 7.6rem;
+    margin: 0 -0.3rem 0.2rem 0.6rem;
+    shape-outside: circle(50%);
+    fill: none;
+    stroke: var(--teinte);
+    stroke-width: 4;
+    rotate: 11deg;
+    opacity: 0.88;
+    mix-blend-mode: multiply;
+  }
+
+  .cachet text {
+    fill: var(--teinte);
+    stroke: none;
+    font-size: 25px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+
+  .cachet .cachet__tour {
+    font-size: 19px;
+    text-anchor: start;
+  }
+
+  .cachet .cachet__date {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    font-size: 0.9rem;
+    color: #4d5058;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .est-la .cachet {
+      animation: tampon 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+    }
+  }
+
+  @keyframes tampon {
+    from {
+      scale: 1.9;
+      opacity: 0;
+      filter: blur(3px);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .est-anime .etape {
+      align-content: end;
+      padding-bottom: 4svh;
+    }
+
+    .etape--accueil,
+    .est-anime .etape--accueil {
+      align-content: start;
+      padding-top: 5.5rem;
+      gap: 0.9rem;
+    }
+
+    .feuille {
+      width: 100%;
+      gap: 0.6rem;
+    }
+
+    /* La machine reste visible au-dessus du formulaire. */
+    .est-anime .etape--demo {
+      padding-top: 46svh;
+    }
+
+    .recu {
+      min-height: 0;
+    }
+  }
+</style>

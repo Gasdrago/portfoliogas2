@@ -12,7 +12,7 @@ import idfCover from '@/assets/idf/couverture.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
 import renaultCover from '@/assets/projects/renault-copilote/ecoute.jpg';
 import renaultCompagnon from '@/assets/crops/renault-boule.jpg';
-import laposteScenario from '@/assets/projects/la-poste/visuels/scenario-usage.webp';
+import laposteCentre from '@/assets/projects/la-poste/visuels/centre-de-tri.webp';
 
 /**
  * Projets — contenu extrait des planches de présentation originales
@@ -167,11 +167,11 @@ export const projects: Project[] = [
     index: '02',
     year: '2025',
     client: 'La Poste',
-    title: 'Post-it',
+    title: 'Pli',
     question: 'Quel avenir pour l’IA à La Poste ?',
     discipline: 'UX design & IA',
     summary:
-      'Quinze entretiens, un site qu’on n’explore pas : Post-it, un assistant IA né du logo de La Poste pour guider chaque recherche.',
+      'Une seule entrée pour toutes les demandes : Pli trie entre règle simple, IA et postier, et dit toujours pourquoi.',
     tasks: [],
     context: 'Projet d’entreprise — CY École de Design',
     team: 'Gaspard Bayle, Kevidu D. Kussiyage, Alexandre Vo Thanh',
@@ -182,16 +182,17 @@ export const projects: Project[] = [
       'Analyse de l’arborescence du site',
       'Principes d’une IA éthique',
       'Mascotte et scénario d’usage',
-      'Prototype web',
+      'Prototype web de 2025',
+      'Tri interactif et plan d’intégration de l’IA (reprise 2026)',
     ],
     theme: 'laposte',
-    cover: laposteScenario,
+    cover: laposteCentre,
     coverAlt:
-      'Scénario d’usage illustré : un homme âgé cherche le suivi de son colis sur laposte.fr ; Post-it lui ouvre la page de suivi, puis celle du bureau de poste le plus proche.',
+      'Pli, un centre de tri en 3D : les demandes passent devant un lecteur, puis tombent dans trois bacs, règle simple, IA et postier.',
     thumb: laposteMascot,
-    thumbAlt: 'Post-it, la mascotte de l’assistant IA : un oiseau bleu à crête jaune, dérivé du logo de La Poste.',
+    thumbAlt: 'La mascotte du projet : un oiseau bleu à crête jaune, dérivé du logo de La Poste.',
     deck: laposteDeck,
-    prototype: { href: 'https://postal-simplicity.lovable.app', label: 'Prototype Postal Simplicity' },
+    prototype: { href: 'https://postal-simplicity.lovable.app', label: 'Post-it, la version de 2025' },
   },
   {
     slug: 'earth-to-earth',
