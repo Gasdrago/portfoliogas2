@@ -57,7 +57,7 @@ const personLd = {
     <div class="hero__intro">
       <p class="hero__status" data-reveal="load" style="--i: 3">
         <span class="hero__dot" aria-hidden="true"></span>
-        <span>En recherche de stage — conseil en transformation &amp; innovation, ingénierie logicielle et industrielle</span>
+        <span><strong>{site.stage}</strong><br />Conseil en transformation &amp; innovation, ingénierie logicielle et industrielle</span>
       </p>
       <p class="hero__lead" data-reveal="load" style="--i: 4">
         Je pars du terrain pour <em class="t-serif">cadrer</em> un problème, je <em class="t-serif">conçois</em> la réponse et je la rends <em class="t-serif">testable</em> : maquette, prototype, démonstration.
@@ -84,7 +84,7 @@ const personLd = {
               <a href={`#${st.id}`}>
                 <span class="t-index">0{i + 1}</span>
                 <span class="hero__steps-verb">{st.verb}</span>
-                <span class="hero__steps-client t-serif">{st.project.client === 'Région Île-de-France' ? 'Comp-AI-gnons' : st.project.client}</span>
+                <span class="hero__steps-client t-serif">{st.project.client.replace('Région ', '')}</span>
               </a>
             </li>
           ))
@@ -217,6 +217,12 @@ const personLd = {
     line-height: 1.5;
   }
 
+  .hero__status strong {
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--fg);
+  }
+
   .hero__dot {
     flex: none;
     width: 0.55rem;
@@ -325,7 +331,7 @@ const personLd = {
   @media (min-width: 768px) {
     .hero {
       /* Plafonné aussi par la hauteur : le premier écran reste lisible en entier */
-      --hero-size: min(clamp(3rem, 0.5rem + 11vw, 13rem), 19svh);
+      --hero-size: min(clamp(3rem, 0.5rem + 11vw, 13rem), 13.6svh);
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
 
@@ -349,6 +355,8 @@ const personLd = {
   @media (min-width: 1024px) {
     .hero {
       grid-template-rows: auto auto 1fr auto;
+      row-gap: clamp(0.75rem, 2.4svh, var(--space-l));
+      padding-top: calc(var(--header-h) + clamp(0.25rem, 1.6svh, var(--space-m)));
     }
 
     .hero__title {
@@ -367,6 +375,11 @@ const personLd = {
       grid-row: 3;
       grid-column: 1 / 7;
       align-self: end;
+      gap: clamp(0.75rem, 2.2svh, var(--space-m));
+    }
+
+    .hero__lead {
+      max-width: 46ch;
     }
   }
 

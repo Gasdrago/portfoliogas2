@@ -266,7 +266,7 @@ export const projects: Project[] = [
     index: '05',
     year: '2025',
     client: 'Région Île-de-France',
-    title: 'Manuels scolaires numériques',
+    title: 'Comp-AI-gnons',
     question:
       'Comp-AI-gnons aide les lycéens à travailler leur manuel numérique avec un compagnon IA et une manette sensorielle, pour réviser à leur rythme et avec moins de stress.',
     discipline: 'UX & design produit',

@@ -19,6 +19,8 @@ export const site = {
     period: '2021 — 2027',
   },
   companyProjects: 16,
+  /** Version courte de la recherche, pour l'accueil. */
+  stage: 'Stage de fin d’études, 6 mois, à partir de mai 2027',
   /** Recherche en cours, telle qu'annoncée dans le CV. */
   availability: 'Je cherche mon stage de fin d’études de 6 mois, à partir de mai 2027.',
 } as const;

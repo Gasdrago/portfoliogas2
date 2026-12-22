@@ -477,12 +477,13 @@ button:hover > .arrow--ne {
   .js [data-lines] .line {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    /* Marge de découpe : jambages (g, p, j), accents et italiques restent entiers */
+    padding: 0.12em 0.1em 0.3em;
+    margin: -0.12em -0.1em -0.3em;
   }
 
   .js [data-lines]:not([data-lines='load']) .line > span {
-    transform: translate3d(0, 105%, 0);
+    transform: translate3d(0, 150%, 0);
   }
 
   .js [data-lines] .line > span {
@@ -524,7 +525,7 @@ button:hover > .arrow--ne {
 
 @keyframes line-up {
   from {
-    transform: translate3d(0, 105%, 0);
+    transform: translate3d(0, 150%, 0);
   }
 }
 
