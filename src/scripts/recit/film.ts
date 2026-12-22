@@ -1,5 +1,5 @@
 import { avancement, clamp, lerp, smooth } from './outils';
-import { creerSuite } from './suite';
+import { creerSuiteFilm } from './suite-film';
 import { reducedMotion } from '../motion';
 
 /**
@@ -16,7 +16,7 @@ export const initFilm = (): void => {
 
   const serie = window.innerWidth / window.innerHeight < 0.9 ? 'p' : 'l';
   const N = Number(serie === 'p' ? piste.dataset.filmP : piste.dataset.filmL);
-  const suite = creerSuite(piste.querySelector('canvas')!, (i) => `${piste.dataset.filmBase}${serie}/${String(i).padStart(3, '0')}.webp`, N);
+  const suite = creerSuiteFilm(piste.querySelector('canvas')!, (i) => `${piste.dataset.filmBase}${serie}/${String(i).padStart(3, '0')}.webp`, N);
 
   let cible = 0;
   let lisse = 0;

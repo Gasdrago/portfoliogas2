@@ -17,7 +17,7 @@ export const initEclate = (): void =>
     const nom = window.innerWidth / window.innerHeight < 0.9 ? 'p' : 'l';
     const f = FORMATS[nom];
     const base = `${piste.dataset.base}${nom}/`;
-    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { transparent: true });
+    const suite = creerSuite(canvas, (i) => `${base}${String(i).padStart(3, '0')}.webp`, f.n, { transparent: true, dprMax: 1.5 });
     const temps = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-temps]'));
     const pieces = Array.from(piste.querySelectorAll<HTMLElement>('[data-e-piece]'));
     const traits = new Map(Array.from(piste.querySelectorAll<SVGPathElement>('[data-e-trait]')).map((t) => [t.dataset.eTrait!, t]));
@@ -91,7 +91,7 @@ export const initEclate = (): void =>
       ([e]) => {
         if (!e.isIntersecting) return;
         veille.disconnect();
-        suite.charger();
+        suite.charger(() => dessiner(dernier));
         fetch(`${piste.dataset.base}reperes-${nom}.json`)
           .then((r) => r.json())
           .then((r: Reperes) => {
