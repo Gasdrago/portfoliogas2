@@ -15,8 +15,8 @@ export const initOuverture = (): void => {
       const pres: Prise = portrait ? { fx: 58.5, fy: 52.4, z: 2.7, ax: 0.5, ay: 0.63 } : { fx: 58.5, fy: 52.4, z: 3.5, ax: 0.68, ay: 0.5 };
       const s = 1 - smooth(u, 0.12, 0.6);
       montrer(titre, s, (1 - s) * -40);
-      const v = smooth(u, 0.75, 1.05) * (1 - smooth(u, 1.45, 1.7));
-      montrer(veille, v, (1 - smooth(u, 0.75, 1.05)) * 30 - smooth(u, 1.45, 1.7) * 30);
+      const v = smooth(u, 0.92, 1.15) * (1 - smooth(u, 1.45, 1.7));
+      montrer(veille, v, (1 - smooth(u, 0.92, 1.15)) * 30 - smooth(u, 1.45, 1.7) * 30);
       const c = smooth(u, 1.75, 2.05);
       montrer(chiffre, c, (1 - c) * 30);
       return {
