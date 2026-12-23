@@ -74,7 +74,8 @@ export const initMoments = (): void => {
       ([e], obs) => {
         if (!e.isIntersecting) return;
         obs.disconnect();
-        choisir(boutons[0]);
+        // Un choix fait avant que le losange soit visible est gardé.
+        choisir(boutons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? boutons[0]);
       },
       { threshold: 0.35 },
     ).observe(canvas);
