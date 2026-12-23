@@ -1,0 +1,219 @@
+---
+/** À bord : trois supports, trois rôles. On répond sur les vraies touches du volant, dans l'image. */
+import Planche from './Planche.astro';
+---
+
+<section class="bord" data-bord data-surface="dark" data-entete-nu aria-labelledby="bord-titre">
+  <div class="bord__cadre">
+    <Planche alt="Le tableau de bord vu du siège du conducteur : le volant et ses touches de validation et de refus, le losange debout sur la planche de bord, l’écran central à droite." details>
+      <div slot="ecran" class="bord__ecran">
+        <p><b>Éviter la zone encombrée&nbsp;?</b><span>Arrivée 18:45, trois minutes de plus</span></p>
+        <svg viewBox="0 0 260 400" aria-hidden="true"><path d="M70 400V20" stroke="#6b6b6e" /><path d="M120 400V290L210 200V20" stroke="#fff" /></svg>
+      </div>
+    </Planche>
+    <button class="bord__touche" type="button" data-pose="[44,77.5]" data-reponse="oui" aria-label="Valider, sur le volant"></button>
+    <button class="bord__touche" type="button" data-pose="[43.96,84.44]" data-reponse="non" aria-label="Refuser, sur le volant"></button>
+    <div class="bord__textes">
+      <h2 id="bord-titre" data-etape>Trois supports, trois&nbsp;rôles.</h2>
+      <div data-etape><h3>Le losange signale.</h3><p>Il attire l’œil une fois, sans clignoter.</p></div>
+      <div data-etape><h3>L’écran explique.</h3><p>La raison, le temps ajouté, l’heure d’arrivée.</p></div>
+      <div data-etape>
+        <h3>Le volant décide.</h3>
+        <p data-bord-dit aria-live="polite">Une coche pour valider, une croix pour refuser.</p>
+      </div>
+      <div data-etape>
+        <h3>Couché, il&nbsp;n’écoute&nbsp;plus.</h3>
+        <p>Une pression suffit. Les micros sont coupés.</p>
+        <p class="bord__cles"><button type="button" data-coucher>Le relever</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bord {
+    background: #000;
+    color: #fff;
+  }
+
+  .bord__cadre {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .bord:global(.est-anime) {
+    height: 620vh;
+  }
+
+  .bord:global(.est-anime) .bord__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .bord__textes {
+    position: absolute;
+    inset: clamp(5rem, 12vh, 8rem) var(--gutter) auto;
+    z-index: 2;
+    display: grid;
+    pointer-events: none;
+  }
+
+  .bord__textes > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .bord:global(.est-anime) .bord__textes > *:not(h2) {
+    visibility: hidden;
+  }
+
+  h2,
+  h3 {
+    max-width: 13ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem), 15vh);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .bord__textes p {
+    max-width: 32ch;
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    color: #cfcfd1;
+  }
+
+  .bord__cles {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .bord__cles button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding-inline: 1.15rem;
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #050505;
+    font-weight: 500;
+    transition: background var(--dur-1) var(--ease-soft);
+  }
+
+  .bord__touche {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: clamp(5rem, 7.6vw, 9rem);
+    height: clamp(3.4rem, 5.2vw, 6rem);
+    border-radius: 1rem;
+    visibility: hidden;
+    cursor: pointer;
+  }
+
+  .bord__touche:active {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .bord:global(.repond) .bord__touche {
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .bord__cles button:hover {
+      background: #d6d6d8;
+    }
+
+    .bord__touche:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+
+  .bord__ecran {
+    display: grid;
+    grid-template-columns: 1fr calc(260 * var(--e));
+    align-items: center;
+    height: 100%;
+    padding-left: calc(70 * var(--e));
+  }
+
+  .bord__ecran b {
+    display: block;
+    font-size: calc(104 * var(--e));
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .bord__ecran span {
+    display: block;
+    margin-top: calc(30 * var(--e));
+    font-size: calc(46 * var(--e));
+    color: #b4b4b6;
+  }
+
+  .bord__ecran svg {
+    height: calc(434 * var(--e));
+    fill: none;
+    stroke-width: 24;
+  }
+
+  @media (max-height: 500px) {
+    .bord:global(.est-anime) .bord__textes {
+      top: 1.25rem;
+    }
+
+    .bord__textes p {
+      margin-top: 0.4rem;
+      font-size: var(--step-0);
+    }
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .bord__textes {
+      top: 5.25rem;
+    }
+
+    .bord__textes > :last-child {
+      width: 100%;
+    }
+  }
+
+  /* Sans animation : le tableau de bord entier, puis les textes à la suite. */
+  .bord:not(:global(.est-anime)) .bord__cadre {
+    height: auto;
+    padding-top: 100svh;
+  }
+
+  .bord:not(:global(.est-anime)) .bord__cadre :global(.planche) {
+    height: 100svh;
+  }
+
+  .bord:not(:global(.est-anime)) .bord__textes {
+    position: static;
+    gap: var(--space-xl);
+    padding: var(--space-xl) var(--gutter);
+  }
+
+  .bord:not(:global(.est-anime)) .bord__textes > * {
+    grid-area: auto;
+  }
+
+  .bord:not(:global(.est-anime)) .bord__cles {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initBord } from '@/scripts/renault/bord';
+  initBord();
+</script>

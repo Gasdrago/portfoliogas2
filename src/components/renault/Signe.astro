@@ -1,0 +1,11 @@
+---
+/** Un signe à deux traits, tel que sur les touches du volant. */
+import { SIGNES, chemin, type Nom } from '@/scripts/renault/traits';
+
+interface Props {
+  nom: Nom;
+}
+const s = SIGNES[Astro.props.nom];
+---
+
+<svg viewBox="-1 -1 2 2" fill="none" stroke="currentColor" stroke-width={s.e} aria-hidden="true"><path d={s.traits.map(chemin).join('')} /></svg>

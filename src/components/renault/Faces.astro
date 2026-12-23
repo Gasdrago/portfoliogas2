@@ -1,0 +1,179 @@
+---
+/** Les onze faces du losange, en pavage : une seule est active, celle du défilement ou celle qu'on choisit. */
+const faces = [
+  { f: 'veille', nom: 'Veille', dit: 'Rien à lire. Il est là, c’est tout.' },
+  { f: 'ecoute', nom: 'Écoute', dit: 'L’onde suit la voix. On sait qu’il entend.' },
+  { f: 'direction', nom: 'Direction', dit: 'Le prochain geste, et dans combien de mètres.' },
+  { f: 'detour', nom: 'Détour', dit: 'Une route plus calme, et ce qu’elle coûte.' },
+  { f: 'appel', nom: 'Appel', dit: 'Qui appelle. Maintenant, ou à l’arrivée.' },
+  { f: 'arrivee', nom: 'Arrivée', dit: 'L’heure, recalculée quand le trajet change.' },
+  { f: 'recharge', nom: 'Recharge', dit: 'Le losange se remplit comme la batterie.' },
+  { f: 'musique', nom: 'Musique', dit: 'Le son en cours, sans titre à déchiffrer.' },
+  { f: 'pluie', nom: 'Météo', dit: 'La pluie arrive. On ralentit avant elle.' },
+  { f: 'oui', nom: 'Validé', dit: 'La même coche que sur le volant.' },
+  { f: 'non', nom: 'Refusé', dit: 'La même croix. Le sujet est clos.' },
+];
+---
+
+<section class="faces" data-faces data-surface="light" aria-labelledby="faces-titre">
+  <div class="faces__texte">
+    <h2 id="faces-titre">Un signe, un chiffre au&nbsp;plus.</h2>
+    <p class="faces__regle">
+      Pensées pour un coup d’œil : l’agence américaine de sécurité routière recommande de ne pas quitter la route des yeux plus de <strong>deux secondes</strong>.
+    </p>
+    <p class="faces__dit" data-fc-dit><b>{faces[0].nom}</b><span>{faces[0].dit}</span></p>
+  </div>
+  <ul class="faces__pavage" role="list">
+    {
+      faces.map(({ f, nom, dit }, i) => (
+        <li>
+          <button type="button" data-face={f} data-nom={nom} data-dit={dit} aria-pressed={i ? 'false' : 'true'} aria-label={`${nom} : ${dit}`}>
+            <canvas aria-hidden="true" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .faces {
+    display: grid;
+    gap: var(--space-xl);
+    padding: var(--space-3xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    background: #fff;
+    color: #050505;
+  }
+
+  h2 {
+    max-width: 9ch;
+    margin-left: -0.04em;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .faces__regle {
+    max-width: 36ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .faces__dit {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: var(--space-l);
+    font-size: var(--step-1);
+    line-height: 1.35;
+    color: #55555a;
+  }
+
+  .faces__dit b {
+    font-size: var(--step-3);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: #050505;
+  }
+
+  /* Pavage : deux losanges, un losange… ; les rangs s'emboîtent d'une demi-hauteur. */
+  .faces__pavage {
+    --n: 2;
+    --ecart: 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(calc(var(--n) * 2), 1fr);
+    column-gap: var(--ecart);
+    margin-bottom: calc((100% - var(--ecart) * (var(--n) * 2 - 1)) / var(--n) / 41 * 26);
+  }
+
+  li {
+    grid-column: span 2;
+    aspect-ratio: 82 / 104;
+    /* Seul le losange lui-même se clique : les coins appartiennent aux voisins. */
+    margin-bottom: calc(-1 * (100% / 41 * 26 - var(--ecart) * 0.65));
+    pointer-events: none;
+  }
+
+  li:nth-child(3n) {
+    grid-column: 2 / span 2;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: scale var(--dur-2) var(--ease-out);
+  }
+
+  button:focus-visible {
+    clip-path: none;
+    outline: 2px solid #050505;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 899px) {
+    .faces {
+      gap: 0;
+    }
+
+    .faces__texte {
+      display: contents;
+    }
+
+    /* Le nom de la face reste sous les yeux pendant qu'on parcourt le pavage. */
+    .faces__dit {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin-bottom: 1rem;
+      padding-block: 1rem;
+      background: #fff;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .faces {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(3rem, 6vw, 8rem);
+    }
+
+    .faces__texte {
+      position: sticky;
+      top: 16vh;
+      align-self: start;
+    }
+
+    .faces__pavage {
+      --n: 4;
+    }
+
+    li:nth-child(3n) {
+      grid-column: span 2;
+    }
+
+    li:nth-child(5) {
+      grid-column: 2 / span 2;
+    }
+  }
+</style>
+
+<script>
+  import { initFaces } from '@/scripts/renault/pavage';
+  initFaces();
+</script>

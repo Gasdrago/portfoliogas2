@@ -1,0 +1,164 @@
+---
+/** L'éclaté : sept pièces rendues séparément, en vue orthographique ; les écarter reste donc exact et net. */
+import { getImage } from 'astro:assets';
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../../assets/renault/eclate*/*.webp', { eager: true });
+const image = (dossier: string, nom: string) => Object.entries(fichiers).find(([c]) => c.endsWith(`/${dossier}/${nom}.webp`))![1].default;
+
+const pieces = [
+  { nom: 'logement', titre: 'Le logement', texte: 'Couché, le losange affleure la planche de bord.' },
+  { nom: 'axe', titre: 'La charnière', texte: 'Un ressort le tient debout. Une pression le couche.' },
+  { nom: 'coque', titre: 'La coque', texte: 'Noire, satinée, sans un reflet dans le pare-brise.' },
+  { nom: 'carte', titre: 'La carte et les micros', texte: 'Deux micros, coupés dès qu’il est couché.' },
+  { nom: 'cadre', titre: 'Le cadre', texte: 'Un filet de métal qui se lit au premier regard.' },
+  { nom: 'dalle', titre: 'La dalle lumineuse', texte: 'Du blanc sur du noir. Aucune autre couleur.' },
+  { nom: 'verre', titre: 'Le verre fumé', texte: 'Antireflet, noir quand il se tait.' },
+];
+const images = await Promise.all(
+  pieces.map(async (p) => {
+    const [l, h] = await Promise.all([getImage({ src: image('eclate', p.nom), format: 'webp', quality: 88 }), getImage({ src: image('eclateh', p.nom), format: 'webp', quality: 88 })]);
+    return { ...p, large: l.src, haut: h.src };
+  }),
+);
+---
+
+<section class="eclate" data-eclate data-surface="dark" data-entete-nu aria-labelledby="eclate-titre">
+  <div class="eclate__cadre">
+    <div class="eclate__objet" data-ec-objet role="img" aria-label="Le losange en éclaté : verre fumé, dalle lumineuse, cadre, carte et micros, coque, charnière à ressort et logement.">
+      {
+        images.map((p) => (
+          <picture data-piece={p.nom}>
+            <source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={p.haut} />
+            <img src={p.large} alt="" width="1300" height="1300" loading="lazy" decoding="async" />
+          </picture>
+        ))
+      }
+    </div>
+    <div class="eclate__textes">
+      <h2 id="eclate-titre" data-etape>Vingt millimètres, sept&nbsp;pièces.</h2>
+      {[...pieces].reverse().map((p) => <div data-etape data-pour={p.nom}><h3>{p.titre}</h3><p>{p.texte}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .eclate {
+    background: #000;
+    color: #fff;
+  }
+
+  .eclate__cadre {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .eclate__objet {
+    position: relative;
+    width: min(100vw, 46rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    transition: opacity var(--dur-2) var(--ease-soft);
+  }
+
+  .eclate__objet picture,
+  .eclate__objet img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .eclate__objet picture {
+    will-change: transform, opacity;
+  }
+
+  .eclate__textes {
+    display: grid;
+    gap: var(--space-l);
+    padding: 0 var(--gutter) var(--space-2xl);
+  }
+
+  h2 {
+    max-width: 11ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem), 15vh);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .eclate__textes p {
+    max-width: 28ch;
+    margin-top: 0.8rem;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #cfcfd1;
+    text-wrap: pretty;
+  }
+
+  .eclate:global(.est-anime) {
+    height: 640vh;
+  }
+
+  .eclate:global(.est-anime) .eclate__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+  }
+
+  .eclate:global(.est-anime) .eclate__objet {
+    position: absolute;
+    top: 50%;
+    left: 65%;
+    width: min(106vh, 62vw);
+    translate: -50% -50%;
+  }
+
+  .eclate:global(.est-anime) .eclate__textes {
+    position: absolute;
+    inset: clamp(5.5rem, 14vh, 9rem) var(--gutter) clamp(2.5rem, 9vh, 6rem);
+    display: grid;
+    padding: 0;
+  }
+
+  .eclate:global(.est-anime) .eclate__textes > * {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .eclate:global(.est-anime) .eclate__textes > h2 {
+    visibility: visible;
+  }
+
+  .eclate:global(.est-anime) .eclate__textes > div {
+    align-self: end;
+    max-width: 24rem;
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .eclate:global(.est-anime) .eclate__objet {
+      top: 47%;
+      left: 52%;
+      width: min(132vw, 80svh);
+    }
+
+    .eclate:global(.est-anime) .eclate__textes {
+      top: 5.25rem;
+      bottom: 2rem;
+    }
+  }
+</style>
+
+<script>
+  import { initEclate } from '@/scripts/renault/eclate';
+  initEclate();
+</script>

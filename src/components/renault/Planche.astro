@@ -1,0 +1,110 @@
+---
+/** Le tableau de bord : image calculée, détails en haute définition, écran central, losange en temps réel. */
+import { Image } from 'astro:assets';
+import tableau from '@/assets/renault/tableau.webp';
+import loupe from '@/assets/renault/loupe.webp';
+import loupeCouche from '@/assets/renault/loupe-couche.webp';
+import loupePlat from '@/assets/renault/loupe-plat.webp';
+import loupeDebout from '@/assets/renault/loupe-debout.webp';
+import loupeVolant from '@/assets/renault/loupe-volant.webp';
+import loupeEcran from '@/assets/renault/loupe-ecran.webp';
+
+interface Props {
+  alt: string;
+  /** Première image de la page : chargée sans attendre. */
+  premiere?: boolean;
+  /** Ajoute les détails du volant et de l'écran. */
+  details?: boolean;
+}
+const { alt, premiere = false, details = false } = Astro.props;
+const charge = premiere ? ({ loading: 'eager', fetchpriority: 'high' } as const) : ({ loading: 'lazy' } as const);
+const LOSANGE = '[46.475,36.434,24,32]';
+const coins = '[[65.772,57.254],[94.293,58.496],[93.917,75.322],[65.568,73.524]]';
+---
+
+<div class="planche" data-planche>
+  <Image src={tableau} alt={alt} widths={[1280, 1920, tableau.width]} sizes="max(100vw, 178vh)" quality={86} data-r="[0,0,100,100]" {...charge} />
+  {
+    details && (
+      <Image src={loupeVolant} alt="" width={loupeVolant.width} quality={86} data-r="[29,64,28,32]" loading="lazy" />
+      <Image src={loupeEcran} alt="" width={loupeEcran.width} quality={86} data-r="[63,52,34,28]" loading="lazy" />
+    )
+  }
+  <Image src={loupe} alt="" width={loupe.width} quality={86} data-r={LOSANGE} {...charge} />
+  <Image src={loupeCouche} alt="" width={loupeCouche.width} quality={86} data-r={LOSANGE} data-pl-couche loading="lazy" />
+  <Image class="planche__attente" src={premiere ? loupePlat : loupeDebout} alt="" width={loupePlat.width} quality={86} data-r={LOSANGE} {...charge} />
+  <Image class="planche__secours" src={loupeDebout} alt="" width={loupeDebout.width} quality={86} data-r={LOSANGE} loading="lazy" />
+  <div class="planche__pose" aria-hidden="true">
+    <div class="planche__ecran" data-pl-ecran data-coins={coins}><slot name="ecran" /></div>
+  </div>
+</div>
+
+<style>
+  .planche {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .planche :global(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* Avant le script, l'image couvre simplement la scène. */
+  .planche > :global(img:first-child) {
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+  }
+
+  .planche :global([data-pl-couche]),
+  .planche :global(.planche__secours) {
+    opacity: 0;
+  }
+
+  .planche.a-3d :global(.planche__attente) {
+    visibility: hidden;
+  }
+
+  .planche.sans-3d :global(.planche__secours) {
+    opacity: 1;
+  }
+
+  .planche :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .planche__pose {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .planche__ecran {
+    position: absolute;
+    top: 0;
+    left: 0;
+    --e: 1px;
+    width: calc(1280 * var(--e));
+    height: calc(434 * var(--e));
+    transform-origin: 0 0;
+    font-family: var(--police);
+    color: #fff;
+  }
+
+  :global(html:not(.js)) .planche > :global(img:not(:first-child)),
+  :global(html:not(.js)) .planche__pose {
+    display: none;
+  }
+</style>

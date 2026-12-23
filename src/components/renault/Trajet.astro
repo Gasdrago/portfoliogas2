@@ -1,0 +1,259 @@
+---
+/** Un trajet, six apparitions : ce que le copilote sait faire, raconté par le défilement. */
+import Signe from './Signe.astro';
+
+const etapes = [
+  { h: '17:58', titre: '« Je préfère un trajet plus tranquille. »', texte: 'On parle, il écoute. La préférence est dite, jamais devinée.' },
+  { h: '18:04', titre: 'Tourner à droite.', texte: 'Le prochain geste et la distance qui reste. La carte, elle, est sur l’écran central.' },
+  {
+    h: '18:12',
+    cle: 'appel',
+    titre: 'Rappeler Camille à l’arrivée ?',
+    texte: 'Il propose de différer l’appel. Aucun message ne part sans accord.',
+    oui: 'Rappel noté pour l’arrivée.',
+    non: 'L’appel sonne, comme d’habitude.',
+  },
+  {
+    h: '18:21',
+    cle: 'detour',
+    titre: 'Éviter la zone encombrée ?',
+    texte: 'Trois minutes de plus sur une route plus calme. Sans réponse, rien ne change.',
+    oui: 'Trajet mis à jour.',
+    non: 'Trajet conservé.',
+  },
+  { h: '18:42', cle: 'arrivee', titre: 'Arrivée.', texte: 'Il a gardé ce qui compte pour la fin du trajet, et rien d’autre.' },
+  {
+    h: '18:46',
+    cle: 'recharge',
+    titre: 'Brancher ce soir ?',
+    texte: 'Batterie à 18 %, longue route demain. Il relie l’agenda et l’autonomie, et le dit : c’est une estimation.',
+    oui: 'Recharge prévue cette nuit.',
+    non: 'Rien n’est programmé.',
+  },
+];
+---
+
+<section class="trajet" data-trajet data-surface="dark" data-entete-nu aria-labelledby="trajet-titre">
+  <div class="trajet__cadre">
+    <h2 id="trajet-titre" class="sr-only">Un trajet, six apparitions</h2>
+    <canvas class="trajet__losange" data-tj-losange aria-hidden="true"></canvas>
+    <ol class="trajet__etapes" role="list">
+      {
+        etapes.map((e) => (
+          <li data-etape data-cle={e.cle}>
+            <p class="trajet__heure" data-tj-heure>{e.h}</p>
+            <h3>{e.titre}</h3>
+            <p data-tj-texte aria-live="polite">{e.texte}</p>
+            {e.oui && (
+              <p class="trajet__cles">
+                <button type="button" data-reponse="oui" data-dit={e.oui} aria-pressed="false" aria-label={`Valider : ${e.titre}`}><Signe nom="oui" /></button>
+                <button type="button" data-reponse="non" data-dit={e.non} aria-pressed="false" aria-label={`Refuser : ${e.titre}`}><Signe nom="non" /></button>
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="trajet__fil" aria-hidden="true">{etapes.map(() => <i data-tj-fil><b /></i>)}</div>
+  </div>
+</section>
+
+<style>
+  .trajet {
+    background: #000;
+    color: #fff;
+  }
+
+  .trajet__cadre {
+    padding: var(--space-2xl) var(--gutter);
+  }
+
+  .trajet__etapes {
+    display: grid;
+    gap: var(--space-2xl);
+    max-width: var(--container);
+    margin-inline: auto;
+  }
+
+  .trajet__heure {
+    font-size: var(--step-2);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #a4a4a7;
+  }
+
+  h3 {
+    max-width: 12ch;
+    margin: 0.5rem 0 1.1rem -0.04em;
+    font-size: min(clamp(2.4rem, 1.1rem + 4.9vw, 6.25rem), 13vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .trajet__etapes p:not(.trajet__heure) {
+    max-width: 34ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #cfcfd1;
+    text-wrap: pretty;
+  }
+
+  .trajet__cles {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+  }
+
+  /* Les touches du volant, à plat. */
+  .trajet__cles button {
+    display: grid;
+    place-items: center;
+    width: clamp(5rem, 4rem + 3vw, 6.75rem);
+    aspect-ratio: 47 / 32;
+    border-radius: 1.1rem;
+    background: #1b1b1d;
+    color: #fff;
+    transition:
+      background var(--dur-1) var(--ease-soft),
+      color var(--dur-1) var(--ease-soft),
+      scale var(--dur-1) var(--ease-soft);
+  }
+
+  .trajet__cles button:active {
+    scale: 0.96;
+  }
+
+  .trajet__cles button[aria-pressed='true'] {
+    background: #fff;
+    color: #050505;
+  }
+
+  .trajet__cles :global(svg) {
+    width: 46%;
+  }
+
+  @media (hover: hover) {
+    .trajet__cles button:hover:not([aria-pressed='true']) {
+      background: #333336;
+    }
+  }
+
+  .trajet__losange,
+  .trajet__fil {
+    display: none;
+  }
+
+  .trajet:global(.est-anime) {
+    height: 700vh;
+  }
+
+  .trajet:global(.est-anime) .trajet__cadre {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(1rem, 5vw, 6rem);
+    height: 100vh;
+    height: 100svh;
+    padding: clamp(3rem, 8vh, 6rem) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    overflow: hidden;
+  }
+
+  .trajet:global(.est-anime) .trajet__losange {
+    display: block;
+    width: 100%;
+    height: min(76vh, 52vw);
+  }
+
+  .trajet:global(.est-anime) .trajet__etapes {
+    display: grid;
+    gap: 0;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+  }
+
+  .trajet:global(.est-anime) .trajet__etapes li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .trajet:global(.est-anime) .trajet__fil {
+    position: absolute;
+    inset: auto max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) clamp(1.4rem, 4vh, 2.5rem);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+  }
+
+  .trajet__fil i {
+    height: 3px;
+    background: #2c2c2e;
+    overflow: hidden;
+  }
+
+  .trajet__fil b {
+    display: block;
+    height: 100%;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  @media (max-height: 500px) {
+    .trajet:global(.est-anime) .trajet__cadre {
+      padding-block: 1.25rem 2.25rem;
+    }
+
+    .trajet__etapes p:not(.trajet__heure) {
+      font-size: var(--step-0);
+    }
+
+    .trajet__cles {
+      margin-top: 0.75rem;
+    }
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .trajet:global(.est-anime) .trajet__cadre {
+      grid-template: 50% minmax(0, 1fr) / minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      padding-block: 4rem 3rem;
+    }
+
+    .trajet:global(.est-anime) .trajet__losange {
+      height: 100%;
+    }
+
+    .trajet:global(.est-anime) .trajet__etapes {
+      align-items: start;
+    }
+
+    .trajet:global(.est-anime) h3 {
+      max-width: 15ch;
+      margin-block: 0.25rem 0.7rem;
+      font-size: clamp(2.1rem, 1.1rem + 5vw, 3.6rem);
+    }
+
+    .trajet:global(.est-anime) .trajet__etapes p:not(.trajet__heure) {
+      font-size: var(--step-0);
+    }
+
+    .trajet:global(.est-anime) .trajet__cles {
+      margin-top: 1rem;
+    }
+
+    .trajet:global(.est-anime) .trajet__heure {
+      font-size: var(--step-1);
+    }
+  }
+</style>
+
+<script>
+  import { initTrajet } from '@/scripts/renault/trajet';
+  initTrajet();
+</script>

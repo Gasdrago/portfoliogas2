@@ -1,0 +1,179 @@
+---
+/** Le constat : trois usages, deux cartes, une question. */
+import { Image } from 'astro:assets';
+import toucher from '@/assets/renault/toucher.webp';
+import regarder from '@/assets/renault/regarder.webp';
+
+const usages = [
+  { nom: 'Navigation', part: 43.5 },
+  { nom: 'Musique', part: 26.1 },
+  { nom: 'Communication', part: 17.4 },
+  { nom: 'Info-trafic', part: 8.7 },
+  { nom: 'Autre', part: 4.3 },
+];
+---
+
+<section class="constat" data-surface="light" aria-labelledby="constat-titre">
+  <div class="constat__chiffre">
+    <p class="constat__nombre" data-reveal>87&nbsp;%</p>
+    <h2 id="constat-titre" data-reveal>des usages déclarés en voiture tiennent en trois&nbsp;applications.</h2>
+  </div>
+  <ul class="usages" role="list" aria-label="Applications les plus utilisées en voiture">
+    {
+      usages.map((u, i) => (
+        <li data-reveal style={`--part: ${u.part / 43.5}; --i: ${i}`} class:list={{ 'est-tete': i < 3 }}>
+          <span>{u.nom}</span>
+          <i aria-hidden="true" />
+          <b>{String(u.part).replace('.', ',')}&nbsp;%</b>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="cartes">
+    <figure data-reveal>
+      <Image src={toucher} alt="Habitacle en noir et blanc. Les zones les plus touchées sont les plus claires : le volant, le levier de vitesses et l’écran central." widths={[640, toucher.width]} sizes="(min-width: 900px) 48vw, 100vw" quality={88} />
+      <figcaption>Ce que l’on touche</figcaption>
+    </figure>
+    <figure data-reveal>
+      <Image src={regarder} alt="Le même habitacle. Les zones les plus regardées sont les plus claires : la route, les compteurs et l’écran central." widths={[640, regarder.width]} sizes="(min-width: 900px) 48vw, 100vw" quality={88} />
+      <figcaption>Ce que l’on regarde</figcaption>
+    </figure>
+  </div>
+  <p class="constat__suite" data-reveal>
+    L’écran central prend à la fois la main et les yeux. Une IA embarquée peut ajouter à la surcharge, ou l’alléger.
+  </p>
+  <p class="constat__question" data-reveal>Comment <span>peut-elle</span> proposer sans s’imposer, quand je&nbsp;conduis&nbsp;?</p>
+</section>
+
+<style>
+  .constat {
+    padding: var(--space-3xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    background: #fff;
+    color: #050505;
+  }
+
+  .constat__chiffre {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .constat__nombre {
+    margin-left: -0.06em;
+    font-size: clamp(8rem, 1rem + 30vw, 32rem);
+    font-weight: 400;
+    line-height: 0.76;
+    letter-spacing: -0.07em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  h2 {
+    max-width: 17ch;
+    font-size: var(--step-3);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .usages {
+    margin-top: var(--space-2xl);
+    border-top: 1px solid #050505;
+  }
+
+  .usages li {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 0.36fr) 1fr 5.5rem;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: clamp(0.85rem, 1.6vw, 1.5rem);
+    border-bottom: 1px solid #d3d3d5;
+    font-size: var(--step-2);
+    letter-spacing: -0.02em;
+    color: #66666a;
+  }
+
+  .usages .est-tete {
+    color: #050505;
+  }
+
+  /* Deux traits parallèles, comme les signes. */
+  .usages i {
+    width: calc(var(--part) * 100%);
+    height: 0.85rem;
+    border-block: 0.28rem solid currentColor;
+  }
+
+  .usages b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .cartes {
+    display: grid;
+    gap: clamp(1.5rem, 2.5vw, 3rem);
+    margin-top: var(--space-2xl);
+  }
+
+  .cartes :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: var(--step-2);
+    letter-spacing: -0.02em;
+  }
+
+  .constat__suite {
+    max-width: 38ch;
+    margin-top: var(--space-xl);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .constat__question {
+    max-width: 17ch;
+    margin: var(--space-3xl) 0 0 -0.04em;
+    font-size: clamp(2.6rem, 1.2rem + 5.8vw, 7.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .constat__question span {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 900px) {
+    .constat__chiffre {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: clamp(2rem, 4vw, 5rem);
+    }
+
+    .cartes {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .constat__suite {
+      margin-left: calc(50% + 1.5rem);
+    }
+  }
+
+  @media (max-width: 599px) {
+    .usages li {
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem;
+    }
+
+    .usages i {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

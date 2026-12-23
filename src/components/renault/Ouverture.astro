@@ -1,0 +1,145 @@
+---
+/** Ouverture : le losange se relève dans la planche de bord, puis on s'en approche. */
+import type { Project } from '@/data/projects';
+import Planche from './Planche.astro';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<section class="ouverture" data-ouverture data-surface="dark" data-entete-nu aria-labelledby="ouverture-titre">
+  <div class="ouverture__cadre">
+    <Planche alt={project.coverAlt} premiere>
+      <div slot="ecran" class="ouverture__ecran"><b>18:42</b><span>Arrivée</span></div>
+    </Planche>
+    <div class="ouverture__titre" data-etape>
+      <h1 id="ouverture-titre">{project.title}</h1>
+      <p>Un copilote qui propose. Le dernier mot reste au volant.</p>
+      <p class="ouverture__client">{project.client}, {project.year}</p>
+    </div>
+    <p class="ouverture__dit" data-etape>Debout, il&nbsp;veille.</p>
+    <p class="ouverture__dit" data-etape>Un signe, un&nbsp;chiffre.<br />Rien d’autre à&nbsp;lire.</p>
+  </div>
+</section>
+
+<style>
+  .ouverture {
+    background: #000;
+    color: #fff;
+  }
+
+  .ouverture__cadre {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .ouverture:global(.est-anime) {
+    height: 380vh;
+  }
+
+  .ouverture:global(.est-anime) .ouverture__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .ouverture__titre,
+  .ouverture__dit {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    z-index: 1;
+  }
+
+  .ouverture__titre {
+    top: clamp(5.5rem, 14vh, 9rem);
+  }
+
+  h1 {
+    margin-left: -0.05em;
+    font-size: min(clamp(4rem, 1.2rem + 12vw, 13rem), 28vh);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .ouverture__titre p {
+    max-width: 26ch;
+    margin-top: 1.4rem;
+    font-size: var(--step-2);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .ouverture__titre .ouverture__client {
+    margin-top: 0.8rem;
+    font-size: var(--step-0);
+    letter-spacing: 0;
+    color: var(--fg-muted);
+  }
+
+  .ouverture__dit {
+    top: clamp(5.5rem, 14vh, 9rem);
+    max-width: 12ch;
+    font-size: min(clamp(2.6rem, 1.2rem + 5.6vw, 7rem), 14vh);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    visibility: hidden;
+  }
+
+  .ouverture__ecran {
+    display: grid;
+    align-content: center;
+    height: 100%;
+    padding-inline: calc(70 * var(--e));
+    font-size: calc(54 * var(--e));
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #b4b4b6;
+  }
+
+  .ouverture__ecran b {
+    font-size: calc(190 * var(--e));
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    color: #fff;
+  }
+
+  .ouverture__ecran span {
+    margin-top: calc(14 * var(--e));
+  }
+
+  /* Téléphone couché : l'essentiel, au-dessus du volant. */
+  @media (max-height: 500px) {
+    .ouverture__titre {
+      top: 3.75rem;
+    }
+
+    .ouverture__titre p {
+      margin-top: 0.5rem;
+      font-size: var(--step-0);
+    }
+
+    .ouverture__titre .ouverture__client {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px), (min-aspect-ratio: 1/1) {
+    .ouverture__dit {
+      top: auto;
+      bottom: 54%;
+    }
+  }
+</style>
+
+<script>
+  import { initOuverture } from '@/scripts/renault/ouverture';
+  initOuverture();
+</script>

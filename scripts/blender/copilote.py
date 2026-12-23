@@ -1,7 +1,9 @@
-"""Le copilote en studio noir et blanc : deux formes, mêmes cadrages, même lumière (Blender 5, Cycles).
+"""Main levée : planche de bord et losange, en studio noir et blanc (Blender 5, Cycles).
 
-    python copilote.py <forme> <vue> <signe> <sortie.png> <dossier-signes> [largeur] [échantillons]
-Formes : boule, losange. Vues : studio, face, coupe, conduite.
+    python copilote.py <vue> <signe> <sortie.png> <dossier> [largeur] [échantillons] [options…]
+Vues : tableau, loupe (même caméra, recadrée sur le losange), studio, touches, eclate, eclateh.
+Options : couche (losange rabattu), vide (losange absent de l'image mais présent dans la
+lumière), ecran (question affichée), cadre=x,y,dx,dy (loupe, en %), decale=x, piece=<nom> (une seule pièce de l'éclaté, détourée).
 Le dossier contient traits.json (copie de copilote-signes.json) et un masque PNG par signe (signes.py).
 """
 import json
@@ -10,14 +12,20 @@ import sys
 
 import bpy
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 from base import mat, rgb, vider
 
-FORME, VUE, SIGNE, SORTIE, DOSSIER = sys.argv[1:6]
-L = int(sys.argv[6]) if len(sys.argv) > 6 else 800
-ECH = int(sys.argv[7]) if len(sys.argv) > 7 else 24
+VUE, SIGNE, SORTIE, DOSSIER = sys.argv[1:5]
+L = int(sys.argv[5]) if len(sys.argv) > 5 else 800
+ECH = int(sys.argv[6]) if len(sys.argv) > 6 else 16
+OPT = sys.argv[7:]
+PIECE = next((o[6:] for o in OPT if o.startswith("piece=")), None)
 SIGNES = json.load(open(f"{DOSSIER}/traits.json"))
-COUPE = VUE == "coupe"
+COUPE = "couche" in OPT
+VIDE = "vide" in OPT
+ECLATE = VUE in ("eclate", "eclateh")
+CABINE = VUE in ("tableau", "loupe")
 
 s = vider()
 s.view_settings.view_transform = "Khronos PBR Neutral"
@@ -158,7 +166,7 @@ def profil_z(y):
             return za + (zb - za) * (y - a) / (b - a), (zb - za) / (b - a)
 
 
-BX, BY = 0.262, 0.955 if FORME == "boule" else 0.925
+BX, BY = 0.262, 0.925
 hz, pente = profil_z(BY)
 socle = bpy.data.objects.new("socle", None)
 bpy.context.collection.objects.link(socle)
@@ -235,72 +243,181 @@ puits.location = (0, 0.03, -0.05)
 puits.data.materials.append(SOMBRE)
 puits.parent = socle
 
-if FORME == "boule":
-    R, TROU = 0.045, 0.0468
-    # Sortie, elle dépasse de 55 mm ; enfoncée, il n'en reste qu'une calotte.
-    h = -0.024 if COUPE else 0.010
-    percer(PRUNE, lambda n, l, x, y: calc(n, l, "LESS_THAN", calc(n, l, "SQRT", calc(n, l, "ADD", calc(n, l, "POWER", x, 2), calc(n, l, "POWER", y, 2))), TROU))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=128, radius=R)
-    sph = bpy.context.object
-    sph.data.materials.append(VERRE)
-    sph.data.shade_smooth()
-    sph.parent = socle
-    sph.location = (0, 0, h)
-    eclairer(VERRE, repere(sph, rot=(-24, 0, 0)), 0.031, FORCE)
-    arrondir(tour("bague", [(TROU - 0.0002, -0.006), (TROU + 0.0026, -0.006), (TROU + 0.0026, 0.0011), (TROU - 0.0002, 0.0011), (TROU - 0.0002, -0.006)], METAL, 192, socle), 0.0005, 3)
-    # Joint souple entre la bague et le verre.
-    tour("joint", [(TROU, -0.0012), (0.043, -0.003), (0.037, -0.008), (0.034, -0.02)], SOMBRE, 128, socle)
-else:
-    W, H, E, BAS = 0.041, 0.052, 0.020, 0.016
+W, H, E, BAS = 0.041, 0.052, 0.020, 0.016
 
-    def losange(w, h, r=0.007, n=10):
-        """Contour à quatre pointes à peine adoucies."""
-        P = [Vector((w, 0)), Vector((0, h)), Vector((-w, 0)), Vector((0, -h))]
-        out = []
-        for i, p in enumerate(P):
-            a, b = (P[i - 1] - p).normalized() * r, (P[(i + 1) % 4] - p).normalized() * r
-            for k in range(n + 1):
-                t = k / n
-                q = p + a * (1 - t) ** 2 + b * t**2
-                out.append((q.x, q.y))
-        return out
+def losange(w, h, r=0.007, n=10):
+    """Contour à quatre pointes à peine adoucies."""
+    P = [Vector((w, 0)), Vector((0, h)), Vector((-w, 0)), Vector((0, -h))]
+    out = []
+    for i, p in enumerate(P):
+        a, b = (P[i - 1] - p).normalized() * r, (P[(i + 1) % 4] - p).normalized() * r
+        for k in range(n + 1):
+            t = k / n
+            q = p + a * (1 - t) ** 2 + b * t**2
+            out.append((q.x, q.y))
+    return out
 
-    def bloc(nom, w, h, y0, y1, m, ch, parent):
-        c = losange(w, h)
-        n = len(c)
-        v = [(x, y0, z) for x, z in c] + [(x, y1, z) for x, z in c]
-        f = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
-        o = maille(nom, v, f, m, False, parent)
-        bpy.context.view_layer.objects.active = o
-        o.select_set(True)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.normals_make_consistent(inside=False)
-        bpy.ops.object.mode_set(mode="OBJECT")
-        o.select_set(False)
-        b = arrondir(o, ch, 3).modifiers["b"]
-        b.angle_limit = math.radians(60)
-        b.harden_normals = True
-        return o
+def bloc(nom, w, h, y0, y1, m, ch, parent):
+    c = losange(w, h)
+    n = len(c)
+    v = [(x, y0, z) for x, z in c] + [(x, y1, z) for x, z in c]
+    f = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+    o = maille(nom, v, f, m, False, parent)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    o.select_set(False)
+    b = arrondir(o, ch, 3).modifiers["b"]
+    b.angle_limit = math.radians(60)
+    b.harden_normals = True
+    return o
 
-    jeu = 0.0009
-    percer(PRUNE, lambda n, l, x, y: calc(n, l, "LESS_THAN", calc(n, l, "ADD", calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", x), W + jeu * 1.6), calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", calc(n, l, "SUBTRACT", y, H - BAS)), H + jeu * 2)), 1.0))
-    # Debout, il regarde le conducteur ; couché, il affleure la planche de bord.
-    ch = repere(socle, (0, 0, 0.0004 if COUPE else 0), (-90 if COUPE else -11, 0, 0))
-    piece = repere(ch, (0, 0, H - BAS))
-    bloc("verre", W, H, 0, E, VERRE, 0.0018, piece)
-    bloc("lame", W + 0.0004, H + 0.0005, 0.0085, 0.0108, METAL, 0.0003, piece)
-    eclairer(VERRE, repere(piece, (0, 0.001, 0)), 0.031, FORCE)
-    # Filet métallique au bord du logement.
-    ext, inn = losange(W + jeu * 1.6 + 0.0024, H + jeu * 2 + 0.003), losange(W + jeu * 1.6, H + jeu * 2)
-    n = len(ext)
-    q = H - BAS
-    v = [(x, y + q, 0.0009) for x, y in ext] + [(x, y + q, 0.0009) for x, y in inn] + [(x, y + q, -0.005) for x, y in ext] + [(x, y + q, -0.005) for x, y in inn]
+jeu = 0.0009
+percer(PRUNE, lambda n, l, x, y: calc(n, l, "LESS_THAN", calc(n, l, "ADD", calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", x), W + jeu * 1.6), calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", calc(n, l, "SUBTRACT", y, H - BAS)), H + jeu * 2)), 1.0))
+# Debout, il regarde le conducteur ; couché, il affleure la planche de bord.
+ch = repere(socle, (0, 0, 0.0004 if COUPE else 0), (-90 if COUPE else -11, 0, 0))
+piece = repere(ch, (0, 0, H - BAS))
+bloc("verre", W, H, 0, E, VERRE, 0.0018, piece)
+bloc("lame", W + 0.0004, H + 0.0005, 0.0085, 0.0108, METAL, 0.0003, piece)
+eclairer(VERRE, repere(piece, (0, 0.001, 0)), 0.031, FORCE)
+# Filet métallique au bord du logement.
+ext, inn = losange(W + jeu * 1.6 + 0.0024, H + jeu * 2 + 0.003), losange(W + jeu * 1.6, H + jeu * 2)
+n = len(ext)
+q = H - BAS
+v = [(x, y + q, 0.0009) for x, y in ext] + [(x, y + q, 0.0009) for x, y in inn] + [(x, y + q, -0.005) for x, y in ext] + [(x, y + q, -0.005) for x, y in inn]
+f = []
+for i in range(n):
+    j = (i + 1) % n
+    f += [(i, j, n + j, n + i), (2 * n + i, 2 * n + j, j, i), (n + i, n + j, 3 * n + j, 3 * n + i)]
+maille("filet", v, f, METAL, False, socle)
+if VIDE:
+    for o in piece.children:
+        o.visible_camera = False
+
+
+# ── L'éclaté : sept pièces, chacune à sa place dans l'objet assemblé ──
+def noyau(nom, w, h, ep, y0, y1, m, parent, ch=0.0006):
+    """Cadre : un losange évidé."""
+    a, b = losange(w, h), losange(w - ep * 1.27, h - ep * 1.6, 0.005)
+    n = len(a)
+    v = [(x, y, z) for y in (y0, y1) for c in (a, b) for x, z in c]
     f = []
     for i in range(n):
         j = (i + 1) % n
-        f += [(i, j, n + j, n + i), (2 * n + i, 2 * n + j, j, i), (n + i, n + j, 3 * n + j, 3 * n + i)]
-    maille("filet", v, f, METAL, False, socle)
+        f += [(i, j, n + j, n + i), (2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j), (j, i, 2 * n + i, 2 * n + j), (n + i, n + j, 3 * n + j, 3 * n + i)]
+    return arrondir(maille(nom, v, f, m, False, parent), ch, 3)
+
+
+def pave(x, z, y, w, h, p, m, parent, ch=0.0002):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    o = bpy.context.object
+    o.scale = (w, p, h)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.location = (x, y, z)
+    o.data.materials.append(m)
+    o.parent = parent
+    return arrondir(o, ch, 2)
+
+
+def trace(pts, y, e, m, parent, r=None):
+    cu = bpy.data.curves.new("piste", "CURVE")
+    cu.dimensions = "3D"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for q, (x, z) in zip(sp.points, pts):
+        q.co = (x, y, z, 1)
+    cu.bevel_depth = e
+    cu.materials.append(m)
+    o = bpy.data.objects.new("piste", cu)
+    bpy.context.collection.objects.link(o)
+    o.parent = parent
+    return o
+
+
+def pieces(e):
+    P = {n: repere(e) for n in ("verre", "dalle", "cadre", "carte", "coque", "axe", "logement")}
+    fume = mat("fume", "#020202", 0.05, vernis=1.0)
+    n, l = fume.node_tree.nodes, fume.node_tree.links
+    mx, tr = n.new("ShaderNodeMixShader"), n.new("ShaderNodeBsdfTransparent")
+    mx.inputs[0].default_value = 0.42
+    l.new(n["Principled BSDF"].outputs[0], mx.inputs[1])
+    l.new(tr.outputs[0], mx.inputs[2])
+    l.new(mx.outputs[0], n["Material Output"].inputs["Surface"])
+    bloc("v", W, H, 0, 0.0032, fume, 0.0012, P["verre"])
+
+    noir = mat("dalle", "#060606", 0.32)
+    bloc("d", W - 0.0028, H - 0.0035, 0.0042, 0.0056, noir, 0.0003, P["dalle"])
+    eclairer(noir, repere(P["dalle"], (0, 0.0045, 0)), 0.031, 5.5)
+    noyau("dl", W - 0.0024, H - 0.003, 0.0006, 0.0041, 0.0057, METAL, P["dalle"], 0.0001)
+
+    noyau("c", W + 0.0004, H + 0.0005, 0.0032, 0.004, 0.0165, METAL, P["cadre"], 0.0009)
+
+    k = P["carte"]
+    pcb = mat("pcb", "#19191b", 0.42)
+    puce = mat("puce", "#2c2c2e", 0.33)
+    piste = mat("piste", "#a9a9ab", 0.3, 0.9)
+    bloc("p", W - 0.0055, H - 0.007, 0.008, 0.0094, pcb, 0.0002, k)
+    pave(0, 0.004, 0.0072, 0.0165, 0.0165, 0.0018, puce, k)
+    pave(0, 0.004, 0.0061, 0.0118, 0.0118, 0.0006, piste, k)
+    for x, z, w, h in ((-0.0125, 0.021, 0.0062, 0.0048), (0.0115, -0.0145, 0.0072, 0.005), (-0.0105, -0.0165, 0.0046, 0.0062), (0.0165, 0.0065, 0.0034, 0.0076)):
+        pave(x, z, 0.0074, w, h, 0.0013, puce, k)
+    for i in range(7):
+        pave(-0.009 + i * 0.003, 0.0165, 0.0076, 0.0011, 0.002, 0.0009, METAL, k, 0.0001)
+        pave(-0.009 + i * 0.003, -0.0085, 0.0076, 0.0011, 0.002, 0.0009, METAL, k, 0.0001)
+    # Pistes parallèles, coudées à 45° : le décalage des coudes garde l'écart constant.
+    for i in range(6):
+        d = 0.0009 * i
+        k_ = 0.414 * d
+        trace([(-0.0083, 0.0062 - d), (-0.0118 + k_, 0.0062 - d), (-0.0245, -0.0065 - d - k_)], 0.0079, 0.00011, piste, k)
+        trace([(-0.0032 + d, 0.0125), (-0.0032 + d, 0.0215 - k_), (-0.0002 + d, 0.0245 - k_), (-0.0002 + d, 0.036 - d)], 0.0079, 0.00011, piste, k)
+        trace([(-0.0032 + d, -0.0045), (-0.0032 + d, -0.0225 + k_), (-0.0026 + d, -0.0231 + k_), (-0.0026 + d, -0.034 + d * 0.8)], 0.0079, 0.00011, piste, k)
+    # Deux micros : deux capsules percées, de part et d'autre.
+    for x in (-0.0215, 0.0235):
+        m_ = tour("micro", [(0, 0.0068), (0.0026, 0.0068), (0.0029, 0.0071), (0.0029, 0.0081)], METAL, 48, k, axe="y")
+        m_.location = (x, 0, 0.0035 if x < 0 else -0.004)
+        t = tour("trou", [(0, 0.00675), (0.0007, 0.00675), (0.0007, 0.0068)], SOMBRE, 24, k, axe="y")
+        t.location = m_.location
+
+    satin = mat("satin", "#131314", 0.42)
+    bloc("q", W, H, 0.0165, E, satin, 0.0012, P["coque"])
+
+    a = P["axe"]
+    bz = -(H - BAS)
+    for x0, x1, ra, m in ((-0.017, 0.017, 0.0017, METAL), (-0.0165, -0.0115, 0.0036, satin), (0.0115, 0.0165, 0.0036, satin), (-0.0185, -0.0165, 0.003, METAL), (0.0165, 0.0185, 0.003, METAL)):
+        t = tour("axe", [(0, x0), (ra - 0.0003, x0), (ra, x0 + 0.0003), (ra, x1 - 0.0003), (ra - 0.0003, x1), (0, x1)], m, 64, a)
+        t.rotation_euler = (0, math.radians(90), 0)
+        t.location = (0, E / 2, bz)
+    # Le ressort retient la pièce debout ; on la couche d'une pression.
+    hel = []
+    for i in range(9 * 32 + 1):
+        t = i / 32
+        hel.append((-0.0098 + 0.0196 * t / 9, E / 2 + 0.0029 * math.cos(math.tau * t), bz + 0.0029 * math.sin(math.tau * t)))
+    cu = bpy.data.curves.new("ressort", "CURVE")
+    cu.dimensions = "3D"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(hel) - 1)
+    for q_, w_ in zip(sp.points, hel):
+        q_.co = (*w_, 1)
+    cu.bevel_depth = 0.00055
+    cu.bevel_resolution = 5
+    cu.materials.append(METAL)
+    o = bpy.data.objects.new("ressort", cu)
+    bpy.context.collection.objects.link(o)
+    o.parent = a
+
+    g = repere(P["logement"], (0, E / 2 + H - BAS, bz - 0.001), (-90, 0, 0))
+    noyau("lc", W + 0.004, H + 0.005, 0.0028, -0.001, 0.0012, METAL, g, 0.0005)
+    noyau("lp", W + 0.0022, H + 0.003, 0.0012, 0.0012, 0.013, satin, g, 0.0003)
+    bloc("lf", W + 0.0022, H + 0.003, 0.0125, 0.0145, satin, 0.0004, g)
+    return P
+
+
+if ECLATE:
+    ecl = repere(None, (0, 0, 0))
+    PIECES = pieces(ecl)
 
 
 # ── Volant : jante aplatie, moyeu large, touches à deux traits ──
@@ -450,12 +567,12 @@ def tube(nom, pts, r, m, plat=0.5):
     return o
 
 
-if VUE == "conduite":
+if CABINE:
     tube("montant", [(1.32, 1.15, 0.80), (1.12, 0.92, 1.12), (0.92, 0.62, 1.50), (0.86, 0.5, 1.66)], 0.034, PECHE)
     tube("montantg", [(-1.02, 1.15, 0.80), (-0.86, 0.92, 1.12), (-0.68, 0.62, 1.50), (-0.62, 0.5, 1.66)], 0.034, PECHE)
 
 # L'écran n'écrit que la question en cours.
-if VUE == "conduite":
+if CABINE:
     bpy.ops.mesh.primitive_plane_add(size=1)
     q = bpy.context.object
     q.parent = ecran
@@ -464,7 +581,7 @@ if VUE == "conduite":
     q.scale = (EW * 0.94, EW * 0.94 * 0.3, 1)
     m = mat("texte", "#000000", 0.4)
     im = m.node_tree.nodes.new("ShaderNodeTexImage")
-    im.image = bpy.data.images.load(f"{DOSSIER}/ecran.png")
+    im.image = bpy.data.images.load(f"{DOSSIER}/ecran.png") if "ecran" in OPT else bpy.data.images.new("vide", 4, 4)
     m.node_tree.links.new(im.outputs[0], m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"])
     m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.6
     q.data.materials.append(m)
@@ -492,6 +609,21 @@ for p, cl in ((0.16, "#4c4c4c"), (0.27, "#8a8a8a"), (0.36, "#5a5a5a"), (0.6, "#1
     k = e.new(p)
     k.color = rgb(cl)
 bg.inputs[1].default_value = 0.55
+if CABINE:
+    # Vu de face, le pare-brise n'est qu'une lueur au ras de la planche de bord, puis le noir de la page.
+    lp, fond, mixe = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeMixShader")
+    r2, m2 = nt.nodes.new("ShaderNodeValToRGB"), nt.nodes.new("ShaderNodeMapRange")
+    m2.inputs[1].default_value, m2.inputs[2].default_value = -0.24, 0.12
+    r2.color_ramp.interpolation = "EASE"
+    r2.color_ramp.elements[0].position, r2.color_ramp.elements[0].color = 0.0, rgb("#5e5e5f")
+    r2.color_ramp.elements[1].position, r2.color_ramp.elements[1].color = 1.0, rgb("#050505")
+    nt.links.new(sep.outputs["Z"], m2.inputs[0])
+    nt.links.new(m2.outputs[0], r2.inputs[0])
+    nt.links.new(r2.outputs[0], fond.inputs[0])
+    nt.links.new(lp.outputs["Is Camera Ray"], mixe.inputs[0])
+    nt.links.new(bg.outputs[0], mixe.inputs[1])
+    nt.links.new(fond.outputs[0], mixe.inputs[2])
+    nt.links.new(mixe.outputs[0], nt.nodes["World Output"].inputs[0])
 
 
 def aire(loc, vers, tx, ty, force, reflet=True):
@@ -507,11 +639,23 @@ def aire(loc, vers, tx, ty, force, reflet=True):
     o.rotation_euler = (Vector(vers) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
 
-C = socle.location
+C = socle.location if not ECLATE else Vector((0, 0, 0))
 # Une longue boîte au-dessus et derrière dessine l'arête ; une seconde, à gauche, modèle le volume.
 aire(C + Vector((0.2, 0.6, 0.62)), C, 1.5, 0.3, 8)
 aire(C + Vector((-0.95, 0.30, 0.42)), C, 0.2, 0.8, 1.6)
 aire(C + Vector((0.1, -0.9, 1.4)), C + Vector((0, -0.1, 0)), 1.4, 1.0, 9, False)
+
+if CABINE:
+    # Le bandeau clair et le dessus de la planche accrochent une lumière rasante.
+    aire((0.2, 0.05, 1.5), (0.2, 0.78, 0.66), 2.2, 0.3, 14, False)
+    aire((1.5, 1.35, 1.25), (0.2, 0.95, 0.9), 0.5, 0.5, 16)
+
+if ECLATE:
+    # Les pièces flottent sur le noir : une lumière arrière détoure chaque tranche.
+    bg.inputs[1].default_value = 1.5
+    aire((0.75, -1.05, -0.45), C, 1.3, 1.3, 16)
+    aire((-0.2, 0.9, 0.9), C, 1.6, 0.3, 14)
+    aire((-0.9, -0.5, 0.9), C, 0.9, 0.9, 5, False)
 
 # Un grand panneau en dégradé, vu seulement dans les reflets : il donne leur poli aux faces noires.
 bpy.ops.mesh.primitive_plane_add(size=1)
@@ -519,6 +663,7 @@ q = bpy.context.object
 q.location = C + Vector((-0.05, -1.25, 0.88))
 q.rotation_euler = (math.radians(90), 0, 0)
 q.scale = (2.2, 1.7, 1)
+q.name = "panneau"
 q.visible_camera = q.visible_diffuse = q.visible_shadow = False
 m = bpy.data.materials.new("panneau")
 m.use_nodes = True
@@ -544,13 +689,18 @@ l.new(em.outputs[0], n["Material Output"].inputs["Surface"])
 q.data.materials.append(m)
 
 # ── Caméras ──
-A = C + Vector((0, 0, 0.026))
+A = C + Vector((0, 0, 0.03))
+mv = volant.matrix_world
+bpy.context.view_layer.update()
 VUES = {
-    "studio": dict(pos=A + Vector((-0.27, -0.42, 0.135)), vers=A + Vector((0, 0, -0.002)), focale=88, ratio=(5, 4), sy=0),
-    "coupe": dict(pos=A + Vector((-0.27, -0.42, 0.135)), vers=A + Vector((0, 0, -0.002)), focale=88, ratio=(5, 4), sy=0),
-    "face": dict(pos=A + Vector((-0.15, -0.52, 0.075)), vers=A + Vector((0, 0, 0.002)), focale=105, ratio=(5, 4), sy=0),
-    "conduite": dict(pos=(0.13, -0.15, 1.06), vers=(0.13, 1, 1.01), focale=35, ratio=(16, 9), sy=-0.085),
+    "tableau": dict(pos=(0.15, -0.36, 1.17), vers=(0.15, 0.95, 0.955), focale=35, ratio=(16, 9), sy=0),
+    "studio": dict(pos=A + Vector((-0.27, -0.42, 0.135)), vers=A + Vector((0, 0, -0.002)), focale=88, ratio=(8, 5), sy=0),
+    "touches": dict(pos=mv @ Vector((-0.02, -0.20, 0.085)), vers=mv @ Vector((0.098, -0.01, -0.002)), focale=60, ratio=(8, 5), sy=0),
+    "eclate": dict(pos=(-0.62, -1.0, 0.36), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
+    # Sur téléphone, les pièces s'étagent de haut en bas.
+    "eclateh": dict(pos=(-0.34, -0.78, 0.92), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
 }
+VUES["loupe"] = VUES["tableau"]
 v = VUES[VUE]
 cam = bpy.data.cameras.new("cam")
 co = bpy.data.objects.new("cam", cam)
@@ -561,16 +711,62 @@ co.rotation_euler = (Vector(v["vers"]) - Vector(v["pos"])).to_track_quat("-Z", "
 cam.lens = v["focale"]
 cam.sensor_fit = "HORIZONTAL"
 cam.shift_y = v["sy"]
-if VUE != "conduite":
+cam.shift_x = next((float(o[7:]) for o in OPT if o.startswith("decale=")), 0)
+a, b = v["ratio"]
+s.render.resolution_x = L
+s.render.resolution_y = round(L * b / a)
+bpy.context.view_layer.update()
+
+
+def pc(p):
+    q = world_to_camera_view(s, co, p)
+    return [round(q.x * 100, 3), round((1 - q.y) * 100, 3)]
+
+
+if VUE == "studio":
     cam.dof.use_dof = True
     cam.dof.focus_distance = (A - Vector(v["pos"])).length - 0.03
     cam.dof.aperture_fstop = 11
     for o in volant.children:
         o.hide_render = True
+elif VUE == "touches":
+    cam.dof.use_dof = True
+    cam.dof.focus_distance = (mv @ Vector((0.112, -0.013, 0.0)) - Vector(v["pos"])).length
+    cam.dof.aperture_fstop = 16
+elif ECLATE:
+    cam.type = "ORTHO"
+    cam.ortho_scale = 0.17
+    s.render.film_transparent = True
+    s.render.image_settings.color_mode = "RGBA"
+    garder = set()
+    for n, r_ in PIECES.items():
+        if PIECE in (None, n):
+            garder |= {o.name for o in r_.children_recursive}
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVE") and o.name != "panneau":
+            o.hide_render = o.name not in garder
+    bpy.context.view_layer.update()
+    o0 = pc(Vector((0, 0, 0)))
+    print("AXES", json.dumps({n: [round(pc(d)[i] - o0[i], 3) for i in (0, 1)] for n, d in (("y", Vector((0, 0.01, 0))), ("z", Vector((0, 0, 0.01))), ("x", Vector((0.01, 0, 0))))}))
+elif VUE == "loupe":
+    # Par défaut autour du losange, le même cadre qu'il soit debout ou couché.
+    *c, dx, dy = next(([float(k) for k in o[6:].split(",")] for o in OPT if o.startswith("cadre=")), (58.475, 52.434, 12, 16))
+    s.render.use_border = s.render.use_crop_to_border = True
+    s.render.border_min_x, s.render.border_max_x = (c[0] - dx) / 100, (c[0] + dx) / 100
+    s.render.border_min_y, s.render.border_max_y = 1 - (c[1] + dy) / 100, 1 - (c[1] - dy) / 100
+    print("LOUPE", [round(k, 3) for k in (c[0] - dx, c[1] - dy, 2 * dx, 2 * dy)])
+
+if CABINE:
+    M = lambda o: [round(k, 6) for li in o.matrix_world for k in li]
+    me_ = ecran.matrix_world
+    print("REPERES", json.dumps({
+        "camera": M(co), "focale": cam.lens, "charniere": M(ch), "socle": M(socle),
+        "losange": pc(piece.matrix_world.translation),
+        "face": [pc(piece.matrix_world @ Vector((x * W, 0, z * H))) for x, z in ((0, 1), (1, 0), (0, -1), (-1, 0))],
+        "ecran": [pc(me_ @ Vector((x * EW / 2, -0.0067, z * EH / 2))) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))],
+        "touches": {n: pc(mv @ Vector((x, -0.0136, z))) for n, (x, z) in touches.items()},
+    }))
 s.cycles.transparent_max_bounces = 12
-a, b = v["ratio"]
-s.render.resolution_x = L
-s.render.resolution_y = round(L * b / a)
 s.render.image_settings.file_format = "PNG"
 s.cycles.samples = ECH
 s.render.filepath = SORTIE

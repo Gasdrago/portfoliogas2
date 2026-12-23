@@ -1,0 +1,185 @@
+---
+/** Ce que le copilote s'interdit, ce qui reste à prouver, et les sources. */
+const regles = [
+  ['Une question à la fois.', 'La suivante attend la réponse, ou le silence.'],
+  ['Il attend la ligne droite.', 'À vitesse stable ou à l’arrêt, on est plus disposé à répondre.'],
+  ['Sans réponse, rien ne change.', 'Le silence n’est jamais un accord.'],
+  ['Il ne devine pas l’humeur.', 'Ni stress, ni émotion : seulement ce qui est dit.'],
+  ['Il ne conduit pas.', 'Aucune action sur la route, la vitesse ou les freins.'],
+];
+const etat = [
+  { titre: 'Réalisé', lignes: ['Analyse de l’habitacle et enquête d’usage', 'Volant, écran central et losange modélisés dans Blender', 'Onze faces dessinées et animées'] },
+  { titre: 'Hypothèses', lignes: ['Lisibilité en plein soleil', 'Charnière à ressort, tenue aux chocs', 'Retour des touches sous le pouce'] },
+  { titre: 'À tester', lignes: ['Comprend-on chaque face sans explication ?', 'Le losange est-il remarqué sans retenir le regard ?', 'Le couche-t-on vraiment quand on veut du silence ?'] },
+];
+const sources = [
+  ['NHTSA, recommandations sur la distraction visuelle · 2013', 'https://www.transportation.gov/briefing-room/us-dot-releases-guidelines-minimize-vehicle-distractions'],
+  ['Semmens et al., « Is Now A Good Time? », CHI · 2019', 'https://doi.org/10.1145/3290605.3300867'],
+  ['Schmidt, Minker et Werner, assistant proactif en simulateur, LREC · 2020', 'https://aclanthology.org/2020.lrec-1.61/'],
+  ['Euro NCAP, le retour des commandes physiques · 2026', 'https://www.euroncap.com/press-media/buttons-are-back-for-basic-functions-euro-ncap-confirms-in-testing/'],
+  ['Renault, reno, l’avatar officiel', 'https://www.renault.fr/renault-connect/reno.html'],
+  ['Automotive World, Gemini dans openR link · juin 2026', 'https://www.automotiveworld.com/news/google-gemini-rolls-out-across-renaults-vehicle-fleet/'],
+  ['Google, Gemini dans les voitures Google built-in · avril 2026', 'https://blog.google/products/android/cars-with-google-built-in-gemini-tips-2026'],
+  ['eWeek, MBUX Virtual Assistant · janvier 2025', 'https://www.eweek.com/news/mercedes-gemini-ai-navigation'],
+  ['BMW Group, iX3 au CES 2026', 'https://press.bmwgroup.com/usa/article/detail/T0454794EN_US/the-bmw-ix3-ushers-in-next-generation-innovations-at-ces-2026'],
+  ['Bosch, AI-powered cockpit · janvier 2026', 'https://www.bosch-presse.de/pressportal/us/en/image-31172.html'],
+  ['S&P Global, entretien avec Cerence AI · janvier 2026', 'https://autotechinsight.spglobal.com/news/5285942/a-conversation-with-cerence-ai-at-ces'],
+  ['Volkswagen, Hello ID. Light', 'https://volkswagen-newsroom.com/en/stories/hello-id-light-how-the-new-id-models-communicate-with-the-vehicle-occupants-via-a-light-strip-6963'],
+  ['Euro NCAP, protocoles 2026', 'https://www.euroncap.com/en/press-media/press-releases/euro-ncap-announces-2026-protocol-changes-to-tackle-modern-driving-risks'],
+  ['Smart Eye, ADDW obligatoire · juillet 2026', 'https://smarteye.se/news/advanced-driver-distraction-warning-systems-now-mandatory-across-all-new-eu-vehicles/'],
+  ['McFarlane, coordination de l’interruption · 2002', 'https://doi.org/10.1207/s15327051hci1701_2'],
+  ['Drews, Pasupathi et Strayer, passager et téléphone · 2008', 'https://www.apa.org/news/press/releases/2008/12/phone-driving'],
+  ['Kim et al., moments opportuns en conduite · 2018', 'https://doi.org/10.1145/3287053'],
+  ['Du et al., proactivité d’un assistant embarqué · 2024', 'https://arxiv.org/abs/2403.09135'],
+  ['Flemisch et al., H-Mode · 2008', 'https://elib.dlr.de/57618/1/FISITA2008_DLR_FlemischEtAl_CooperativeControl.pdf'],
+];
+---
+
+<section class="regles" data-surface="light" aria-labelledby="regles-titre">
+  <h2 id="regles-titre" data-reveal>Ce qu’il s’interdit.</h2>
+  <ul class="regles__liste" role="list">
+    {regles.map(([titre, texte]) => <li data-reveal><h3>{titre}</h3><p>{texte}</p></li>)}
+  </ul>
+  <div class="etat">
+    {
+      etat.map(({ titre, lignes }) => (
+        <div data-reveal>
+          <h3>{titre}</h3>
+          <ul role="list">{lignes.map((l) => <li>{l}</li>)}</ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="note">
+    Aucun test utilisateur n’a été mené. Le trajet, les horaires et le niveau de batterie sont un scénario ; ce n’est ni un assistant embarqué fonctionnel, ni un produit Renault. Dimensions et mécanique sont des intentions de conception, non validées par un prototype physique.
+  </p>
+  <details class="sources">
+    <summary>Sources</summary>
+    <ul role="list">
+      {sources.map(([nom, url]) => <li><a class="link" href={url} target="_blank" rel="noopener">{nom}</a></li>)}
+    </ul>
+  </details>
+</section>
+
+<style>
+  .regles {
+    padding: var(--space-3xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) var(--space-2xl);
+    background: #fff;
+    color: #050505;
+  }
+
+  h2 {
+    margin-left: -0.04em;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .regles__liste {
+    margin-top: var(--space-xl);
+    border-top: 1px solid #050505;
+  }
+
+  .regles__liste li {
+    display: grid;
+    gap: 0.3rem var(--space-l);
+    align-items: baseline;
+    padding-block: clamp(1rem, 1.8vw, 1.75rem);
+    border-bottom: 1px solid #d3d3d5;
+  }
+
+  .regles__liste h3 {
+    font-size: var(--step-3);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .regles__liste p {
+    max-width: 38ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #4c4c50;
+  }
+
+  .etat {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-2xl);
+  }
+
+  .etat h3 {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .etat li {
+    max-width: 34ch;
+    margin-top: 0.6rem;
+    line-height: 1.45;
+    color: #4c4c50;
+  }
+
+  .note {
+    max-width: 62ch;
+    margin-top: var(--space-xl);
+    line-height: 1.55;
+    color: #4c4c50;
+    text-wrap: pretty;
+  }
+
+  .sources {
+    margin-top: var(--space-xl);
+    border-top: 1px solid #050505;
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.5rem;
+    font-size: var(--step-1);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-size: 1.6rem;
+    font-weight: 300;
+  }
+
+  .sources[open] summary::after {
+    content: '−';
+  }
+
+  .sources ul {
+    display: grid;
+    gap: 0.75rem var(--space-l);
+    padding-block: 0.75rem var(--space-l);
+  }
+
+  .sources a {
+    line-height: 1.45;
+  }
+
+  @media (min-width: 900px) {
+    .regles__liste li {
+      grid-template-columns: 1.25fr 1fr;
+    }
+
+    .etat {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sources ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

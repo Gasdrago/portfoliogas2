@@ -127,14 +127,14 @@
 
 /* Renault — bleu nuit du dossier original */
 [data-theme='renault'] {
-  --bg: #0a1330;
-  --bg-raised: #111d45;
-  --fg: #f3f5fb;
-  --fg-muted: #c2cae3;
-  --fg-subtle: #8f9bc4;
-  --accent: #4c7dff;
-  --accent-text: #8fb0ff;
-  --focus: #8fb0ff;
+  --bg: #000000;
+  --bg-raised: #141415;
+  --fg: #ffffff;
+  --fg-muted: #c4c4c7;
+  --fg-subtle: #98989c;
+  --accent: #ffffff;
+  --accent-text: #ffffff;
+  --focus: #ffffff;
   color-scheme: dark;
 }
 

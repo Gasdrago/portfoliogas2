@@ -1,0 +1,57 @@
+---
+/** Les deux touches, en grand. */
+import { Image } from 'astro:assets';
+import touches from '@/assets/renault/touches.webp';
+---
+
+<section class="dernier" data-surface="dark" data-entete-nu aria-labelledby="dernier-titre">
+  <Image
+    src={touches}
+    alt="Gros plan sur la branche du volant : deux touches noires, une coche et une croix lumineuses, chacune faite de deux traits parallèles."
+    widths={[1080, 1600, touches.width]}
+    sizes="max(100vw, 160vh)"
+    quality={86}
+    loading="lazy"
+  />
+  <h2 id="dernier-titre" data-reveal>Le dernier mot reste au&nbsp;volant.</h2>
+</section>
+
+<style>
+  .dernier {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .dernier :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 30%;
+  }
+
+  h2 {
+    position: relative;
+    max-width: 9ch;
+    margin: 0 var(--gutter) clamp(2.5rem, 8vh, 6rem);
+    font-size: clamp(2.8rem, 1.3rem + 6vw, 7.75rem);
+    font-weight: 400;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+
+  /* En hauteur, l'image garde sa taille et la phrase passe dessous. */
+  @media (max-aspect-ratio: 1/1) {
+    .dernier :global(img) {
+      height: 62%;
+      object-position: 63% 40%;
+    }
+  }
+</style>

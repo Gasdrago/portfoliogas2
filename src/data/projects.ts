@@ -10,8 +10,8 @@ import earthCover from '@/assets/crops/earth-evobim.jpg';
 import earthBim from '@/assets/crops/earth-bim.jpg';
 import idfCover from '@/assets/idf/couverture.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
-import renaultCover from '@/assets/projects/renault-copilote/ecoute.jpg';
-import renaultCompagnon from '@/assets/crops/renault-boule.jpg';
+import renaultCover from '@/assets/renault/couverture.jpg';
+import renaultVignette from '@/assets/renault/vignette.jpg';
 import laposteCentre from '@/assets/projects/la-poste/visuels/centre-de-tri.webp';
 
 /**
@@ -94,9 +94,6 @@ const mobotixDeck = sortDeck(
 const inraeDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/inrae/planches/*.jpg', { eager: true }),
 );
-const renaultCopiloteSlides = sortDeck(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/renault/slides-copilote/*.png', { eager: true }),
-);
 const laposteDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/la-poste/*.png', { eager: true }),
 );
@@ -133,7 +130,7 @@ export const projects: Project[] = [
     year: '2024',
     discipline: 'Design d’innovation',
     summary:
-      'Un copilote qui propose, une conductrice qui décide : une boule donne un corps lisible à l’IA, l’écran explique, la voix et le volant décident.',
+      'Un copilote qui propose, un volant qui décide : un losange relevable donne un corps lisible à l’IA, l’écran explique, deux touches valident ou refusent.',
     tasks: [
       'Définir l’interaction et analyser le tableau de bord automobile',
       'Identifier les problèmes utilisateurs et formuler une problématique',
@@ -146,21 +143,18 @@ export const projects: Project[] = [
       'Analyse de l’habitacle',
       'Enquête d’usage',
       'Maquette 3D (Blender)',
-      'Écrans animés',
-      'Film de démonstration',
+      'Interface du losange',
+      'Récit interactif',
     ],
     theme: 'renault',
     cover: renaultCover,
     coverAlt:
-      'Le copilote Main levée, rendu Blender : la boule en écoute, une onde sonore sur son visage, à côté de l’écran qui affiche « Je vous écoute » et « Je préfère un trajet plus tranquille ».',
-    thumb: renaultCompagnon,
+      'Le tableau de bord de Main levée, en noir et blanc : un volant aux touches de validation et de refus, un écran central, et un losange noir debout sur la planche de bord.',
+    thumb: renaultVignette,
     thumbAlt:
-      'La boule du copilote en gros plan, rendu Blender : deux yeux et un sourire lumineux derrière le verre fumé.',
-    // Dossier : recherche (1–11), volant (29–33), puis le copilote Main levée.
-    deck: [
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 29, 30, 31, 32, 33].map((n) => slide(renaultDeck, n)),
-      ...renaultCopiloteSlides,
-    ],
+      'Le losange de Main levée debout sur la planche de bord, en noir et blanc : un signe blanc fait de deux voies, dont une s’écarte.',
+    // Dossier : recherche (1–11), puis volant (29–33).
+    deck: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 29, 30, 31, 32, 33].map((n) => slide(renaultDeck, n)),
   },
   {
     slug: 'la-poste',
