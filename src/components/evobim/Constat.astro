@@ -1,0 +1,111 @@
+---
+/** Sous le sol de l'ouverture : cent logements, cent gravats. */
+const cent = Array.from({ length: 100 }, (_, i) => i);
+const vides = new Set([7, 23, 38, 44, 59, 66, 81, 92]);
+const al = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+---
+
+<section class="constat" data-surface="dark" aria-label="Le constat">
+  <div class="constat__bloc">
+    <div class="cent" aria-hidden="true">
+      {cent.map((i) => <i class:list={{ vide: vides.has(i) }} style={`--d:${(i % 20) * 28 + Math.floor(i / 20) * 60}ms`} />)}
+    </div>
+    <h2 data-reveal>Huit logements sur cent sont&nbsp;vides.</h2>
+  </div>
+  <div class="constat__bloc">
+    <div class="cent cent--tas" aria-hidden="true">
+      {cent.map((i) => (
+        <i class:list={{ demoli: i % 20 < 10 && i !== 9 }} style={`--r:${((al(i) - 0.5) * 150).toFixed(0)}deg;--x:${((al(i + 200) - 0.5) * 70).toFixed(0)}%;--y:${(60 + (1 - Math.floor(i / 20) / 4) * 330 + al(i + 400) * 40).toFixed(0)}%;--d:${(al(i + 600) * 380).toFixed(0)}ms`} />
+      ))}
+    </div>
+    <h2 data-reveal>Et près de la moitié des déchets du bâtiment vient de la&nbsp;démolition.</h2>
+  </div>
+</section>
+
+<script>
+  const vus = new IntersectionObserver(
+    (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('est-vu'); vus.unobserve(e.target); } }),
+    { threshold: 0.45 },
+  );
+  document.querySelectorAll('.cent').forEach((el) => vus.observe(el));
+</script>
+
+<style>
+  .constat {
+    display: grid;
+    gap: clamp(7rem, 20vh, 14rem);
+    padding: clamp(6rem, 18vh, 12rem) var(--marge) clamp(7rem, 20vh, 13rem);
+    background: var(--encre);
+    color: #fff;
+  }
+
+  .cent {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: clamp(5px, 0.8vw, 14px);
+  }
+
+  .cent i {
+    aspect-ratio: 3 / 4;
+    background: #fff;
+    border: 2px solid #fff;
+    transition: background 0.35s var(--d);
+  }
+
+  .cent.est-vu .vide {
+    background: transparent;
+    border-color: #ff6a4a;
+  }
+
+  .cent--tas i {
+    background: transparent;
+    transition: transform 0.7s var(--d) cubic-bezier(0.55, 0, 0.9, 0.55), background 0.3s calc(var(--d) + 0.5s);
+  }
+
+  .cent--tas .demoli {
+    background: #fff;
+    border-color: var(--encre);
+  }
+
+  .cent--tas.est-vu .demoli {
+    transform: translate(var(--x), calc(var(--y) * 0.9)) rotate(var(--r));
+  }
+
+  h2 {
+    max-width: 15em;
+    margin-top: clamp(2rem, 5vh, 3.5rem);
+    font-size: clamp(2.1rem, 1rem + 4.4vw, 5.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .cent--tas + h2 {
+    margin-top: clamp(5rem, 9vw, 9rem);
+  }
+
+  @media (max-width: 699px) {
+    .cent:not(.cent--tas) {
+      grid-template-columns: repeat(10, 1fr);
+    }
+
+    .cent--tas {
+      gap: 4px;
+    }
+
+    .cent--tas i {
+      border-width: 1px;
+    }
+
+    .cent--tas + h2 {
+      margin-top: 4.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cent i {
+      transition: none;
+    }
+  }
+</style>

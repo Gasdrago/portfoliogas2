@@ -1,0 +1,38 @@
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Funnel Display Variable', sans-serif; font-weight: 400; color: #0b0b0b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+section { position: relative; width: 1920px; height: 1080px; overflow: hidden; break-after: page; background: #fff; }
+section:last-of-type { break-after: auto; }
+section > * { position: absolute; }
+.noir { background: #0b0b0b; color: #fff; }
+ol, ul { list-style: none; }
+h1 { font-size: 300px; font-weight: 500; line-height: 0.9; letter-spacing: -0.055em; }
+h2 { font-size: 112px; font-weight: 500; line-height: 0.98; letter-spacing: -0.05em; text-wrap: balance; }
+h2.grand { font-size: 168px; line-height: 0.95; letter-spacing: -0.055em; }
+h3 { font-size: 44px; font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; }
+p { font-size: 32px; line-height: 1.32; letter-spacing: -0.015em; color: #3f3f3f; text-wrap: pretty; }
+.noir p, .sol p { color: #d6d6d6; }
+.noir .fort, .sol .fort { color: #fff; }
+.chapo { font-size: 42px; line-height: 1.24; letter-spacing: -0.025em; }
+.rouge { color: #c92a0b !important; }
+.noir .rouge { color: #ff8064 !important; }
+.pied { left: 80px; right: 80px; bottom: 40px; display: flex; justify-content: space-between; }
+.pied p { font-size: 24px; color: #636363; }
+.noir .pied p, .pied.clair p { color: #a8a8a8; }
+.plein { inset: 0; background-size: cover; background-position: center; }
+.image { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.sol { left: 0; right: 0; bottom: 0; height: 310px; background: #0b0b0b; color: #fff; }
+.sol > * { position: absolute; }
+.cent { left: 80px; right: 80px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 16px; }
+.cent i { height: 92px; background: #fff; border: 3px solid #fff; }
+.cent .vide { background: none; border-color: #ff6a4a; }
+.tas i { background: none; }
+.tas .bas { background: #fff; border-color: #0b0b0b; }
+.trame { left: 80px; right: 80px; display: grid; border-left: 7px solid; }
+.trame li { position: relative; border: solid; border-width: 7px 7px 0 0; }
+.trame svg { display: block; width: 100%; border-bottom: 3px solid; }
+.trame h3 { padding: 16px 24px 0; font-size: 33px; letter-spacing: -0.04em; white-space: nowrap; }
+.trame p { padding: 6px 24px 0; font-size: 25px; line-height: 1.2; }
+.ligne { left: 80px; right: 80px; display: grid; grid-template-columns: 600px 1fr; gap: 60px; border-top: 2px solid; padding-top: 28px; }
+.ligne h3 { font-size: 58px; }
+.gens { left: 80px; right: 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 60px; }

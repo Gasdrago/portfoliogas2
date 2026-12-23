@@ -1,0 +1,32 @@
+---
+/** Une gare devenue musée, une prison devenue hôtel : le soleil passe, l'usage change. */
+---
+
+<section class="ev-scene precedents" data-ev-precedents data-surface="light" aria-labelledby="prec-titre">
+  <div class="ev-cadre">
+    <canvas aria-hidden="true"></canvas>
+    <h2 id="prec-titre" class="sr-only">Des bâtiments ont déjà changé d’usage</h2>
+    <p class="sr-only">
+      À Paris, la gare d’Orsay, inaugurée en 1900, est devenue un musée en 1986. À Boston, la prison de Charles Street, ouverte en 1851, est devenue un hôtel en 2007.
+    </p>
+    <div class="ev-sol" data-surface="dark">
+      <p class="ev-dit" data-etape>Rien, dans leurs plans, ne&nbsp;le&nbsp;prévoyait.</p>
+      <p class="ev-dit" data-etape>Et si on le prévoyait dès&nbsp;le&nbsp;départ&nbsp;?</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPrecedents } from '@/scripts/evobim/scenes';
+  initPrecedents();
+</script>
+
+<style>
+  .precedents:global(.est-anime) {
+    height: 560vh;
+  }
+
+  .precedents:not(:global(.est-anime)) .ev-dit:first-child {
+    display: none;
+  }
+</style>

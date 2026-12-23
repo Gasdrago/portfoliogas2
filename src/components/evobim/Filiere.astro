@@ -1,0 +1,104 @@
+---
+/** La filière, dessinée comme un bâtiment : six travées, un module qui les traverse. */
+import { ETAPES } from '@/scripts/evobim/filiere';
+import Traits from './Traits.astro';
+---
+
+<section class="filiere" data-surface="light" aria-labelledby="fil-titre">
+  <h2 id="fil-titre" data-reveal>Le module circule. Le&nbsp;bâtiment reste.</h2>
+  <ol role="list">
+    {ETAPES.map((e) => (
+      <li>
+        <div data-reveal><Traits boite="0 -152 200 154" traits={e.traits} rouge={e.m} /></div>
+        <h3>{e.nom}</h3>
+        <p>{e.texte}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .filiere {
+    padding: var(--space-3xl) var(--marge);
+    background: #fff;
+    color: var(--encre);
+  }
+
+  h2 {
+    max-width: 12em;
+    margin-left: -0.05em;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: clamp(3rem, 9vh, 6rem);
+    border-left: 5px solid;
+  }
+
+  li {
+    padding-bottom: clamp(2rem, 5vh, 3.5rem);
+    border-right: 5px solid;
+    border-top: 5px solid;
+  }
+
+  li:nth-child(n + 4) {
+    border-bottom: 0;
+  }
+
+  li div {
+    border-bottom: 2px solid;
+  }
+
+  li :global(svg) {
+    display: block;
+    width: 100%;
+  }
+
+  h3 {
+    padding: 1.4rem 1.5rem 0;
+    font-size: clamp(1.35rem, 1rem + 0.95vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    max-width: 24em;
+    padding: 0.55rem 1.5rem 0;
+    color: var(--fg-muted);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 899px) {
+    ol {
+      grid-template-columns: repeat(2, 1fr);
+      border-left-width: 3px;
+    }
+
+    li {
+      border-right-width: 3px;
+      border-top-width: 3px;
+    }
+
+    h3,
+    p {
+      padding-inline: 0.8rem;
+    }
+
+    h3 {
+      padding-top: 0.9rem;
+      font-size: 1.15rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+    }
+  }
+</style>

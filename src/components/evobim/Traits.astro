@@ -1,0 +1,18 @@
+---
+/** Des traits du plan, en SVG. */
+import type { Trait } from '@/scripts/evobim/plan';
+
+interface Props {
+  traits: Trait[];
+  rouge?: Trait[];
+  boite: string;
+  class?: string;
+}
+const { traits, rouge = [], boite, class: classe } = Astro.props;
+---
+
+<svg viewBox={boite} class={classe} aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+  {[...traits.map((t) => [t, false] as const), ...rouge.map((t) => [t, true] as const)].map(([t, r]) => (
+    <path d={t.d} stroke-width={t.e} stroke={t.e ? (r ? 'var(--rouge)' : undefined) : 'none'} fill={t.e ? 'none' : r ? 'var(--rouge)' : 'currentColor'} />
+  ))}
+</svg>

@@ -1,0 +1,169 @@
+---
+/** Quatre personnes debout sur le même sol, et la question qui en sort. */
+import { gens, type Trait } from '@/scripts/evobim/plan';
+import Traits from './Traits.astro';
+
+const gensDici: { qui: string; dit: string; fort?: string; corps: string; objet: Trait[] }[] = [
+  {
+    qui: 'Étudiant',
+    dit: 'Un logement modulable, qui suive ses envies du moment. Et des délais plus courts.',
+    corps: gens(0, 0, 'debout', 1),
+    objet: [{ e: 0, d: 'M7 -61q9 0 9 9v17q0 4 -4 4h-5z' }],
+  },
+  {
+    qui: 'Directeur des services techniques d’une collectivité',
+    dit: 'Pas assez de financement, des délais longs, et une loi ZAN qui réduit les terrains à bâtir.',
+    corps: gens(0, 0, 'debout', 1),
+    objet: [{ e: 0, d: 'M8 -36h16v13h-16zM13 -39h6v3h-6z' }],
+  },
+  {
+    qui: 'Conductrice de travaux',
+    dit: 'L’existant doit être conservé, et le budget est fixé avant le premier jour.',
+    corps: gens(0, 0, 'marche', 1),
+    objet: [{ e: 0, d: 'M-8 -73.500q0 -8.500 8.500 -8.500q8 0 8 8.500h3v2.200h-19.500z' }],
+  },
+  {
+    qui: 'Architecte et maître d’œuvre',
+    dit: 'Une filière morcelée, des envies qui changent en route.',
+    fort: 'Un bon architecte, c’est quelqu’un qui est à l’écoute des besoins.',
+    corps: gens(0, 0, 'debout', 1),
+    objet: [{ e: 0, d: 'M9 -60l4 -1.500 8 40 -4 1.500z' }],
+  },
+];
+---
+
+<section class="rencontres" data-surface="light" aria-labelledby="renc-titre">
+  <h2 id="renc-titre" data-reveal>On est allés demander.</h2>
+  <ul role="list">
+    {gensDici.map((p) => (
+      <li data-reveal>
+        <div>
+          <p>{p.dit}</p>
+          {p.fort && <blockquote>«&nbsp;{p.fort}&nbsp;»</blockquote>}
+        </div>
+        <Traits boite="-22 -84 52 84" traits={[{ e: 0, d: p.corps }]} rouge={p.objet} class="corps" />
+        <h3>{p.qui}</h3>
+      </li>
+    ))}
+  </ul>
+</section>
+<section class="question" data-surface="light" aria-label="La problématique">
+  <p data-reveal>Comment industrialiser la conception de bâtiments évolutifs&nbsp;?</p>
+</section>
+
+<style>
+  .rencontres {
+    padding-top: clamp(5rem, 13vh, 9rem);
+    background: linear-gradient(#0b0b0b, #0b0b0b) 0 100% / 100% var(--sol) no-repeat #fff;
+    color: var(--encre);
+    --sol: 7.5rem;
+  }
+
+  h2 {
+    padding-inline: var(--marge);
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 4rem);
+    padding: clamp(2.5rem, 7vh, 5rem) var(--marge) 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-rows: 1fr auto var(--sol);
+  }
+
+  li p,
+  blockquote {
+    font-size: clamp(1.2rem, 0.95rem + 0.75vw, 1.65rem);
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  blockquote {
+    margin: 1em 0 0;
+    color: var(--accent-text);
+  }
+
+  li :global(.corps) {
+    display: block;
+    aspect-ratio: 52 / 84;
+    height: clamp(170px, 25vh, 260px);
+    margin-top: 1.75rem;
+    margin-left: -6%;
+    justify-self: start;
+  }
+
+  h3 {
+    padding-top: 1.4rem;
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .question {
+    display: grid;
+    min-height: 100svh;
+    align-items: center;
+    padding: var(--space-3xl) var(--marge);
+    background: #fff;
+    color: var(--encre);
+  }
+
+  .question p {
+    max-width: 11.5em;
+    margin-left: -0.05em;
+    font-size: clamp(2.9rem, 0.9rem + 8vw, 10rem);
+    font-weight: 500;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 899px) {
+    .rencontres {
+      background: #fff;
+      padding-bottom: var(--space-xl);
+    }
+
+    ul {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-inline: 0;
+    }
+
+    li {
+      grid-template: auto auto / 1fr auto;
+      column-gap: 1rem;
+      padding: 2.25rem var(--marge) 0;
+      border-bottom: 0.75rem solid var(--encre);
+    }
+
+    li > div {
+      grid-area: 1 / 1;
+      padding-bottom: 1.25rem;
+    }
+
+    h3 {
+      grid-area: 2 / 1;
+      align-self: end;
+      padding: 0 0 1.25rem;
+      color: #5a5a5a;
+    }
+
+    li :global(.corps) {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: end;
+      height: 150px;
+      margin: 0;
+    }
+  }
+</style>

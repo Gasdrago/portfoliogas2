@@ -1,0 +1,142 @@
+---
+/** Ce qui rend le projet possible, ce qu'il reste à prouver, les sources. */
+const appuis = [
+  ['La loi', 'Depuis juin 2025, un même permis peut autoriser plusieurs usages successifs pendant vingt ans, dans les secteurs que la commune délimite.'],
+  ['L’industrie', 'Energiesprong rénove avec des éléments préfabriqués, BoKlok et Sekisui House fabriquent des logements en usine. EvoBIM ajoute le changement d’usage.'],
+  ['Le modèle', 'Collectivités, bailleurs et promoteurs achètent des modules, puis des transformations. Un abonnement couvre la plateforme et la maintenance.'],
+];
+const etat = [
+  { titre: 'Réalisé', lignes: ['Carte de six familles d’acteurs', 'Quatre entretiens', 'Modèle économique et maquette d’interface'] },
+  { titre: 'Hypothèses', lignes: ['Quinze modules identiques en dimensions', 'Raccords démontables entre module et structure', 'Un catalogue commun à plusieurs industriels'] },
+  { titre: 'À vérifier', lignes: ['Structure, feu et acoustique, avec un bureau d’études', 'Coût d’un changement de module', 'Intérêt réel des bailleurs'] },
+];
+const sources = [
+  ['Insee, parc de logements au 1er janvier 2024', 'https://insee.fr/fr/statistiques/8251576'],
+  ['Ministère de l’Économie, feuille de route économie circulaire de la construction, 2024', 'https://www.entreprises.gouv.fr/files/files/Entites/CNI/2024/feuille-de-route-economie-circulaire-construction.pdf'],
+  ['Musée d’Orsay, histoire du musée', 'https://www.musee-orsay.fr/fr/articles/histoire-du-musee-60'],
+  ['Loi du 16 juin 2025, Vie publique', 'https://www.vie-publique.fr/loi/292874-faciliter-transformation-de-bureaux-en-logements-loi-du-16-juin-2025'],
+  ['Permis multi-destinations, ministère de la Transition écologique', 'https://www.ecologie.gouv.fr/politiques-publiques/permis-multi-destinations-multi-etats'],
+  ['Guide de conception réversible, Bruxelles Environnement', 'https://www.guidebatimentdurable.brussels/sites/default/files/documents/2023-11/BRO_Guide%20Conception%20r%C3%A9versible_FR_WEB.pdf'],
+  ['Réversibilité des bâtiments, bonnes pratiques, AQC, 2024', 'https://qualiteconstruction.com/wp-content/uploads/2024/05/Plaquette-Reversibilite-Batiments-Bonnes-Pratiques-AQC.pdf'],
+];
+---
+
+<section class="cadre" data-surface="dark" aria-labelledby="cadre-titre">
+  <h2 id="cadre-titre" data-reveal>Pourquoi maintenant.</h2>
+  <dl>
+    {appuis.map(([t, d]) => <div data-reveal><dt>{t}</dt><dd>{d}</dd></div>)}
+  </dl>
+</section>
+<section class="limites" data-surface="light" aria-label="Où en est le projet">
+  <div class="etat">
+    {etat.map(({ titre, lignes }) => <div data-reveal><h3>{titre}</h3><ul role="list">{lignes.map((l) => <li>{l}</li>)}</ul></div>)}
+  </div>
+  <p class="note">
+    Le bâtiment, ses cinq vies et la plateforme sont un scénario de projet d’école. Aucun module n’a été fabriqué. Le décret qui précise le permis multi-destinations reste à suivre.
+  </p>
+  <details>
+    <summary>Sources</summary>
+    <ul role="list">{sources.map(([n, u]) => <li><a class="link" href={u} target="_blank" rel="noopener">{n}</a></li>)}</ul>
+  </details>
+</section>
+
+<style>
+  .cadre {
+    padding: var(--space-3xl) var(--marge);
+    background: var(--encre);
+    color: #fff;
+  }
+
+  h2 {
+    margin-left: -0.05em;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.75rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+
+  dl {
+    margin-top: clamp(3rem, 9vh, 6rem);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0.75rem var(--space-l);
+    padding: clamp(1.5rem, 3.5vh, 2.5rem) 0;
+    border-top: 1px solid #444;
+  }
+
+  dt {
+    font-size: clamp(1.6rem, 1rem + 1.8vw, 3rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  dd {
+    max-width: 30em;
+    margin: 0;
+    color: #d6d6d6;
+    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.65rem);
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  .limites {
+    padding: var(--space-3xl) var(--marge) var(--space-2xl);
+    background: #fff;
+    color: var(--encre);
+  }
+
+  .etat {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-l);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  .etat ul {
+    margin-top: 1rem;
+  }
+
+  .etat li {
+    padding: 0.7rem 0;
+    border-top: 1px solid #cfcfcf;
+    line-height: 1.35;
+  }
+
+  .note {
+    max-width: 44em;
+    margin-top: var(--space-xl);
+    color: var(--fg-muted);
+    line-height: 1.5;
+  }
+
+  details {
+    margin-top: var(--space-m);
+  }
+
+  summary {
+    min-height: 44px;
+    cursor: pointer;
+    line-height: 44px;
+  }
+
+  details li {
+    padding: 0.35rem 0;
+  }
+
+  @media (max-width: 799px) {
+    dl div,
+    .etat {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

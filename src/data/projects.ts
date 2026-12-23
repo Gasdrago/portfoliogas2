@@ -7,8 +7,9 @@ import renaultAlts from '@/assets/projects/renault/planches/alts.json';
 import mobotixAlts from '@/assets/projects/mobotix/planches/alts.json';
 import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
 import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
-import earthCover from '@/assets/crops/earth-evobim.jpg';
-import earthBim from '@/assets/crops/earth-bim.jpg';
+import evobimAlts from '@/assets/projects/earth-to-earth/planches/alts.json';
+import evobimCouverture from '@/assets/evobim/couverture.jpg';
+import evobimVignette from '@/assets/evobim/vignette.jpg';
 import idfCover from '@/assets/idf/couverture.jpg';
 import idfManette from '@/assets/projects/idf/visuels/manette.jpg';
 import renaultCover from '@/assets/renault/couverture.jpg';
@@ -102,7 +103,7 @@ const idfDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/idf/planches/*.jpg', { eager: true }),
 );
 const earthDeck = sortDeck(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/earth-to-earth/*.png', { eager: true }),
+  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/earth-to-earth/planches/*.jpg', { eager: true }),
 );
 
 /** Accès 1-indexé à une planche, pour rester aligné sur la numérotation des dossiers. */
@@ -199,7 +200,7 @@ export const projects: Project[] = [
       'Quelle organisation industrielle innovante pour optimiser la conception et la réalisation de bâtiments de logements abordables ?',
     discipline: 'Design systémique & innovation',
     summary:
-      'Industrialiser des bâtiments évolutifs : une filière intégrée, du sourcing local à la maintenance, pilotée par une plateforme BIM 4.0.',
+      'Un bâtiment qui change d’usage au lieu d’être démoli : une structure qui reste, des modules que l’on remplace, une plateforme pour les six familles d’acteurs.',
     tasks: [],
     context: 'Projet — CY École de Design',
     team: 'Gaspard Bayle, Matthys Tachon-Panafieu, Améline Guérineau',
@@ -212,17 +213,19 @@ export const projects: Project[] = [
       'Modèle de filière intégrée',
       'Business model',
       'Maquette d’interface',
+      'Maquette 3D interactive',
     ],
     theme: 'earth',
-    cover: earthCover,
-    coverAlt: 'EvoBIM — « Penser en système. Construire l’avenir. » : le logo au-dessus d’une ligne de bâtiments dessinés et d’une grue.',
-    thumb: earthBim,
-    thumbAlt: 'Interface de la plateforme EvoBIM sur un ordinateur portable : maquette 3D du bâtiment et curseur de transformation.',
+    cover: evobimCouverture,
+    coverAlt: 'Un bâtiment dessiné en coupe, au trait noir : quinze pièces habitées, un escalier dehors et un grand soleil noir derrière le toit.',
+    thumb: evobimVignette,
+    thumbAlt: 'L’angle du bâtiment dessiné au trait, un grand soleil noir derrière le toit et une pièce en rouge.',
     deck: earthDeck,
     prototype: {
       href: 'https://www.figma.com/make/8D06cxDeiikSyaadFha6nV/BIM-4.0-Interface-Design?fullscreen=1&t=xAgHVvosUZ9dBJwq-1&code-node-id=0-9',
       label: 'Maquette EvoBIM (Figma Make)',
     },
+    presentation: { pdf: 'presentations/evobim.pdf', alts: evobimAlts },
   },
   {
     slug: 'mobotix-sun-scan',

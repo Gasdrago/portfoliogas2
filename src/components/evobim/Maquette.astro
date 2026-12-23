@@ -1,0 +1,64 @@
+---
+/** Le bâtiment composé juste avant, construit : le même, au même endroit, en volume. */
+import { getImage, Image } from 'astro:assets';
+import finale from '@/assets/evobim/maquette.jpg';
+import haute from '@/assets/evobim/maquette-haute.jpg';
+
+const debout = await getImage({ src: haute, format: 'webp', widths: [480, 828], quality: 84 });
+---
+
+<section class="ev-scene maquette" data-ev-maquette data-surface="light" aria-labelledby="maq-titre">
+  <div class="ev-cadre">
+    <canvas data-ev-volume aria-hidden="true"></canvas>
+    <canvas data-ev-trait aria-hidden="true"></canvas>
+    <div class="maquette__fixe">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset={debout.srcSet.attribute} sizes="100vw" />
+        <Image src={finale} alt="Maquette du bâtiment : ossature en bois, modules blancs, façades différentes selon l’usage, et le soleil noir derrière." widths={[800, 1400, 1920]} sizes="100vw" />
+      </picture>
+    </div>
+    <div class="ev-sol">
+      <h2 class="ev-dit" id="maq-titre" data-etape>On le dessine, puis on l’assemble.</h2>
+      <p class="ev-dit" data-etape>Quinze pièces complètes sur une ossature.</p>
+      <p class="ev-dit" data-etape>Les pièces sortent entières.</p>
+      <p class="ev-dit" data-etape>D’autres prennent leur place.</p>
+      <p class="ev-dit" data-etape>La façade se referme.</p>
+      <p class="ev-dit" data-etape>Même bâtiment, nouvelle vie.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initConstruire } from '@/scripts/evobim/construire';
+  initConstruire();
+</script>
+
+<style>
+  .maquette:global(.est-anime) {
+    height: 710vh;
+  }
+
+  .maquette:global(.est-anime) .maquette__fixe,
+  .maquette:not(:global(.est-anime)) canvas,
+  .maquette:not(:global(.est-anime)) .ev-dit:not(h2) {
+    display: none;
+  }
+
+  .maquette__fixe :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Le soleil s'ouvre : les mots s'inversent exactement le long de son bord. */
+  .maquette:global(.est-anime)[data-etat='passage'] .ev-sol {
+    mix-blend-mode: difference;
+  }
+
+  .maquette[data-etat='volume'] .ev-sol,
+  .maquette:not(:global(.est-anime)) .ev-sol {
+    color: var(--encre);
+  }
+</style>

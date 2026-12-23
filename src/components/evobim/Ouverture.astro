@@ -1,0 +1,86 @@
+---
+/** Ouverture : la coupe se dessine, le soleil passe derrière et se couche. */
+import type { Project } from '@/data/projects';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<section class="ev-scene ouverture" data-ev-ouverture data-surface="light" data-entete-nu aria-labelledby="ev-titre">
+  <div class="ev-cadre">
+    <canvas role="img" aria-label={project.coverAlt}></canvas>
+    <div class="ev-sol ouverture__sol" data-surface="dark">
+      <h1 id="ev-titre">{project.title}</h1>
+      <div>
+        <p class="ouverture__phrase">Un bâtiment qui change d’usage, au lieu d’être démoli.</p>
+        <p class="ouverture__client">{project.client}, CY école de design, {project.year}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initOuverture } from '@/scripts/evobim/scenes';
+  initOuverture();
+</script>
+
+<style>
+  .ouverture:global(.est-anime) {
+    height: 210vh;
+  }
+
+  .ouverture__sol {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding-block: 0 clamp(1.5rem, 5vh, 3.25rem);
+  }
+
+  h1 {
+    margin: 0 0 -0.1em -0.055em;
+    font-size: min(24vh, 17vw);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .ouverture__phrase {
+    max-width: 17em;
+    font-size: clamp(1.35rem, 0.9rem + 1.35vw, 2.25rem);
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+  }
+
+  .ouverture__client {
+    margin-top: 0.9em;
+    color: #b9b9b9;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 699px) {
+    .ouverture__sol {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.9rem;
+      padding-block: 0;
+    }
+
+    h1 {
+      font-size: min(25vw, 13vh);
+    }
+  }
+
+  @media (max-height: 499px) {
+    .ouverture__phrase {
+      font-size: 1.25rem;
+    }
+
+    .ouverture__client {
+      margin-top: 0.35rem;
+    }
+  }
+</style>

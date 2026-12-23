@@ -1,0 +1,35 @@
+---
+/** La structure, ce qui la rend réversible, puis cinq vies : chaque passage du soleil en change l'usage. */
+import { VIES, compter } from '@/scripts/evobim/plan';
+---
+
+<section class="ev-scene vies" data-ev-vies data-surface="light" aria-labelledby="vies-titre">
+  <div class="ev-cadre">
+    <canvas aria-hidden="true"></canvas>
+    <ol class="sr-only">
+      {VIES.map((v) => <li>{v.nom} : {compter(v.plan)}.</li>)}
+    </ol>
+    <div class="ev-sol" data-surface="dark">
+      <h2 class="ev-dit" id="vies-titre" data-etape>La structure reste.</h2>
+      <p class="ev-dit" data-etape>Des poteaux, aucun mur porteur.</p>
+      <p class="ev-dit" data-etape>La même hauteur à chaque niveau.</p>
+      <p class="ev-dit" data-etape>L’escalier et les réseaux dehors.</p>
+      <p class="ev-dit" data-etape>Le reste bouge.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initVies } from '@/scripts/evobim/scenes';
+  initVies();
+</script>
+
+<style>
+  .vies:global(.est-anime) {
+    height: 815vh;
+  }
+
+  .vies:not(:global(.est-anime)) .ev-dit {
+    display: none;
+  }
+</style>

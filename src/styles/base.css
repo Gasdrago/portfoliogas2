@@ -474,11 +474,7 @@ button:hover > .arrow--ne {
   }
 
   /* Titres découpés en lignes */
-  [data-lines] .line {
-  display: block;
-}
-
-.js [data-lines] .line {
+  .js [data-lines] .line {
     display: block;
     overflow: hidden;
     /* Marge de découpe : jambages (g, p, j), accents et italiques restent entiers */
@@ -518,6 +514,11 @@ button:hover > .arrow--ne {
   [data-lines] .line:nth-of-type(4) > span {
     --l: 3;
   }
+}
+
+/* Une ligne reste une ligne, même sans mouvement. */
+[data-lines] .line {
+  display: block;
 }
 
 @keyframes fade-up {

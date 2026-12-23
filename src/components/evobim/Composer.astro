@@ -1,0 +1,133 @@
+---
+/** À la personne de composer : elle choisit un usage, puis touche une travée. */
+import { NOMS, USAGES } from '@/scripts/evobim/plan';
+
+const mot = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+
+<section class="ev-scene composer" data-ev-composer data-surface="light" data-entete-cache aria-labelledby="comp-titre">
+  <div class="ev-cadre">
+    <canvas aria-hidden="true"></canvas>
+    <div data-ev-travees></div>
+    <p class="composer__invite" data-ev-invite>Touchez une pièce</p>
+    <div class="ev-sol composer__sol" data-surface="dark">
+      <h2 id="comp-titre">À vous de l’habiter.</h2>
+      <div class="composer__palette" role="group" aria-label="Usage à poser">
+        {USAGES.map((u) => <button type="button" data-usage={u} aria-pressed={u === 'logement' ? 'true' : 'false'}>{mot(NOMS[u][0])}</button>)}
+      </div>
+      <p data-ev-compte aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initComposer } from '@/scripts/evobim/interactif';
+  initComposer();
+</script>
+
+<style>
+  .composer__sol {
+    display: grid;
+    align-content: center;
+    gap: clamp(0.6rem, 1.9vh, 1.25rem);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 1rem + 2.7vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .composer__palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .composer__palette button {
+    min-height: 44px;
+    padding: 0.5rem 1.05rem;
+    border: 1.5px solid #6d6d6d;
+    color: #fff;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .composer__palette button:hover {
+    border-color: #fff;
+  }
+
+  .composer__palette button[aria-pressed='true'] {
+    border-color: var(--rouge);
+    background: var(--rouge);
+  }
+
+  .composer__palette button:focus-visible {
+    outline-color: #fff;
+  }
+
+  .composer__sol > p {
+    color: #d6d6d6;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .composer__invite {
+    position: absolute;
+    top: clamp(1.25rem, 4vh, 2.5rem);
+    right: var(--marge);
+    color: var(--accent-text);
+    font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .composer :global(.ev-travee),
+  :global([data-ev-plateforme] .ev-travee) {
+    position: absolute;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .composer :global(.ev-travee:focus-visible),
+  :global([data-ev-plateforme] .ev-travee:focus-visible) {
+    outline: 3px solid var(--rouge);
+    outline-offset: -5px;
+  }
+
+  @media (hover: hover) {
+    .composer :global(.ev-travee:hover) {
+      background: rgb(217 48 15 / 0.12);
+    }
+
+    :global([data-ev-plateforme] .ev-travee:hover) {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+
+  @media (max-width: 699px) {
+    .composer__palette {
+      gap: 0.4rem;
+    }
+
+    .composer__palette button {
+      padding-inline: 0.7rem;
+      font-size: 0.95rem;
+    }
+
+    .composer__sol > p {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-height: 499px) {
+    .composer__sol {
+      gap: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.375rem;
+    }
+  }
+</style>
