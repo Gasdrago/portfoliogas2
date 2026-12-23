@@ -1,0 +1,117 @@
+---
+/** La question du projet : le Fosbury de l'interaction. Le losange passe la barre de dos, en chronophotographie. */
+---
+
+<section class="fosbury" data-fosbury data-surface="light" aria-labelledby="fosbury-titre">
+  <div class="fosbury__cadre">
+    <canvas class="fosbury__saut" data-fo-saut aria-hidden="true"></canvas>
+    <div class="fosbury__textes">
+      <h2 id="fosbury-titre" data-etape>Comment créer le Fosbury de l’interaction de la&nbsp;mobilité&nbsp;?</h2>
+      <div data-etape>
+        <h3>Mexico, 1968.</h3>
+        <p>Dick Fosbury passe la barre de dos. 2,24&nbsp;m, record olympique. Douze ans plus tard, 13&nbsp;finalistes olympiques sur&nbsp;16 sautent comme&nbsp;lui.</p>
+      </div>
+      <div data-etape>
+        <h3>Ici, on tourne le dos à&nbsp;l’écran.</h3>
+        <p>L’information vient au regard. La main ne quitte plus le&nbsp;volant.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fosbury {
+    background: #fff;
+    color: #050505;
+  }
+
+  .fosbury__cadre {
+    position: relative;
+    padding: var(--space-xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) 0;
+    overflow: hidden;
+  }
+
+  .fosbury__saut {
+    display: block;
+    width: 100%;
+    height: 80vh;
+  }
+
+  .fosbury__textes {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  h2,
+  h3 {
+    max-width: 17ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.5rem, 1.2rem + 4.5vw, 6.25rem), 14vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    max-width: 12ch;
+  }
+
+  p {
+    max-width: 34ch;
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #3f3f43;
+    text-wrap: pretty;
+  }
+
+  .fosbury:global(.est-anime) {
+    height: 420vh;
+  }
+
+  .fosbury:global(.est-anime) .fosbury__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding-top: clamp(4rem, 11vh, 7.5rem);
+  }
+
+  .fosbury:global(.est-anime) .fosbury__saut {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .fosbury:global(.est-anime) .fosbury__textes {
+    position: relative;
+    gap: 0;
+  }
+
+  .fosbury:global(.est-anime) .fosbury__textes > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .fosbury:global(.est-anime) .fosbury__textes > div {
+    visibility: hidden;
+  }
+
+  @media (max-height: 500px) {
+    .fosbury:global(.est-anime) .fosbury__cadre {
+      padding-top: 1.5rem;
+    }
+
+    p {
+      max-width: 26ch;
+      margin-top: 0.5rem;
+      font-size: var(--step-0);
+    }
+  }
+</style>
+
+<script>
+  import { initFosbury } from '@/scripts/renault/fosbury';
+  initFosbury();
+</script>

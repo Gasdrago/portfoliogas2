@@ -3,6 +3,8 @@ import '@fontsource-variable/red-hat-display';
 import CaseStudy from '@/layouts/CaseStudy.astro';
 import Ouverture from '@/components/renault/Ouverture.astro';
 import Constat from '@/components/renault/Constat.astro';
+import Fosbury from '@/components/renault/Fosbury.astro';
+import Lien from '@/components/renault/Lien.astro';
 import Trajet from '@/components/renault/Trajet.astro';
 import Faces from '@/components/renault/Faces.astro';
 import Eclate from '@/components/renault/Eclate.astro';
@@ -16,9 +18,11 @@ const project = getProject('renault-center-view');
 
 <CaseStudy slug={project.slug} surface="dark">
   <Ouverture slot="hero" project={project} />
+  <Fosbury />
   <Constat />
   <Trajet />
   <Faces />
+  <Lien />
   <Eclate />
   <Bord />
   <Dernier />

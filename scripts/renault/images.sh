@@ -7,6 +7,7 @@ P="-quality 92 -define webp:method=6"
 for n in tableau loupe loupe-couche loupe-plat loupe-debout loupe-volant loupe-ecran touches question; do
   [ -f "$1/F-$n.png" ] && convert "$1/F-$n.png" -alpha off $P $n.webp
 done
+[ -f "$1/F-volant.png" ] && convert "$1/F-volant.png" $P -define webp:alpha-quality=100 volant.webp
 for d in eclate eclateh; do
   for p in logement axe coque carte cadre dalle verre; do
     # Le verre et la coque : plus noirs de face, un peu relevés en plongée.

@@ -126,7 +126,7 @@ export const projects: Project[] = [
     index: '01',
     client: 'Renault',
     title: 'Main levée',
-    question: 'Comment créer le futur de l’interaction de la mobilité ?',
+    question: 'Comment créer le Fosbury de l’interaction de la mobilité ?',
     year: '2024',
     discipline: 'Design d’innovation',
     summary:

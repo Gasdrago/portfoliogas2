@@ -1,0 +1,259 @@
+---
+/** Le lien : le losange montre le sujet, le volant n'allume que les touches utiles. */
+import { Image } from 'astro:assets';
+import volant from '@/assets/renault/volant.webp';
+import { SIGNES, chemin, type Nom } from '@/scripts/renault/traits';
+
+/** Position des touches sur le volant, en mètres depuis son centre (scripts/blender/copilote.py) ; r : taille du signe. */
+const touches: { t: string; nom: string; signe?: Nom; x: number; y: number; r: number; l: number; h: number }[] = [
+  { t: 'plus', nom: 'Plus', x: -0.112, y: -0.0195, r: 0.0052, l: 0.026, h: 0.026 },
+  { t: 'moins', nom: 'Moins', x: -0.112, y: 0.0195, r: 0.0052, l: 0.026, h: 0.026 },
+  { t: 'gauche', nom: 'Flèche gauche', signe: 'gauche', x: -0.1315, y: 0, r: 0.0085, l: 0.026, h: 0.026 },
+  { t: 'droite', nom: 'Flèche droite', signe: 'droite', x: -0.0925, y: 0, r: 0.0085, l: 0.026, h: 0.026 },
+  { t: 'parole', nom: 'Parole', signe: 'parole', x: 0, y: 0, r: 0.013, l: 0.1, h: 0.046 },
+  { t: 'oui', nom: 'Valider', signe: 'oui', x: 0.112, y: -0.0185, r: 0.0112, l: 0.046, h: 0.031 },
+  { t: 'non', nom: 'Refuser', signe: 'non', x: 0.112, y: 0.0185, r: 0.0112, l: 0.046, h: 0.031 },
+];
+const pct = (m: number, sur: number) => `${((m / sur) * 100).toFixed(3)}%`;
+const style = (b: (typeof touches)[number]) =>
+  `left:${pct(b.x + 0.21, 0.42)};top:${pct(b.y + 0.145, 0.29)};width:${pct(b.l, 0.42)};height:${pct(b.h, 0.29)}`;
+const sujets = [
+  { titre: 'Une musique.', texte: 'Plus et moins règlent le volume. Les flèches changent de morceau.' },
+  { titre: 'Un détour.', texte: 'Les flèches comparent deux routes. La coche choisit, la croix garde la&nbsp;vôtre.' },
+  { titre: 'Un appel.', texte: 'La coche garde le rappel pour l’arrivée, la croix laisse&nbsp;sonner.' },
+  { titre: 'Une recharge.', texte: 'Plus et moins fixent la charge à atteindre. La coche la&nbsp;programme.' },
+];
+---
+
+<section class="lien" data-lien data-surface="dark" data-entete-nu aria-labelledby="lien-titre">
+  <div class="lien__cadre">
+    <div class="lien__textes">
+      <div data-etape>
+        <h2 id="lien-titre">Le losange donne un sens aux&nbsp;touches.</h2>
+        <p>Il montre le sujet. Le volant n’allume que ce qui&nbsp;sert.</p>
+      </div>
+      {sujets.map((s) => <div data-etape><h3>{s.titre}</h3><p set:html={s.texte} /></div>)}
+    </div>
+    <canvas class="lien__fils" data-li-fils aria-hidden="true"></canvas>
+    <div class="lien__volant" data-li-volant role="group" aria-label="Le volant : ses touches changent ce que montre le losange">
+      <Image src={volant} alt="" widths={[900, 1500, volant.width]} sizes="(max-width: 899px) 130vw, 62vw" quality={88} loading="lazy" />
+      {
+        touches.map((b) => (
+          <button type="button" data-touche={b.t} style={style(b)} aria-label={b.nom} class="est-utile">
+            <svg viewBox="-1 -1 2 2" style={`width:${pct(b.r * 2, b.l)}`} fill="none" stroke="currentColor" stroke-width={b.signe ? SIGNES[b.signe].e : 0.3} aria-hidden="true">
+              <path d={b.signe ? SIGNES[b.signe].traits.map(chemin).join('') : b.t === 'plus' ? 'M-1 0H1M0-1V1' : 'M-1 0H1'} />
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+    <canvas class="lien__losange" data-li-losange aria-hidden="true"></canvas>
+    <p class="sr-only" data-li-dit aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+  .lien {
+    background: #000;
+    color: #fff;
+  }
+
+  .lien__cadre {
+    --losange: min(39vh, 24rem);
+    --volant: min(66vw, 112vh);
+    position: relative;
+    overflow: hidden;
+    padding-top: var(--space-2xl);
+  }
+
+  h2,
+  h3 {
+    max-width: 10ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.4rem, 1.1rem + 3.9vw, 5.25rem), 12vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 25ch;
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #cfcfd1;
+    text-wrap: pretty;
+  }
+
+  .lien__textes {
+    display: grid;
+    gap: var(--space-l);
+    padding-inline: var(--gutter);
+  }
+
+  .lien__losange {
+    display: block;
+    height: var(--losange);
+    aspect-ratio: 82 / 104;
+    margin: var(--space-xl) auto;
+  }
+
+  .lien__volant {
+    position: relative;
+    width: var(--volant);
+    aspect-ratio: 42 / 29;
+    margin-inline: auto;
+  }
+
+  .lien__volant :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lien__fils {
+    display: none;
+  }
+
+  button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    translate: -50% -50%;
+    border-radius: 22%;
+    color: #fff;
+    opacity: 0.13;
+    cursor: pointer;
+    transition:
+      opacity var(--dur-2) var(--ease-soft),
+      background var(--dur-2) var(--ease-soft);
+  }
+
+  button.est-utile {
+    opacity: 1;
+  }
+
+  button svg {
+    overflow: visible;
+    transition: scale var(--dur-1) var(--ease-soft);
+  }
+
+  button.est-appuyee {
+    background: rgb(255 255 255 / 0.2);
+    transition-duration: 40ms;
+  }
+
+  button.est-appuyee svg {
+    scale: 0.86;
+  }
+
+  @media (hover: hover) {
+    button.est-utile:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+
+  .lien:global(.est-anime) {
+    height: 620vh;
+  }
+
+  .lien:global(.est-anime) .lien__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+  }
+
+  .lien:global(.est-anime) .lien__textes {
+    position: absolute;
+    inset: clamp(5rem, 13vh, 8.5rem) var(--gutter) auto;
+    gap: 0;
+    padding: 0;
+  }
+
+  .lien:global(.est-anime) .lien__textes > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .lien:global(.est-anime) .lien__textes > *:not(:first-child) {
+    visibility: hidden;
+  }
+
+  .lien:global(.est-anime) .lien__fils {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lien:global(.est-anime) .lien__losange {
+    position: absolute;
+    top: 6vh;
+    left: 50%;
+    margin: 0;
+    translate: -50% 0;
+  }
+
+  .lien:global(.est-anime) .lien__volant {
+    position: absolute;
+    top: 49vh;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .lien__cadre {
+      --losange: min(31vh, 72vw);
+      --volant: min(132vw, 70vh);
+    }
+
+    h2,
+    h3 {
+      max-width: 13ch;
+    }
+
+    p {
+      max-width: 32ch;
+    }
+
+    .lien__volant {
+      left: 50%;
+      margin-left: calc(var(--volant) / -2);
+    }
+
+    .lien:global(.est-anime) .lien__textes {
+      top: 4.5rem;
+    }
+
+    .lien:global(.est-anime) .lien__losange {
+      top: 32vh;
+    }
+
+    .lien:global(.est-anime) .lien__volant {
+      top: 65vh;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-height: 500px) {
+    .lien:global(.est-anime) .lien__textes {
+      top: 1.25rem;
+    }
+
+    p {
+      max-width: 22ch;
+      margin-top: 0.5rem;
+      font-size: var(--step-0);
+    }
+  }
+</style>
+
+<script>
+  import { initLien } from '@/scripts/renault/lien';
+  initLien();
+</script>

@@ -1,7 +1,8 @@
 """Main levée : planche de bord et losange, en studio noir et blanc (Blender 5, Cycles).
 
     python copilote.py <vue> <signe> <sortie.png> <dossier> [largeur] [échantillons] [options…]
-Vues : tableau, loupe (même caméra, recadrée sur le losange), studio, touches, eclate, eclateh.
+Vues : tableau, loupe (même caméra, recadrée sur le losange), studio, touches, eclate, eclateh,
+volant (de face, orthographique, 0,42 m de large, touches vierges, détouré).
 Options : couche (losange rabattu), vide (losange absent de l'image mais présent dans la
 lumière), ecran (question affichée), cadre=x,y,dx,dy (loupe, en %), decale=x, piece=<nom> (une seule pièce de l'éclaté, détourée).
 Le dossier contient traits.json (copie de copilote-signes.json) et un masque PNG par signe (signes.py).
@@ -494,6 +495,8 @@ for k in (-1, 1):
 
 def signe(nom, x, z, r, m=TRAIT, dy=-0.0136, parent=volant):
     """Le pictogramme en relief : chaque trait devient un ruban."""
+    if VUE == "volant" and parent is volant:
+        return  # Les signes sont dessinés dans la page, qui les allume.
     S = SIGNES[nom]
     for t in S["traits"]:
         cu = bpy.data.curves.new(nom, "CURVE")
@@ -650,6 +653,13 @@ if CABINE:
     aire((0.2, 0.05, 1.5), (0.2, 0.78, 0.66), 2.2, 0.3, 14, False)
     aire((1.5, 1.35, 1.25), (0.2, 0.95, 0.9), 0.5, 0.5, 16)
 
+if VUE == "volant":
+    # De face : une boîte haute file le long de la jante, une rasante modèle le moyeu.
+    mv_ = lambda x, y, z: volant.matrix_basis @ Vector((x, y, z))
+    aire(mv_(0, -0.25, 0.75), mv_(0, 0, 0.05), 1.1, 0.22, 9)
+    aire(mv_(-0.8, -0.35, 0.25), mv_(0, 0, 0), 0.25, 0.7, 4)
+    aire(mv_(0.8, -0.35, 0.25), mv_(0, 0, 0), 0.25, 0.7, 4)
+
 if ECLATE:
     # Les pièces flottent sur le noir : une lumière arrière détoure chaque tranche.
     bg.inputs[1].default_value = 1.5
@@ -700,6 +710,7 @@ VUES = {
     # Sur téléphone, les pièces s'étagent de haut en bas.
     "eclateh": dict(pos=(-0.34, -0.78, 0.92), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
 }
+VUES["volant"] = dict(pos=mv @ Vector((0, -1.2, 0)), vers=mv @ Vector((0, 0, 0)), focale=50, ratio=(42, 29), sy=0)
 VUES["loupe"] = VUES["tableau"]
 v = VUES[VUE]
 cam = bpy.data.cameras.new("cam")
@@ -733,6 +744,14 @@ elif VUE == "touches":
     cam.dof.use_dof = True
     cam.dof.focus_distance = (mv @ Vector((0.112, -0.013, 0.0)) - Vector(v["pos"])).length
     cam.dof.aperture_fstop = 16
+elif VUE == "volant":
+    cam.type = "ORTHO"
+    cam.ortho_scale = 0.42
+    s.render.film_transparent = True
+    s.render.image_settings.color_mode = "RGBA"
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVE") and o.name != "panneau":
+            o.hide_render = o.parent is not volant
 elif ECLATE:
     cam.type = "ORTHO"
     cam.ortho_scale = 0.17

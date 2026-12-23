@@ -101,12 +101,16 @@ export interface Vue {
   t?: number;
   /** Part allumée du pourtour ; absente, pas de pourtour. */
   part?: number;
+  /** Volume, ou charge à atteindre, de 0 à 1. */
+  niveau?: number;
+  /** Le détour part de l'autre côté. */
+  miroir?: boolean;
   /** Remplace le chiffre ou le mot affiché. */
   mot?: string;
 }
 
 /** Dessine une face, en blanc, dans un repère en millimètres. */
-export const peindre = (g: G, face: Face, { u = 1, t = 0, part, mot }: Vue = {}): void => {
+export const peindre = (g: G, face: Face, { u = 1, t = 0, part, mot, niveau, miroir }: Vue = {}): void => {
   g.strokeStyle = g.fillStyle = '#fff';
   if (part !== undefined) pourtour(g, part, smooth(u, 0, 0.5));
   switch (face) {
@@ -139,7 +143,10 @@ export const peindre = (g: G, face: Face, { u = 1, t = 0, part, mot }: Vue = {})
       texte(g, mot ?? 'Camille', 17.5, 11.5, u);
       break;
     case 'detour':
+      g.save();
+      if (miroir) g.scale(-1, 1);
       signe(g, 'proposition', -13, 22, u);
+      g.restore();
       texte(g, mot ?? '+3 min', 17.5, 12, u);
       break;
     case 'arrivee': {
@@ -158,13 +165,13 @@ export const peindre = (g: G, face: Face, { u = 1, t = 0, part, mot }: Vue = {})
       break;
     }
     case 'recharge': {
-      const niveau = 0.18 * smooth(u, 0.1, 0.9);
+      const batterie = 0.18 * smooth(u, 0.1, 0.9);
       const a = g.globalAlpha;
       for (let y = 40; y >= -40; y -= 4) {
         if (y > -10 && y < 10) continue;
         const x = (L - 6) * (1 - Math.abs(y) / (H - 6));
         const n = (40 - y) / 80;
-        g.globalAlpha = a * (n <= niveau ? 1 : 0.2 * u);
+        g.globalAlpha = a * (n <= batterie ? 1 : n <= (niveau ?? 0) + 0.01 ? 0.62 * u : 0.2 * u);
         trait(g, [[-x, y], [x, y]], 1.7);
       }
       g.globalAlpha = a;
@@ -173,9 +180,11 @@ export const peindre = (g: G, face: Face, { u = 1, t = 0, part, mot }: Vue = {})
     }
     case 'musique':
       for (let i = -2; i <= 2; i++) {
-        const h = (6 + 11 * Math.abs(Math.sin(t * (1.9 + i * 0.23) + i * 1.7))) * u * (1 - Math.abs(i) * 0.16);
-        for (const d of [-1.9, 1.9]) trait(g, [[i * 10 + d, -h], [i * 10 + d, h]], 2.1);
+        const y = mot ? -9 : 0;
+        const h = (6 + 11 * Math.abs(Math.sin(t * (1.9 + i * 0.23) + i * 1.7))) * u * (1 - Math.abs(i) * 0.16) * lerp(0.35, 1, niveau ?? 1);
+        for (const d of [-1.9, 1.9]) trait(g, [[i * 10 + d, y - h], [i * 10 + d, y + h]], 2.1);
       }
+      if (mot) texte(g, mot, 21, 13, u);
       break;
     case 'pluie': {
       const a = g.globalAlpha;
@@ -250,6 +259,11 @@ export const enchainement = (depart: Face = 'veille') => {
   return {
     get face() {
       return face;
+    },
+    /** Retrace la face en cours : morceau suivant, autre route. */
+    retracer() {
+      avant = { face, vue };
+      age = 0;
     },
     vers(f: Face, v: Vue = {}) {
       if (f !== face) {
