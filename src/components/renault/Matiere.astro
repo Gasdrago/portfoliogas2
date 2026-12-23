@@ -1,0 +1,86 @@
+---
+/** L'objet de près : le losange allumé, plein cadre, à ses dimensions. */
+import { Image } from 'astro:assets';
+import macro from '@/assets/renault/macro.webp';
+---
+
+<section class="matiere" data-surface="dark" data-entete-nu aria-labelledby="matiere-titre">
+  <Image src={macro} alt="Gros plan du losange debout sur la planche de bord : verre fumé, cadre de métal, l’heure d’arrivée 18:45 allumée en blanc." widths={[1280, 1920, macro.width]} sizes="max(100vw, 160vh)" quality={90} loading="lazy" />
+  <div class="matiere__texte">
+    <h2 id="matiere-titre" data-reveal>Il tient dans la&nbsp;paume.</h2>
+    <p data-reveal>82 × 104&nbsp;mm, 20&nbsp;mm d’épaisseur.</p>
+  </div>
+</section>
+
+<style>
+  .matiere {
+    position: relative;
+    overflow: hidden;
+    height: 100vh;
+    height: 100svh;
+    background: #000;
+    color: #fff;
+  }
+
+  .matiere :global(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+  }
+
+  .matiere__texte {
+    position: absolute;
+    inset: clamp(5rem, 13vh, 8.5rem) var(--gutter) auto;
+  }
+
+  h2 {
+    max-width: 9ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.4rem, 1.1rem + 3.9vw, 5.25rem), 12vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  p {
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    color: #dededf;
+  }
+
+  @media (max-height: 500px) {
+    p {
+      max-width: 15ch;
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .matiere {
+      display: flex;
+      flex-direction: column-reverse;
+      height: auto;
+      padding-top: var(--space-2xl);
+    }
+
+    .matiere :global(img) {
+      position: static;
+      width: 100%;
+      height: 104vw;
+      object-position: 72% 50%;
+    }
+
+    .matiere__texte {
+      position: static;
+      padding-inline: var(--gutter);
+    }
+
+    h2 {
+      max-width: 12ch;
+    }
+  }
+</style>

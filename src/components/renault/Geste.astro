@@ -1,0 +1,71 @@
+---
+/** Le mécanisme en trois positions, sous le même angle. */
+import { Image } from 'astro:assets';
+import couche from '@/assets/renault/geste-couche.webp';
+import leve from '@/assets/renault/geste-leve.webp';
+import debout from '@/assets/renault/geste-debout.webp';
+
+const vues = [
+  { image: couche, titre: 'Couché.', texte: 'Il affleure. Les micros sont coupés.', alt: 'Le losange éteint, à fleur de la planche de bord.' },
+  { image: leve, titre: 'Une pression.', texte: 'Le ressort le relève.', alt: 'Le losange à mi-course, relevé par sa charnière.' },
+  { image: debout, titre: 'Debout.', texte: 'Il écoute, et on le voit.', alt: 'Le losange debout, deux traits allumés.' },
+];
+---
+
+<section class="geste" data-surface="dark" aria-label="Le losange, de couché à debout">
+  <ol role="list">
+    {
+      vues.map((v) => (
+        <li data-reveal>
+          <Image src={v.image} alt={v.alt} widths={[640, 1000, v.image.width]} sizes="(max-width: 899px) 100vw, 33vw" quality={88} loading="lazy" />
+          <h3>{v.titre}</h3>
+          <p>{v.texte}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .geste {
+    padding: var(--space-2xl) 0 var(--space-3xl);
+    background: #000;
+    color: #fff;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-xl) 2px;
+  }
+
+  li :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  h3,
+  p {
+    padding-inline: var(--gutter);
+  }
+
+  h3 {
+    margin-top: var(--space-m);
+    font-size: clamp(1.9rem, 1.2rem + 1.6vw, 3rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin-top: 0.5rem;
+    font-size: var(--step-1);
+    color: #cfcfd1;
+  }
+
+  @media (min-width: 900px), (min-aspect-ratio: 1/1) {
+    ol {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

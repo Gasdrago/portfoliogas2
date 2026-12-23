@@ -3,6 +3,7 @@ import mobotixCouverture from '@/assets/mobotix/vues/couverture.jpg';
 import mobotixVignette from '@/assets/mobotix/vues/vignette.jpg';
 import laposteMascot from '@/assets/crops/laposte-postit.jpg';
 import inraeAlts from '@/assets/projects/inrae/planches/alts.json';
+import renaultAlts from '@/assets/projects/renault/planches/alts.json';
 import mobotixAlts from '@/assets/projects/mobotix/planches/alts.json';
 import inraeCouverture from '@/assets/projects/inrae/visuels/couverture.jpg';
 import inraeVignette from '@/assets/projects/inrae/visuels/vignette.jpg';
@@ -86,7 +87,7 @@ const sortDeck = (glob: Glob) =>
     .map((key) => glob[key].default);
 
 const renaultDeck = sortDeck(
-  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/renault/*.png', { eager: true }),
+  import.meta.glob<{ default: ImageMetadata }>('../assets/projects/renault/planches/*.jpg', { eager: true }),
 );
 const mobotixDeck = sortDeck(
   import.meta.glob<{ default: ImageMetadata }>('../assets/projects/mobotix/planches/*.jpg', { eager: true }),
@@ -153,8 +154,8 @@ export const projects: Project[] = [
     thumb: renaultVignette,
     thumbAlt:
       'Le losange de Main levée debout sur la planche de bord, en noir et blanc : un signe blanc fait de deux voies, dont une s’écarte.',
-    // Dossier : recherche (1–11), puis volant (29–33).
-    deck: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 29, 30, 31, 32, 33].map((n) => slide(renaultDeck, n)),
+    deck: renaultDeck,
+    presentation: { pdf: 'presentations/renault-main-levee.pdf', alts: renaultAlts },
   },
   {
     slug: 'la-poste',

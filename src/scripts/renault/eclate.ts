@@ -1,25 +1,6 @@
 import { smooth } from '../recit/outils';
 import { montrer, scene } from '../recit/scene';
-
-/**
- * Projection des axes de l'objet dans l'image, en % du cadre par centimètre
- * (imprimée par copilote.py). En vue orthographique, écarter une pièce de
- * d centimètres revient exactement à la décaler de d × axe.
- */
-const AXES = {
-  large: { y: [-3.1, -1.463], z: [0, -5.625] },
-  haut: { y: [-2.351, -3.959], z: [0, -3.994] },
-};
-/** Écart de chaque pièce, en centimètres : profondeur puis hauteur. */
-const ECARTS: Record<string, { large: [number, number]; haut: [number, number] }> = {
-  verre: { large: [-10.2, 0], haut: [-8.6, 0] },
-  dalle: { large: [-6.6, 0], haut: [-5.7, 0] },
-  cadre: { large: [-2.8, 0], haut: [-2.6, 0] },
-  carte: { large: [1.8, 0], haut: [0.9, 0] },
-  coque: { large: [6, 0], haut: [4.2, 0] },
-  axe: { large: [6, -1.6], haut: [4.2, -1.6] },
-  logement: { large: [6, -3.4], haut: [4.2, -4.4] },
-};
+import { AXES, ECARTS } from './eclate-pieces';
 
 export const initEclate = (): void =>
   scene('[data-eclate]', (piste) => {
@@ -55,7 +36,7 @@ export const initEclate = (): void =>
         el.style.transform = `translate3d(${((axes.y[0] * y + axes.z[0] * z) * e * f).toFixed(2)}px, ${((axes.y[1] * y + axes.z[1] * z) * e * f).toFixed(2)}px, 0)`;
         const k = textes.findIndex((t) => t.dataset.pour === nom);
         const choisie = 1 - smooth(Math.abs(i - k - 0.5), 0.45, 0.75);
-        el.style.opacity = (1 - entre * (1 - choisie) * 0.72).toFixed(3);
+        el.style.filter = `brightness(${(1 - entre * (1 - choisie) * 0.55).toFixed(3)})`;
       }
       const s = 1 - smooth(u, 0.45, 0.85);
       montrer(titre, s, (1 - s) * -34);

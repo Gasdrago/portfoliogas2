@@ -1,0 +1,347 @@
+---
+/** Comment l'IA choisit : tout ce que la voiture sait, trié jusqu'à une seule information. */
+import { getImage, Image } from 'astro:assets';
+import siege from '@/assets/renault/siege.webp';
+import siegeHaut from '@/assets/renault/siege-haut.webp';
+
+const haut = await getImage({ src: siegeHaut, format: 'webp', quality: 88 });
+
+/** tri : 1, étranger au trajet ; 2, peut attendre ; 0, relié à la demande. */
+const mur: [string, 0 | 1 | 2][] = [
+  ['Trois messages', 1],
+  ['« Un trajet plus tranquille »', 0],
+  ['Pneus 2,4 bar', 1],
+  ['Camille a appelé', 2],
+  ['Mise à jour disponible', 1],
+  ['Zone encombrée à 2 km', 0],
+  ['Batterie 18 %', 2],
+  ['Nouvel épisode', 1],
+  ['Pluie dans 10 min', 2],
+  ['Bluetooth connecté', 1],
+  ['Par les quais, +3 min', 0],
+  ['Révision dans 900 km', 2],
+  ['Parking à −20 %', 1],
+  ['Ligne droite', 0],
+  ['Longue route demain', 2],
+  ['Habitacle 21°', 1],
+];
+const etapes = [
+  { titre: 'Tout ce que la voiture sait.', texte: 'Capteurs, agenda, trafic, téléphone.' },
+  { titre: 'Il écarte ce qui ne concerne pas le trajet.', texte: 'Un tableau de bord afficherait tout.' },
+  { titre: 'Il garde pour plus tard.', texte: 'Le rappel et la recharge attendront l’arrivée.' },
+  { titre: 'Il relie le reste à ce que vous avez dit.', texte: 'Une demande, un obstacle, une solution, un bon moment.' },
+  { titre: 'Et n’en dit qu’une chose.', texte: '' },
+];
+const moments = [
+  { nom: 'En ligne droite', face: 'detour', mot: '+3 min', dit: 'La route est simple. Une question est possible.', tait: 'le rappel de Camille, la recharge' },
+  { nom: 'Au carrefour', face: 'direction', mot: '50 m', dit: 'La manœuvre prend toute l’attention. Aucune question.', tait: 'le détour, l’appel, la pluie, la recharge' },
+  { nom: 'À l’arrivée', face: 'recharge', mot: '18 %', dit: 'La voiture est arrêtée. Ce qui attendait peut sortir.', tait: 'le trafic, la pluie, le détour' },
+];
+---
+
+<section class="choix" data-choix data-surface="dark" data-entete-nu aria-labelledby="choix-titre">
+  <div class="choix__cadre">
+    <div class="choix__vue" data-ch-vue>
+      <picture>
+        <source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={haut.src} />
+        <Image src={siege} alt="Vue du conducteur : par-dessus le volant, le losange debout sur la planche de bord affiche un détour, trois minutes de plus." widths={[1280, 1920, siege.width]} sizes="max(100vw, 178vh)" quality={88} loading="lazy" />
+      </picture>
+    </div>
+    <div class="choix__textes">
+      {etapes.map((e, i) => <div data-etape>{i ? <h3>{e.titre}</h3> : <h2 id="choix-titre">{e.titre}</h2>}{e.texte && <p>{e.texte}</p>}</div>)}
+    </div>
+    <ul class="choix__mur" role="list" data-ch-mur>
+      {mur.map(([texte, tri]) => <li data-tri={tri}><span>{texte}</span></li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="moments" data-moments data-surface="dark" aria-labelledby="moments-titre">
+  <div class="moments__texte">
+    <h2 id="moments-titre">Le même savoir, trois&nbsp;moments.</h2>
+    <div class="moments__choix" role="group" aria-label="Choisir un moment du trajet">
+      {moments.map((m, i) => <button type="button" data-face={m.face} data-mot={m.mot} data-dit={m.dit} data-tait={m.tait} aria-pressed={i ? 'false' : 'true'}>{m.nom}</button>)}
+    </div>
+    <p class="moments__dit" data-mo-dit aria-live="polite">{moments[0].dit}</p>
+    <p class="moments__tait">Il garde pour lui&nbsp;: <span data-mo-tait>{moments[0].tait}</span>.</p>
+  </div>
+  <canvas data-mo-losange aria-hidden="true"></canvas>
+  <dl class="moments__roles">
+    <div><dt>L’IA comprend.</dt><dd>La phrase, l’intention, le lien entre deux informations.</dd></div>
+    <div><dt>Des règles fixes la retiennent.</dt><dd>Pas de question en manœuvre, une seule à la fois, un silence n’est pas un oui.</dd></div>
+    <div><dt>Le conducteur décide.</dt><dd>Une coche ou une croix, sous le pouce.</dd></div>
+  </dl>
+</section>
+
+<style>
+  .choix,
+  .moments {
+    background: #000;
+    color: #fff;
+  }
+
+  .choix__cadre {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-2xl) var(--gutter);
+  }
+
+  h2,
+  h3 {
+    max-width: 17ch;
+    margin-left: -0.04em;
+    font-size: min(clamp(2.3rem, 1.1rem + 3.9vw, 5.25rem), 12vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .choix__textes {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .choix__textes p {
+    max-width: 34ch;
+    margin-top: 0.9rem;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #cfcfd1;
+  }
+
+  .choix__mur {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.18em 0.85em;
+    margin-top: var(--space-xl);
+    font-size: min(clamp(1.35rem, 0.4rem + 3.3vw, 4.6rem), 7.6vh);
+    line-height: 1.22;
+    letter-spacing: -0.035em;
+  }
+
+  li {
+    --b: 0;
+    position: relative;
+    white-space: nowrap;
+    opacity: calc(1 - var(--b) * 0.84);
+  }
+
+  /* Écarté d'un double trait, comme une croix du volant. */
+  li[data-tri='1']::after {
+    content: '';
+    position: absolute;
+    inset: 46% -0.12em auto;
+    height: 0.2em;
+    border-block: 0.055em solid currentColor;
+    scale: min(1, calc(var(--b) * 1.6)) 1;
+    transform-origin: left;
+  }
+
+  li[data-tri='1'],
+  li[data-tri='2'] {
+    --b: 1;
+  }
+
+  li[data-tri='1'],
+  li[data-tri='2'] {
+    opacity: 0.45;
+  }
+
+  .choix__vue picture {
+    display: contents;
+  }
+
+  .choix__vue :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+
+  .choix:global(.est-anime) {
+    height: 560vh;
+  }
+
+  .choix:global(.est-anime) .choix__cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding-block: clamp(4.75rem, 12vh, 8rem) var(--gutter);
+  }
+
+  .choix:global(.est-anime) .choix__vue {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .choix:global(.est-anime) .choix__textes {
+    position: relative;
+    gap: 0;
+  }
+
+  .choix:global(.est-anime) .choix__textes > * {
+    grid-area: 1 / 1;
+  }
+
+  .choix:global(.est-anime) .choix__textes > *:not(:first-child) {
+    visibility: hidden;
+  }
+
+  .choix:global(.est-anime) .choix__mur {
+    position: absolute;
+    inset: auto var(--gutter) max(var(--gutter), 5vh);
+    margin: 0;
+  }
+
+  .choix:global(.est-anime) li {
+    --b: 0;
+    opacity: calc(1 - var(--b) * var(--f, 0.86));
+    will-change: opacity;
+  }
+
+  /* Mis de côté : en retrait, sans être barré. */
+  .choix:global(.est-anime) li[data-tri='2'] {
+    --f: 0.66;
+  }
+
+  .moments {
+    display: grid;
+    gap: var(--space-xl);
+    padding: var(--space-3xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  }
+
+  .moments h2 {
+    max-width: 10ch;
+  }
+
+  .moments__choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: var(--space-l);
+  }
+
+  button {
+    min-height: 3rem;
+    border-bottom: 2px solid transparent;
+    font-size: var(--step-1);
+    color: #a2a2a6;
+    cursor: pointer;
+    transition: color var(--dur-1) var(--ease-soft);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: #fff;
+    color: #fff;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      color: #fff;
+    }
+  }
+
+  .moments__dit {
+    max-width: 24ch;
+    min-height: 3.6em;
+    margin-top: var(--space-m);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+
+  .moments__tait {
+    max-width: 36ch;
+    min-height: 3em;
+    margin-top: 0.75rem;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    color: #b3b3b7;
+  }
+
+  canvas {
+    display: block;
+    width: min(100%, 26rem);
+    aspect-ratio: 82 / 104;
+    margin-inline: auto;
+  }
+
+  .moments__roles {
+    display: grid;
+    gap: var(--space-m) var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid #3a3a3d;
+  }
+
+  dt {
+    font-size: var(--step-1);
+    letter-spacing: -0.02em;
+  }
+
+  dd {
+    max-width: 34ch;
+    margin: 0.4rem 0 0;
+    line-height: 1.5;
+    color: #b3b3b7;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 900px), (min-aspect-ratio: 1/1) {
+    .moments {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+
+    .moments__roles {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Téléphone couché : le titre sur une ligne, le mur dessous. */
+  @media (max-height: 500px) {
+    .choix:global(.est-anime) h2,
+    .choix:global(.est-anime) h3 {
+      max-width: none;
+      font-size: 8.6vh;
+    }
+
+    .choix:global(.est-anime) .choix__textes p {
+      display: none;
+    }
+
+    .choix__mur {
+      font-size: 6.6vh;
+    }
+  }
+
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    h2,
+    h3 {
+      max-width: 13ch;
+    }
+
+    .choix__vue :global(img) {
+      object-position: 50% 40%;
+    }
+
+    .choix__mur {
+      font-size: min(5.9vw, 3.1vh);
+    }
+
+    canvas {
+      width: min(66vw, 38vh);
+    }
+  }
+</style>
+
+<script>
+  import { initChoix, initMoments } from '@/scripts/renault/choix';
+  initChoix();
+  initMoments();
+</script>

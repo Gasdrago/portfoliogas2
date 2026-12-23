@@ -1,8 +1,9 @@
 ---
 /** L'éclaté : sept pièces rendues séparément, en vue orthographique ; les écarter reste donc exact et net. */
 import { getImage } from 'astro:assets';
+import { AXES, ECARTS } from '@/scripts/renault/eclate-pieces';
 
-const fichiers = import.meta.glob<{ default: ImageMetadata }>('../../assets/renault/eclate*/*.webp', { eager: true });
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../../assets/renault/eclate{l,h}/*.webp', { eager: true });
 const image = (dossier: string, nom: string) => Object.entries(fichiers).find(([c]) => c.endsWith(`/${dossier}/${nom}.webp`))![1].default;
 
 const pieces = [
@@ -14,9 +15,15 @@ const pieces = [
   { nom: 'dalle', titre: 'La dalle lumineuse', texte: 'Du blanc sur du noir. Aucune autre couleur.' },
   { nom: 'verre', titre: 'Le verre fumé', texte: 'Antireflet, noir quand il se tait.' },
 ];
+/** Sans animation, l'éclaté reste ouvert : décalage de chaque pièce, en % de son cadre (ratio r). */
+const ouvert = (nom: string, f: 'large' | 'haut', r: number) => {
+  const [y, z] = ECARTS[nom][f];
+  const [i, j] = [0, 1].map((n) => AXES[f].y[n] * y + AXES[f].z[n] * z);
+  return `${i.toFixed(2)}%, ${(j * r).toFixed(2)}%`;
+};
 const images = await Promise.all(
   pieces.map(async (p) => {
-    const [l, h] = await Promise.all([getImage({ src: image('eclate', p.nom), format: 'webp', quality: 88 }), getImage({ src: image('eclateh', p.nom), format: 'webp', quality: 88 })]);
+    const [l, h] = await Promise.all([getImage({ src: image('eclatel', p.nom), format: 'webp', quality: 90 }), getImage({ src: image('eclateh', p.nom), format: 'webp', quality: 88 })]);
     return { ...p, large: l.src, haut: h.src };
   }),
 );
@@ -27,9 +34,9 @@ const images = await Promise.all(
     <div class="eclate__objet" data-ec-objet role="img" aria-label="Le losange en éclaté : verre fumé, dalle lumineuse, cadre, carte et micros, coque, charnière à ressort et logement.">
       {
         images.map((p) => (
-          <picture data-piece={p.nom}>
+          <picture data-piece={p.nom} style={`--large:${ouvert(p.nom, 'large', 16 / 9)};--haut:${ouvert(p.nom, 'haut', 1)}`}>
             <source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={p.haut} />
-            <img src={p.large} alt="" width="1300" height="1300" loading="lazy" decoding="async" />
+            <img src={p.large} alt="" width="2000" height="1125" loading="lazy" decoding="async" />
           </picture>
         ))
       }
@@ -54,8 +61,8 @@ const images = await Promise.all(
 
   .eclate__objet {
     position: relative;
-    width: min(100vw, 46rem);
-    aspect-ratio: 1;
+    width: min(100%, 80rem);
+    aspect-ratio: 16 / 9;
     margin-inline: auto;
     transition: opacity var(--dur-2) var(--ease-soft);
   }
@@ -69,7 +76,11 @@ const images = await Promise.all(
   }
 
   .eclate__objet picture {
-    will-change: transform, opacity;
+    will-change: transform, filter;
+  }
+
+  .eclate:not(:global(.est-anime)) picture {
+    transform: translate(var(--large));
   }
 
   .eclate__textes {
@@ -118,8 +129,9 @@ const images = await Promise.all(
   .eclate:global(.est-anime) .eclate__objet {
     position: absolute;
     top: 50%;
-    left: 65%;
-    width: min(106vh, 62vw);
+    left: 71%;
+    width: min(164vh, 94vw);
+    aspect-ratio: 16 / 9;
     translate: -50% -50%;
   }
 
@@ -145,10 +157,22 @@ const images = await Promise.all(
   }
 
   @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .eclate__objet {
+      width: 66%;
+      margin-block: 32%;
+      aspect-ratio: 1;
+    }
+
+    .eclate:not(:global(.est-anime)) picture {
+      transform: translate(var(--haut));
+    }
+
     .eclate:global(.est-anime) .eclate__objet {
-      top: 47%;
-      left: 52%;
-      width: min(132vw, 80svh);
+      top: 43.5%;
+      margin-block: 0;
+      left: 50%;
+      width: min(108vw, 50svh);
+      aspect-ratio: 1;
     }
 
     .eclate:global(.est-anime) .eclate__textes {

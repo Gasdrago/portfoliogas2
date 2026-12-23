@@ -5,14 +5,19 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, wri
 const { chromium } = createRequire('/')('playwright');
 const racine = new URL('../../', import.meta.url).pathname;
 
+const INSTRUMENT = {
+  fichier: '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2',
+  css: "font-family:'Instrument Sans Variable';font-weight:400 700;font-stretch:75% 100%",
+};
+
 /** `ici` : dossier de la présentation, avec style.css et rendu/images. */
-export const composer = async ({ ici, suite, titre, dossier, fichier }) => {
+export const composer = async ({ ici, suite, titre, dossier, fichier, police = INSTRUMENT }) => {
   const rendu = `${ici}rendu/`;
-  cpSync(`${racine}node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2`, `${rendu}sans.woff2`);
-  const police = "@font-face{font-family:'Instrument Sans Variable';src:url(sans.woff2) format('woff2-variations');font-weight:400 700;font-stretch:75% 100%}";
+  cpSync(`${racine}node_modules/${police.fichier}`, `${rendu}sans.woff2`);
+  const fonte = `@font-face{src:url(sans.woff2) format('woff2-variations');${police.css}}`;
   writeFileSync(
     `${rendu}index.html`,
-    `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${titre}</title><style>${police}${readFileSync(`${ici}style.css`, 'utf8')}</style><body>${suite.map((p) => p.html).join('\n')}</body></html>`,
+    `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${titre}</title><style>${fonte}${readFileSync(`${ici}style.css`, 'utf8')}</style><body>${suite.map((p) => p.html).join('\n')}</body></html>`,
   );
 
   const navigateur = await chromium.launch();

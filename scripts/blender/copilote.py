@@ -3,8 +3,11 @@
     python copilote.py <vue> <signe> <sortie.png> <dossier> [largeur] [échantillons] [options…]
 Vues : tableau, loupe (même caméra, recadrée sur le losange), studio, touches, eclate, eclateh,
 volant (de face, orthographique, 0,42 m de large, touches vierges, détouré).
+Vues d'ambiance, écran allumé : siege (siegeh, pour téléphone), macro, geste.
 Options : couche (losange rabattu), vide (losange absent de l'image mais présent dans la
-lumière), ecran (question affichée), cadre=x,y,dx,dy (loupe, en %), decale=x, piece=<nom> (une seule pièce de l'éclaté, détourée).
+lumière), ecran (question affichée), cadre=x,y,dx,dy (loupe, en %), decale=x, piece=<nom> (une seule pièce de l'éclaté, détourée),
+face (<signe> est un écran de la page, voir scripts/renault/masques.mjs), angle=<degrés> (inclinaison),
+ecarte=<k> (éclaté d'un seul tenant, pièces écartées de k).
 Le dossier contient traits.json (copie de copilote-signes.json) et un masque PNG par signe (signes.py).
 """
 import json
@@ -12,7 +15,7 @@ import math
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from bpy_extras.object_utils import world_to_camera_view
 
 from base import mat, rgb, vider
@@ -25,8 +28,14 @@ PIECE = next((o[6:] for o in OPT if o.startswith("piece=")), None)
 SIGNES = json.load(open(f"{DOSSIER}/traits.json"))
 COUPE = "couche" in OPT
 VIDE = "vide" in OPT
-ECLATE = VUE in ("eclate", "eclateh")
-CABINE = VUE in ("tableau", "loupe")
+ECLATE = VUE in ("eclate", "eclateh", "eclatel")
+AMBIANCE = VUE in ("siege", "siegeh", "macro", "geste")
+CABINE = VUE in ("tableau", "loupe") or AMBIANCE
+ANGLE = next((float(o[6:]) for o in OPT if o.startswith("angle=")), None)
+ECARTE = next((float(o[7:]) for o in OPT if o.startswith("ecarte=")), 0)
+# Un écran de la page couvre 104 mm ; un signe seul, 62.
+FACE = "face" in OPT
+DEMI = 0.052 if FACE else 0.031
 
 s = vider()
 s.view_settings.view_transform = "Khronos PBR Neutral"
@@ -216,7 +225,7 @@ def eclairer(m, repere, demi, force):
     l.new(calc(n, l, "ADD", calc(n, l, "DIVIDE", sx.outputs["X"], 2 * demi), 0.5), co.inputs[0])
     l.new(calc(n, l, "ADD", calc(n, l, "DIVIDE", sx.outputs["Z"], 2 * demi), 0.5), co.inputs[1])
     im = n.new("ShaderNodeTexImage")
-    im.image = bpy.data.images.load(f"{DOSSIER}/{SIGNE}.png")
+    im.image = bpy.data.images.load(f"{DOSSIER}/{'face-' if FACE else ''}{SIGNE}.png")
     im.image.colorspace_settings.name = "Non-Color"
     im.extension = "CLIP"
     l.new(co.outputs[0], im.inputs[0])
@@ -279,11 +288,11 @@ def bloc(nom, w, h, y0, y1, m, ch, parent):
 jeu = 0.0009
 percer(PRUNE, lambda n, l, x, y: calc(n, l, "LESS_THAN", calc(n, l, "ADD", calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", x), W + jeu * 1.6), calc(n, l, "DIVIDE", calc(n, l, "ABSOLUTE", calc(n, l, "SUBTRACT", y, H - BAS)), H + jeu * 2)), 1.0))
 # Debout, il regarde le conducteur ; couché, il affleure la planche de bord.
-ch = repere(socle, (0, 0, 0.0004 if COUPE else 0), (-90 if COUPE else -11, 0, 0))
+ch = repere(socle, (0, 0, 0.0004 if COUPE else 0), (ANGLE if ANGLE is not None else -90 if COUPE else -11, 0, 0))
 piece = repere(ch, (0, 0, H - BAS))
 bloc("verre", W, H, 0, E, VERRE, 0.0018, piece)
 bloc("lame", W + 0.0004, H + 0.0005, 0.0085, 0.0108, METAL, 0.0003, piece)
-eclairer(VERRE, repere(piece, (0, 0.001, 0)), 0.031, FORCE)
+eclairer(VERRE, repere(piece, (0, 0.001, 0)), DEMI, FORCE)
 # Filet métallique au bord du logement.
 ext, inn = losange(W + jeu * 1.6 + 0.0024, H + jeu * 2 + 0.003), losange(W + jeu * 1.6, H + jeu * 2)
 n = len(ext)
@@ -351,7 +360,7 @@ def pieces(e):
 
     noir = mat("dalle", "#060606", 0.32)
     bloc("d", W - 0.0028, H - 0.0035, 0.0042, 0.0056, noir, 0.0003, P["dalle"])
-    eclairer(noir, repere(P["dalle"], (0, 0.0045, 0)), 0.031, 5.5)
+    eclairer(noir, repere(P["dalle"], (0, 0.0045, 0)), DEMI, 5.5)
     noyau("dl", W - 0.0024, H - 0.003, 0.0006, 0.0041, 0.0057, METAL, P["dalle"], 0.0001)
 
     noyau("c", W + 0.0004, H + 0.0005, 0.0032, 0.004, 0.0165, METAL, P["cadre"], 0.0009)
@@ -419,6 +428,16 @@ def pieces(e):
 if ECLATE:
     ecl = repere(None, (0, 0, 0))
     PIECES = pieces(ecl)
+    # En centimètres : du verre vers le logement.
+    # Sur téléphone, empilées à la verticale (mêmes écarts que src/scripts/renault/eclate.ts).
+    HAUT = dict(verre=-6.6, dalle=-4.4, cadre=-2.1, carte=0.7, coque=2.7, axe=4.9, logement=5.9)
+    for n, (y, z) in dict(verre=(-9.5, 0), dalle=(-6.2, 0), cadre=(-2.6, 0), carte=(2.6, 0), coque=(6.8, 0), axe=(6.4, -1.5), logement=(7.4, -3.2)).items():
+        PIECES[n].location = (0, HAUT[n] * ECARTE / 100, 0) if VUE == "eclateh" else (0, y * ECARTE / 100, z * ECARTE / 100)
+    if VUE == "eclateh":
+        # Losange couché : le logement tourne autour de la charnière et passe dessous.
+        hy, hz_ = E / 2, -(H - BAS)
+        PIECES["logement"].rotation_euler = (math.radians(90), 0, 0)
+        PIECES["logement"].location = (0, hy + hz_ + HAUT["logement"] * ECARTE / 100, hz_ - hy)
 
 
 # ── Volant : jante aplatie, moyeu large, touches à deux traits ──
@@ -653,6 +672,11 @@ if CABINE:
     aire((0.2, 0.05, 1.5), (0.2, 0.78, 0.66), 2.2, 0.3, 14, False)
     aire((1.5, 1.35, 1.25), (0.2, 0.95, 0.9), 0.5, 0.5, 16)
 
+if VUE == "eclateh":
+    aire((0.7, -0.55, -0.9), C, 1.1, 1.1, 34)
+    aire((-0.9, -0.5, -0.7), C, 0.5, 1.2, 24)
+    aire((0.1, -1.1, 0.1), C, 1.2, 0.5, 22)
+
 if VUE == "volant":
     # De face : une boîte haute file le long de la jante, une rasante modèle le moyeu.
     mv_ = lambda x, y, z: volant.matrix_basis @ Vector((x, y, z))
@@ -707,8 +731,13 @@ VUES = {
     "studio": dict(pos=A + Vector((-0.27, -0.42, 0.135)), vers=A + Vector((0, 0, -0.002)), focale=88, ratio=(8, 5), sy=0),
     "touches": dict(pos=mv @ Vector((-0.02, -0.20, 0.085)), vers=mv @ Vector((0.098, -0.01, -0.002)), focale=60, ratio=(8, 5), sy=0),
     "eclate": dict(pos=(-0.62, -1.0, 0.36), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
-    # Sur téléphone, les pièces s'étagent de haut en bas.
-    "eclateh": dict(pos=(-0.34, -0.78, 0.92), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
+    "eclatel": dict(pos=(-0.92, -0.80, 0.30), vers=(0.006, -0.012, -0.008), focale=50, ratio=(16, 9), sy=0),
+    "siege": dict(pos=(0.03, 0.36, 1.045), vers=C + Vector((-0.095, 0, 0.006)), focale=46, ratio=(16, 9), sy=0),
+    "siegeh": dict(pos=(0.03, 0.36, 1.045), vers=C + Vector((0.0, 0, 0.012)), focale=128, ratio=(9, 16), sy=0),
+    "macro": dict(pos=C + Vector((-0.17, -0.215, 0.075)), vers=C + Vector((-0.012, 0, 0.044)), focale=62, ratio=(16, 9), sy=0),
+    "geste": dict(pos=C + Vector((-0.30, -0.36, 0.17)), vers=C + Vector((0.0, 0.02, 0.026)), focale=80, ratio=(4, 3), sy=0),
+    # Sur téléphone, le losange est couché et les pièces s'empilent, verre en haut.
+    "eclateh": dict(pos=(-0.20, -0.66, -0.72), vers=(0, 0, 0), focale=50, ratio=(1, 1), sy=0),
 }
 VUES["volant"] = dict(pos=mv @ Vector((0, -1.2, 0)), vers=mv @ Vector((0, 0, 0)), focale=50, ratio=(42, 29), sy=0)
 VUES["loupe"] = VUES["tableau"]
@@ -719,6 +748,10 @@ bpy.context.collection.objects.link(co)
 s.camera = co
 co.location = v["pos"]
 co.rotation_euler = (Vector(v["vers"]) - Vector(v["pos"])).to_track_quat("-Z", "Y").to_euler()
+if VUE == "eclateh":
+    av = (Vector(v["vers"]) - Vector(v["pos"])).normalized()
+    dr = av.cross(Vector((0, -1, 0))).normalized()
+    co.rotation_euler = Matrix((dr, dr.cross(av), -av)).transposed().to_euler()
 cam.lens = v["focale"]
 cam.sensor_fit = "HORIZONTAL"
 cam.shift_y = v["sy"]
@@ -744,6 +777,10 @@ elif VUE == "touches":
     cam.dof.use_dof = True
     cam.dof.focus_distance = (mv @ Vector((0.112, -0.013, 0.0)) - Vector(v["pos"])).length
     cam.dof.aperture_fstop = 16
+elif AMBIANCE:
+    cam.dof.use_dof = True
+    cam.dof.focus_distance = (A - Vector(v["pos"])).length
+    cam.dof.aperture_fstop = {"siege": 5.6, "siegeh": 5.6, "macro": 8, "geste": 11}[VUE]
 elif VUE == "volant":
     cam.type = "ORTHO"
     cam.ortho_scale = 0.42
@@ -754,7 +791,7 @@ elif VUE == "volant":
             o.hide_render = o.parent is not volant
 elif ECLATE:
     cam.type = "ORTHO"
-    cam.ortho_scale = 0.17
+    cam.ortho_scale = 0.31 if VUE == "eclatel" else 0.115 if PIECE else 0.17
     s.render.film_transparent = True
     s.render.image_settings.color_mode = "RGBA"
     garder = set()
