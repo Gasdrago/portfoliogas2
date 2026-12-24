@@ -163,6 +163,7 @@ def alleger_uv(objs, pas=64):
 
 
 import commun
+PAS_AO = 40
 
 
 def _occlusion_ronde(objs, rayons=40, portee=9., sol=True):
@@ -190,7 +191,7 @@ def _occlusion_ronde(objs, rayons=40, portee=9., sol=True):
             n = (N @ v.normal).normalized(); p = Vector(W[i] + E[i]) + n * .03; q = Vector((0, 0, 1)).rotation_difference(n); s = 0.
             for d in D:
                 h = arbre.ray_cast(p, q @ d, portee); s += 1 if h[0] is None else (h[3] / portee) ** 1.2 * .8
-            c[i, 3] = round(min(1., .08 + .97 * s / rayons) * 40) / 40
+            c[i, 3] = round(min(1., .08 + .97 * s / rayons) * PAS_AO) / PAS_AO
         a.data.foreach_set('color', c.ravel())
 
 
