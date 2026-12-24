@@ -74,6 +74,19 @@ const segment = (px: number, pz: number, ax: number, az: number, bx: number, bz:
 /** Point d'où l'on arrive, à la distance donnée devant la façade. */
 export const devant = (s: Site, d: number): [number, number] => [s.x + Math.sin(s.cap) * d, s.z + Math.cos(s.cap) * d];
 
+/** Par où l'on quitte une merveille : le flanc le plus proche de la suivante. `cote` : +1 à droite de la façade, -1 à gauche. */
+export const sortie = (i: number, r = 34): { x: number; z: number; cote: number } => {
+  const s = SITES[i], n = SITES[i + 1] ?? s;
+  const [bx, bz] = devant(n, 66);
+  const bouts = [1, -1].map((c) => ({ x: s.x + Math.cos(s.cap) * r * c, z: s.z - Math.sin(s.cap) * r * c, cote: c }));
+  return Math.hypot(bouts[0].x - bx, bouts[0].z - bz) < Math.hypot(bouts[1].x - bx, bouts[1].z - bz) ? bouts[0] : bouts[1];
+};
+
+const VOIES = SITES.slice(0, -1).map((_, i) => {
+  const a = sortie(i), [bx, bz] = devant(SITES[i + 1], 66);
+  return [a.x, a.z, bx, bz] as const;
+});
+
 /** Hauteur du fond. Même fonction pour le terrain, les plantes et la nage. */
 export const hauteur = (x: number, z: number): number => {
   let ps = 0, pt = 0, libre = 0;
@@ -85,12 +98,9 @@ export const hauteur = (x: number, z: number): number => {
     ps += w * s.y;
     pt += w;
     libre = Math.max(libre, 1 - adouci(46, 74, d));
-    const n = SITES[i + 1];
-    if (n) {
-      // Le passage vers la merveille suivante.
-      const [bx, bz] = devant(n, 66);
-      libre = Math.max(libre, 1 - adouci(9, 30, segment(x, z, s.x + Math.cos(s.cap) * 34, s.z - Math.sin(s.cap) * 34, bx, bz)));
-    }
+    // Le passage vers la merveille suivante.
+    const v = VOIES[i];
+    if (v) libre = Math.max(libre, 1 - adouci(9, 30, segment(x, z, v[0], v[1], v[2], v[3])));
   }
   const base = ps / pt;
   const w = (nappe(x * 0.02 + 9, z * 0.02 + 4, 3) - 0.5) * 34;
@@ -102,4 +112,19 @@ export const hauteur = (x: number, z: number): number => {
   const falaise = crete * haut + crete * 5 * (nappe(x * 0.09, z * 0.09, 3) - 0.5);
   const dunes = (nappe(x * 0.022 + 40, z * 0.022 + 7, 3) - 0.5) * 3.2 * (1 - 0.75 * libre) + (nappe(x * 0.11, z * 0.11 + 60, 2) - 0.5) * 0.7;
   return base + dunes + falaise;
+};
+
+const PAS = 2;
+let grille: Float32Array | undefined;
+const LX = (MONDE.x1 - MONDE.x0) / PAS + 3;
+const LZ = (MONDE.z1 - MONDE.z0) / PAS + 3;
+/** Même relief, calculé une fois pour toutes sur une grille de 2 m : à préférer dès qu'on interroge souvent. */
+export const fondDe = (x: number, z: number): number => {
+  if (!grille) {
+    grille = new Float32Array(LX * LZ);
+    for (let j = 0; j < LZ; j++) for (let i = 0; i < LX; i++) grille[j * LX + i] = hauteur(MONDE.x0 + (i - 1) * PAS, MONDE.z0 + (j - 1) * PAS);
+  }
+  const u = Math.min(LX - 1.001, Math.max(0, (x - MONDE.x0) / PAS + 1)), v = Math.min(LZ - 1.001, Math.max(0, (z - MONDE.z0) / PAS + 1));
+  const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = j * LX + i;
+  return (grille[k] * (1 - f) + grille[k + 1] * f) * (1 - g) + (grille[k + LX] * (1 - f) + grille[k + LX + 1] * f) * g;
 };
