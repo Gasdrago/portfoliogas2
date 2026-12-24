@@ -10,3 +10,4 @@ __pycache__/
 
 # Images intermédiaires des présentations
 scripts/presentations/*/rendu/
+captures/

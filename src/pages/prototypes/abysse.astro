@@ -1,0 +1,60 @@
+---
+// Atelier de développement des merveilles : /prototypes/abysse/?m=stonehenge&vue=affiche
+---
+
+<!doctype html>
+<html lang="fr">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Atelier</title></head>
+  <body style="margin:0;background:#031018;overflow:hidden">
+    <canvas style="display:block;width:100vw;height:100vh"></canvas>
+    <script>
+      import * as THREE from 'three';
+      import { Monde } from '@/scripts/abysse/monde';
+      import { MERVEILLES } from '@/scripts/abysse/merveilles';
+      import { SITES, hauteur } from '@/scripts/abysse/plan';
+      import { QUALITES } from '@/scripts/abysse/types';
+      import { peupler } from '@/scripts/abysse/vie';
+
+      const q = new URLSearchParams(location.search);
+      const canvas = document.querySelector('canvas')!;
+      const w = window as unknown as Record<string, unknown>;
+      const id = q.get('m') ?? 'stonehenge';
+      const site = SITES.find((s) => s.id === id)!;
+      const monde = new Monde(canvas, QUALITES[(q.get('q') as 'haute') ?? 'haute'], MERVEILLES);
+      monde.sol(site);
+      const pose = await monde.charger(id);
+      const cam = monde.camera;
+      if (q.has('vie')) monde.vies.push(peupler(monde, site));
+      /** az : tour autour du monument, en degrés, 0 = face. d : distance, h : hauteur au-dessus du sol. */
+      const voir = (o: { vue?: string; az?: number; d?: number; h?: number; cy?: number; champ?: number; nue?: boolean }) => {
+        if (o.vue === 'affiche') {
+          // L'affiche entière remplit l'écran 16:9.
+          monde.viser(pose);
+          cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(pose.donnees.champ) / 2) * (9 / 16)));
+        } else {
+          const a = site.cap + THREE.MathUtils.degToRad(o.az ?? 30);
+          const d = o.d ?? 60;
+          const x = site.x + Math.sin(a) * d, z = site.z + Math.cos(a) * d;
+          cam.position.set(x, Math.max(site.y + (o.h ?? 6), hauteur(x, z) + 1.5), z);
+          cam.fov = o.champ ?? 52;
+          cam.lookAt(site.x, site.y + (o.cy ?? 8), site.z);
+        }
+        pose.lettres.forEach((l) => { l.mesh.visible = !o.nue; });
+        cam.updateProjectionMatrix();
+      };
+      w.atelier = {
+        monde, pose, voir,
+        /** Place libre : position et point regardé, en mètres dans le monde. */
+        libre: (p: number[], c: number[], champ = 60) => { cam.position.set(p[0], p[1], p[2]); cam.lookAt(c[0], c[1], c[2]); cam.fov = champ; cam.updateProjectionMatrix(); },
+        image: (t = 12) => { monde.taille(innerWidth, innerHeight, 1); monde.temps = t; for (let i = 0; i < 3; i++) monde.rendre(i ? 0.001 : 10); return { triangles: pose.triangles, appels: monde.rendu.info.render.calls, tous: monde.rendu.info.render.triangles }; },
+      };
+      if (!q.has('pret')) {
+        voir({ vue: q.get('vue') ?? 'affiche', az: Number(q.get('az') ?? 30), d: Number(q.get('d') ?? 60), h: Number(q.get('h') ?? 6) });
+        let av = performance.now();
+        const boucle = (t: number) => { monde.taille(innerWidth, innerHeight, devicePixelRatio); monde.rendre(Math.min(0.05, (t - av) / 1000)); av = t; requestAnimationFrame(boucle); };
+        requestAnimationFrame(boucle);
+      }
+      w.pret = true;
+    </script>
+  </body>
+</html>
