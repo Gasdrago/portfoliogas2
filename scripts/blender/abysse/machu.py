@@ -3,37 +3,16 @@
 Le relief est un champ de hauteur tordu par un bruit dans l'espace (parois cannelées, surplombs), tiré en
 volume puis allégé. Les terrasses suivent ses courbes de niveau, une marche tous les PAS mètres.
 """
-import commun
-from commun import *
-from mathutils.geometry import delaunay_2d_cdt
-from scipy import ndimage as nd
-from skimage import measure
+from relief import *
 
 OEIL = (0., -42., 13.); F = 3611.; PAS = .9
 hasard = random.Random(3)
-G = .4; X0, X1, Y0, Y1, Z0, Z1 = -36., 34., -32., 38., -2., 21.
-xs, ys, zs = np.arange(X0, X1, G), np.arange(Y0, Y1, G), np.arange(Z0, Z1, G)
-XX, YY = np.meshgrid(xs, ys, indexing='ij')
+A = Grille(-36., 34., -32., 38., -2., 21.); XX, YY, G, bruit, lire = A.XX, A.YY, A.g, A.bruit, A.lire; X0, Y0, _ = A.o
 
 
 def vers(px, py, d):
     """Point du monde sous un pixel de l'affiche, à la distance d de l'œil."""
     return np.array([(px - 1920) / F * d, OEIL[1] + d, OEIL[2] - (py - 1080) / F * d])
-
-
-def adouci(a, b, x):
-    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-
-
-def bruit(graine, pas, forme=None, octaves=3):
-    """Nappe de bruit régulière sur la grille (2D, ou 3D si `pas` a trois valeurs), autour de 0."""
-    r = np.random.default_rng(graine); axes = [xs, ys] + ([zs] if len(pas) == 3 else []); s = 0; a = 1
-    for _ in range(octaves):
-        n = [int(np.ptp(q) / p) + 6 for q, p in zip(axes, pas)]
-        t = r.uniform(-1, 1, n)
-        c = np.meshgrid(*[(q - q[0]) / p + 1.5 for q, p in zip(axes, pas)], indexing='ij')
-        s = s + a * nd.map_coordinates(t, c, order=2, mode='nearest'); a *= .5; pas = [p / 2.03 for p in pas]
-    return s
 
 
 # --- Relief lisse -----------------------------------------------------------------------------
@@ -126,135 +105,18 @@ rude = np.clip(np.maximum(roc, 1 - bati), 0, 1)
 T = np.maximum(T, monts)
 
 # --- Volume -----------------------------------------------------------------------------------
-veine = lambda g: (.36 - np.abs(bruit(g, (3., 3., 14), octaves=2))) * 2.  # cannelures : arêtes vives, creux larges
-wx = veine(11) + bruit(13, (8, 8, 1.6), octaves=2) * .4 + bruit(16, (1.5, 1.5, 3), octaves=2) * .25
-wy = veine(12) + bruit(14, (8, 8, 1.6), octaves=2) * .4 + bruit(17, (1.5, 1.5, 3), octaves=2) * .25
-R = nd.gaussian_filter(rude, 1.)[..., None] * (.75 + .25 * adouci(8, 12, T))[..., None]
-ix = (XX[..., None] + wx * R * (1 - .5 * roc[..., None]) - X0) / G; iy = (YY[..., None] + wy * R - Y0) / G
-T3 = nd.map_coordinates(T, [ix, iy], order=1, mode='nearest')
-V = zs[None, None, :] - T3 + bruit(15, (3.2, 3.2, 3.2)) * (.05 + .22 * R)
-lab, _ = nd.label(V < 0); V[(V < 0) & (lab != np.bincount(lab[lab > 0]).argmax())] = .2  # pas d'îlot détaché
-v, f, _, _ = measure.marching_cubes(V.astype(np.float32), 0, spacing=(G, G, G))
-v += (X0, Y0, Z0)
 vider()
-bm = bmesh.new(); q = [bm.verts.new(p) for p in v.tolist()]
-for t in f.tolist():
-    try: bm.faces.new((q[t[0]], q[t[1]], q[t[2]]))
-    except ValueError: pass
-bm.normal_update()
-if sum(x.normal.z for x in bm.faces) < 0:
-    bmesh.ops.reverse_faces(bm, faces=bm.faces)
-relief = objet('relief', bm, 'roche')
-print('relief', len(relief.data.polygons))
-alleger(relief, 20500 / len(relief.data.polygons))
-
-
-_occ = commun._occlusion
-
-
-def _occlusion(*a, **k):
-    # Occlusion au trente-deuxième : invisible, et le fichier y gagne.
-    _occ(*a, **k)
-    for o in a[0]:
-        c = o.data.color_attributes['Col'].data; t = np.empty(len(c) * 4, np.float32); c.foreach_get('color', t)
-        t[3::4] = np.round(t[3::4] * 32) / 32; c.foreach_set('color', t)
-
-
-commun._occlusion = _occlusion
-
-
-def lire(champ, x, y):
-    return nd.map_coordinates(champ, [[(x - X0) / G], [(y - Y0) / G]], order=1, mode='nearest')[0]
-
-
-me = relief.data; c = np.ones((len(me.vertices), 4), np.float32)
+relief = A.montagne(T, rude * (.75 + .25 * adouci(8, 12, T)), 20500, 1 - .5 * roc)
+me = relief.data
 P = np.array([p.co for p in me.vertices]); N = np.array([p.normal for p in me.vertices])
 at = lambda ch: nd.map_coordinates(ch, [(P[:, 0] - X0) / G, (P[:, 1] - Y0) / G], order=1, mode='nearest')
 herbe = (at(1 - rude) * adouci(.72, .93, N[:, 2]))[:, None]; herbe = np.round(herbe * 4) / 4; tache = np.round(at(bruit(21, (4, 4))) * 2)[:, None] / 2
-c[:, :3] = (np.array([.43, .42, .385]) * (1 + .16 * tache)) * (1 - herbe) + np.array([.33, .49, .17]) * (1 + .12 * tache) * herbe
-me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.ravel())
+peindre(relief, (np.array([.43, .42, .385]) * (1 + .16 * tache)) * (1 - herbe) + np.array([.33, .49, .17]) * (1 + .12 * tache) * herbe)
 
 # --- Murs -------------------------------------------------------------------------------------
 TONS = [(.74, .68, .56), (.82, .76, .64), (.54, .51, .44)]
 
 
-def lits(o, l=.44, h=.28, g=0.):
-    """uv en unités de pierre, communes aux faces voisines. Assises incas : les lits ondulent."""
-    me = o.data; uv = me.uv_layers.new(name='UVMap').data
-    for f in me.polygons:
-        n = f.normal; q = 0 if abs(n.y) > .5 else 1 if abs(n.z) > .7 else 2
-        for i in f.loop_indices:
-            p = me.vertices[me.loops[i].vertex_index].co; a, b = ((p.x, p.z), (p.x, p.y), (p.y, p.z))[q]
-            t = p * .8 + Vector((g * 3.7, g, 0))
-            uv[i].uv = (a / l + g * .37 + noise.noise(t) * .42, b / h + noise.noise(t + Vector((5, 9, 2))) * .27)
-    return o
-
-
-def lisiere(poly, pas):
-    """Contour redécoupé en pas réguliers, coins gardés."""
-    r = []
-    for a, b in zip(poly, poly[1:] + poly[:1]):
-        n = max(1, round(math.dist(a, b) / pas)); r += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
-    return r
-
-
-def _dans(p, poly):
-    c = False
-    for a, b in zip(poly, poly[1:] + poly[:1]):
-        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]: c = not c
-    return c
-
-
-def pan(nom, contour, trous=(), niches=(), ep=.3, fruit=.05, pas=.66, courbe=0., pierre=(.44, .28), mat='appareil', teinte=TONS[0]):
-    """Mur debout dans le plan xz, extérieur vers -y. Trous de part en part, niches creusées côté intérieur."""
-    bm = bmesh.new(); ext = lisiere(contour, pas); tr = [lisiere(t, pas) for t in trous]; ni = [lisiere(t, pas * 2) for t in niches]
-    x0, x1 = min(p[0] for p in ext), max(p[0] for p in ext); z1 = max(p[1] for p in ext)
-
-    lieu = lambda x, z, y: (x, y, z)
-
-    def face(y, vides, sens):
-        pts, ar = [], []
-        for b in [ext] + vides:
-            k = len(pts); pts += b; ar += [(k + i, k + (i + 1) % len(b)) for i in range(len(b))]
-        bord = [Vector(p) for p in pts]
-        x = x0 + pas * .5
-        while x < x1:
-            z = pas * .5
-            while z < z1:
-                p = (x + pas * .16 * math.sin(z * 9), z)
-                if _dans(p, ext) and not any(_dans(p, t) for t in vides) and min((q - Vector(p)).length for q in bord) > pas * .5: pts.append(p)
-                z += pas
-            x += pas
-        V, _, T, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ar, [], 0, 1e-5)
-        w = [bm.verts.new(lieu(p.x, p.y, y)) for p in V]
-        for t in T:
-            g = sum((V[i] for i in t), Vector((0, 0))) / 3
-            if _dans(g, ext) and not any(_dans(g, b) for b in vides):
-                s = (V[t[1]] - V[t[0]]).cross(V[t[2]] - V[t[0]])
-                if abs(s) > 1e-6: bm.faces.new([w[i] for i in (t if (s > 0) == (sens > 0) else t[::-1])])
-
-    def tranche(b, ya, yb, dehors):
-        a = [bm.verts.new(lieu(x, z, ya)) for x, z in b]; c = [bm.verts.new(lieu(x, z, yb)) for x, z in b]
-        aire = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(b, b[1:] + b[:1])); s = (aire > 0) == dehors
-        for i in range(len(b)):
-            j = (i + 1) % len(b); g = (a[i], a[j], c[j], c[i]); bm.faces.new(g if s else g[::-1])
-
-    e = ep / 2; face(-e, tr, 1); face(e, tr + ni, -1); tranche(ext, -e, e, True)
-    for t in tr: tranche(t, -e, e, False)
-    for t in ni:
-        tranche(t, e - .13, e, False); k = [bm.verts.new(lieu(x, z, e - .13)) for x, z in t]
-        aire = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(t, t[1:] + t[:1])); bm.faces.new(k[::-1] if aire > 0 else k)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.004)
-    o = lits(objet(nom, bm, mat, teinte), *pierre, g=len(bpy.data.objects))
-    for v in o.data.vertices:
-        x, y, z = v.co; y *= 1 - fruit * 2 * max(z, 0) / z1
-        if courbe:
-            a = x / courbe; x, y = (courbe - y) * math.sin(a), courbe - (courbe - y) * math.cos(a)
-        v.co = (x, y, z)
-    return o
-
-
-trapeze = lambda x, z, bas, haut, h: [(x - bas / 2, z), (x + bas / 2, z), (x + haut / 2, z + h), (x - haut / 2, z + h)]
 TERRE = -.9  # les murs descendent sous le sol
 
 
@@ -306,15 +168,6 @@ for i, m in enumerate(MAISONS):
 lt = TOUR[2] * math.radians(235)
 o = pan('tour', [(-lt / 2, TERRE), (lt / 2, TERRE)] + ruine(lt, 1.9, .6, 77), [trapeze(k * 1.5, .7, .42, .33, .54) for k in (-1, 0, 1)], [trapeze(k * 1.5 + .75, .66, .32, .25, .4) for k in (-2, -1, 0, 1)], .32, courbe=TOUR[2], pas=.42, teinte=(.70, .65, .55))
 poser(o, TOUR[0], TOUR[1] - TOUR[2], niveaux[-1] + .05, rz=.0)
-
-
-def caillou(nom, x, y, z, s, g, mat='roche', teinte=(.46, .45, .41), sub=2):
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.5); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=sub, use_grid_fill=True)
-    for v in bm.verts: v.co = v.co.lerp(v.co.normalized(), .55)
-    o = objet(nom, bm, mat, teinte); r = random.Random(g)
-    poser(o, x, y, z, r.uniform(0, 6), r.uniform(-.3, .3), r.uniform(-.3, .3), s); bpy.context.view_layer.update()
-    k = max(s) if hasattr(s, '__len__') else s
-    return eroder(o, .3, 1.1 * k, .1, g)
 
 
 caillou('sacre', TOUR[0], TOUR[1], niveaux[-1] + .2, (.8, .7, .5), 4, sub=4)
@@ -388,7 +241,5 @@ while n < 46:
     caillou(f'e{n}', x, y, lire(T, x, y) + g * .25, (g * r.uniform(.9, 1.5), g, g * r.uniform(.6, .9)), n, 'pierre', (.56, .53, .45), 1); n += 1
 for j, (px, py, d, s) in enumerate([(975, 1175, 48, 1.1), (1010, 1190, 47, .8), (700, 1235, 46, .9), (760, 1660, 29, .7)]):
     x, y, _ = vers(px, py, d); caillou(f'roc{j}', x, y, lire(T, x, y) + s * .4, (s * 1.2, s, s), 60 + j, sub=3)
-for o in bpy.data.objects:  # uv au seizième de pierre : même dessin, fichier plus léger
-    for l in o.data.uv_layers:
-        a = np.empty(len(l.data) * 2, np.float32); l.data.foreach_get('uv', a); l.data.foreach_set('uv', np.round(a * 16) / 16)
+alleger_uv()
 finir('machu', angle=52, precision=12)
