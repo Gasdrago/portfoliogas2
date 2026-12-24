@@ -52,6 +52,7 @@ export class Parcours {
         const loin = apres ? mondeDe(apres[0], apres[1], apres[2]) : n ? haut(...devant(n, 90), 7) : mondeDe(q[0] * 1.5, q[1] + 6, q[2] - 60);
         const coeur = mondeDe(0, Math.max(6, regard[1] * 0.8), 0);
         const d1 = coeur.sub(p).normalize(), d2 = loin.clone().sub(p).normalize();
+        if (q.length === 6) { ajouter(p, mondeDe(q[3], q[4], q[5])); return; }
         pts.push(p);
         this.dirs.push(d1.multiplyScalar(chemin ? 0.15 : k ? 0.55 : 1).add(d2.multiplyScalar(chemin ? 1 : k ? 0.9 : 0.35)).normalize());
       });

@@ -14,6 +14,7 @@ const rhodes: Merveille = {
   lieu: 'Grèce',
   affiche: '10',
   couleur: '#4f5b70',
+  alignee: '#5d7fa6',
   oeil: [0, 22, 60],
   regard: [0, 17.347, 0],
   champ: 56,

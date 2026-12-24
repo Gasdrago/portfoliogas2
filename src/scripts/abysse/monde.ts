@@ -122,7 +122,7 @@ export class Monde {
     } catch (err) {
       console.warn(`Merveille « ${id} » sans modèle`, err);
     }
-    const matLettres = [donnees.couleur, donnees.couleur2?.valeur ?? donnees.couleur].map((c) => creerLettre(this.eau, c));
+    const matLettres = [donnees.couleur, donnees.couleur2?.valeur ?? donnees.couleur].map((c) => creerLettre(this.eau, c, donnees.alignee));
     const { groupe: gl, lettres } = poserLettres(donnees, matLettres);
     groupe.add(gl);
     this.ajouterSolide(groupe);

@@ -22,7 +22,7 @@ const VUES = {
   p.on('pageerror', (e) => console.log('[erreur]', e.message));
   await p.goto(`${process.env.ATELIER || 'http://localhost:4399'}/prototypes/abysse/?pret&m=${id}&q=${process.env.QUALITE || 'haute'}${process.env.VIE ? '&vie' : ''}`);
   await p.waitForFunction('window.pret', null, { timeout: 90000 });
-  for (const v of liste.split(',')) {
+  for (const v of (liste.includes(';') || liste.includes('{') ? liste.split(';') : liste.split(','))) {
     const t = Date.now();
     const o = VUES[v === 'calque' ? 'affiche' : v] || JSON.parse(v);
     const i = await p.evaluate((x) => { window.atelier.voir(x); return window.atelier.image(); }, o);

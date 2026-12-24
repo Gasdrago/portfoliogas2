@@ -1,10 +1,15 @@
-import type { Vec3 } from './types';
-
 /**
  * Après l'œil, le courant ne contourne pas toujours : il traverse. Points dans le repère du monument,
  * cherchés et vérifiés sur la grille des obstacles (scripts/abysse/essais.cjs).
+ * Trois nombres : la place. Trois de plus : ce que l'on regarde en y passant.
  */
-export const CHEMINS: Record<string, Vec3[]> = {
+export const CHEMINS: Record<string, number[][]> = {
+  // Au cœur du cercle, entre les pierres levées.
+  stonehenge: [[0, 3, 28], [0, 3, 14], [0, 3.6, 5.5], [-0.8, 4.2, -0.5], [-0.4, 5.4, -4.5], [1.6, 7, -9], [-1, 9.6, -17], [-9, 11, -28]],
   // Par une arcade du rez-de-chaussée, dans l'arène, puis au-dessus de l'anneau rompu.
   colisee: [[0, 2.4, 46], [0, 2.7, 29], [-0.2, 8, 20.5], [-0.9, 14, 13], [-0.5, 12.4, 7], [2.5, 9.8, 2], [9, 11, -1], [20, 15.6, -1.8], [37, 15, -5]],
+  // Le long des colonnes, à hauteur des lettres, puis autour de la falaise.
+  petra: [[-3, 7, 21.5], [4, 11.5, 19], [16, 14.5, 21.5], [30, 14, 20], [39, 12, 4]],
+  // Le voyage finit entre les jambes du colosse, puis on se retourne vers lui, à contre-jour.
+  rhodes: [[0, 13, 40, 0, 17, 0], [0, 8.6, 22, 0, 18, 0], [0.4, 7.4, 9, 0.6, 24, -4], [1, 6.6, 0, 1, 15, -20], [1, 7.4, -13, 10, 11, -40], [4, 11, -27, 34, 14, -30], [3, 14, -40, 0, 19, 0]],
 };

@@ -204,7 +204,7 @@ const avantCourbe = (c: THREE.Color): THREE.Color => {
 };
 
 /** Les lettres : pierre peinte à la couleur de l'affiche, lisible de loin, qui s'éclaire quand tout s'aligne. */
-export const creerLettre = (eau: Uniformes, couleur: string): THREE.ShaderMaterial =>
+export const creerLettre = (eau: Uniformes, couleur: string, alignee = couleur): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VERT,
@@ -233,7 +233,7 @@ void main(){
   c = mix(c, uPlat * (.8 + .4 * h), uAligne * mix(.3, .9, face));
   sortie = vec4(c, 1.);
 }`,
-    uniforms: { ...eau, uTon: { value: new THREE.Color(couleur) }, uPlat: { value: avantCourbe(new THREE.Color(couleur)) }, uAligne: { value: 0 } },
+    uniforms: { ...eau, uTon: { value: new THREE.Color(couleur) }, uPlat: { value: avantCourbe(new THREE.Color(alignee)) }, uAligne: { value: 0 } },
   });
 
 /** Profondeur vue du soleil. */

@@ -35,6 +35,8 @@ export interface Merveille {
   /** Couleur des lettres sur l'affiche. */
   couleur: string;
   /** Seconde couleur, si l'affiche en a deux : indices des lettres concernées. */
+  /** Teinte des lettres alignées, si l'eau fausse trop celle de l'affiche. */
+  alignee?: string;
   couleur2?: { valeur: string; lettres: number[] };
   /**
    * Le seul point d'où tout s'aligne : l'œil, dans le repère du monument, ce qu'il regarde,
