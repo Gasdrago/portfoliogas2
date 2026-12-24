@@ -36,7 +36,9 @@ export class Parcours {
         const [x, z] = devant(s, oeil[2] + SEUIL);
         ajouter(V(x, s.y + 14, z), but);
       } else {
-        const a = mondeDe(oeil[0] * 0.6, 0, oeil[2] + 24);
+        // On arrive dans l'axe du regard, de plus loin et d'un peu plus haut.
+        const l = Math.hypot(oeil[0] - regard[0], oeil[2] - regard[2]);
+        const a = mondeDe(oeil[0] + ((oeil[0] - regard[0]) / l) * 24, 0, oeil[2] + ((oeil[2] - regard[2]) / l) * 24);
         a.y = Math.max(s.y + oeil[1] + 5, fondDe(a.x, a.z) + 5);
         ajouter(a, but);
       }

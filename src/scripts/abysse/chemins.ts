@@ -14,6 +14,10 @@ export const CHEMINS: Record<string, number[][]> = {
   angkor: [[-0.6, 11, 42, -2, 12, 0], [-1.6, 13, 29, -4, 14, 0], [-8, 13.8, 15, -4, 16, 0], [-9.4, 13, 3, -3, 16, -4], [-9, 12.6, -12], [-10, 12, -30]],
   // Le long des colonnes, à hauteur des lettres, puis autour de la falaise.
   petra: [[-3, 7, 21.5], [4, 11.5, 19], [16, 14.5, 21.5], [30, 14, 20], [39, 12, 4]],
+  // On monte le long des statues et de la colonnade, jusqu'au quadrige.
+  mausolee: [[36, 4, 17, 0, 14, 6], [30, 9, 11, 0, 15, 4], [24, 14, 5, 0, 19, 0], [19, 21, -6, 0, 24, 1], [24, 25, -17, 50, 15, -90], [36, 16, -34]],
+  // Dans la nef, jusqu'au visage du dieu, puis dehors entre deux colonnes.
+  zeus: [[0, 3.4, 37, 0, 13, -4], [0.8, 6, 28.5, 0, 15, -4], [3.8, 8.6, 23, 0, 17, -4], [4, 10.8, 18, 0, 18, -5], [0.5, 14, 13.5, 0, 18, -5], [-9, 14, 11, -16, 14, -3], [-21, 14, 10], [-34, 14, 4]],
   // Le voyage finit entre les jambes du colosse, puis on se retourne vers lui, à contre-jour.
   rhodes: [[0, 13, 40, 0, 17, 0], [0, 8.6, 22, 0, 18, 0], [0.4, 7.4, 9, 0.6, 24, -4], [1, 6.6, 0, 1, 15, -20], [1, 7.4, -13, 10, 11, -40], [4, 11, -27, 34, 14, -30], [3, 14, -40, 0, 19, 0]],
 };

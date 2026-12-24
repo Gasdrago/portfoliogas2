@@ -28,7 +28,7 @@ export const SITES: Site[] = [
   { id: 'colisee', x: -250, z: -110, y: -35, cap: VERS_EST + 0.15 },
   { id: 'babylone', x: -70, z: -98, y: -37, cap: VERS_EST + 0.84 },
   { id: 'mausolee', x: 112, z: -104, y: -39, cap: VERS_EST - 0.12 },
-  { id: 'zeus', x: 292, z: -122, y: -41, cap: VERS_EST - 0.05 },
+  { id: 'zeus', x: 292, z: -122, y: -41, cap: VERS_EST + 0.5 },
   { id: 'rhodes', x: 210, z: -285, y: -44, cap: VERS_OUEST - 0.2 },
 ];
 
@@ -87,6 +87,12 @@ const VOIES = SITES.slice(0, -1).map((_, i) => {
   return [a.x, a.z, bx, bz] as const;
 });
 
+/** Le Mausolée se regarde de côté, presque au ras du sable : le fond se creuse un peu sous cet œil. */
+const CREUX = (() => {
+  const s = SITES[10], c = Math.cos(s.cap), n = Math.sin(s.cap);
+  return [s.x + 43.3 * c + 17 * n, s.z - 43.3 * n + 17 * c];
+})();
+
 /** Hauteur du fond. Même fonction pour le terrain, les plantes et la nage. */
 export const hauteur = (x: number, z: number): number => {
   let ps = 0, pt = 0, libre = 0;
@@ -111,7 +117,8 @@ export const hauteur = (x: number, z: number): number => {
   const haut = -base - 6 - 9 * nappe(x * 0.03 + 5, z * 0.03 + 2, 2);
   const falaise = crete * haut + crete * 5 * (nappe(x * 0.09, z * 0.09, 3) - 0.5);
   const dunes = (nappe(x * 0.022 + 40, z * 0.022 + 7, 3) - 0.5) * 3.2 * (1 - 0.75 * libre) + (nappe(x * 0.11, z * 0.11 + 60, 2) - 0.5) * 0.7;
-  return base + dunes + falaise;
+  const creux = 1.4 * Math.exp(-((x - CREUX[0]) ** 2 + (z - CREUX[1]) ** 2) / 70);
+  return base + dunes + falaise - creux;
 };
 
 const PAS = 2;
