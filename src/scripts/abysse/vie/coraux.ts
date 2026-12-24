@@ -6,7 +6,7 @@ import { adouci } from '../plan';
 import { hasard } from './lieux';
 import { matiere } from './lumiere';
 
-export const PORTEE_CORAUX: Portee = { plein: 34, fin: 78, reste: 0.35 };
+export const PORTEE_CORAUX: Portee = { plein: 20, fin: 74, reste: 0.26 };
 
 type V = [number, number, number];
 const plus = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -44,7 +44,9 @@ class Forme {
     for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) {
       const e = 1e-3, u = i / nu, w = j / nv, p = f(u, w);
       const du = plus(f(u + e, w), f(u - e, w), -1), dv = plus(f(u, Math.min(1, w + e)), f(u, Math.max(0, w - e)), -1);
-      this.pt(p, unite(croix(du, dv)), v(u, w));
+      // Au pôle, la surface se referme sur un point : la normale y est l'axe.
+      const n = croix(du, dv);
+      this.pt(p, Math.hypot(...n) < 1e-9 ? [0, 1, 0] : unite(n), v(u, w));
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = o + j * nu + i, b = o + j * nu + ((i + 1) % nu);
@@ -118,9 +120,9 @@ const table = (nu: number, nv: number) => {
   F.nappe(nu, nv, (u, w) => {
     const a = -u * Math.PI * 2, R = bord(a);
     let q: number, y: number;
-    if (w < 0.55) { const t = w / 0.55; q = 0.1 + 0.9 * t ** 2.2; y = 0.05 + 0.4 * Math.min(1, t * 1.25) ** 0.7 + 0.05 * t; } else { const t = (w - 0.55) / 0.45; q = 1 - t; y = 0.52 - 0.05 * t + 0.03 * Math.sin(a * 5 + q * 9) * q; }
+    if (w <= 0.5) { const t = w / 0.5; q = 0.1 + 0.9 * t ** 2.2; y = 0.05 + 0.36 * Math.min(1, t * 1.25) ** 0.7 + 0.05 * t; } else { const t = (w - 0.5) / 0.5; q = 1 - t; y = 0.52 - 0.05 * t + 0.03 * Math.sin(a * 5 + q * 9) * q; }
     return [Math.cos(a) * q * R, y, Math.sin(a) * q * R];
-  }, (_u, w) => (w < 0.55 ? [0.2 + 0.4 * w, 0, 0, 0] : [1, w < 0.72 ? 1 : 0.35, 0, 1]));
+  }, (_u, w) => (w < 0.49 ? [0.35 + 0.8 * w, 0.2 * w, 0, 0] : [1, w < 0.72 ? 1 : 0.35, 0, 1]));
   return F.geo();
 };
 
@@ -139,17 +141,17 @@ const boule = (nu: number, nv: number, plat: number, bosse: number, graine: numb
 const vase = (F: Forme, nu: number, nv: number, c: V, r: number, h: number, pente: V, cotes: number, galbe: number, relief: number) => {
   F.nappe(nu, nv, (u, w) => {
     const a = -u * Math.PI * 2, dedans = w > 0.7, t = dedans ? 1 - ((w - 0.7) / 0.3) * 0.75 : w / 0.7;
-    const cote = 1 + relief * Math.cos(a * cotes + 3 * Math.sin(t * 2.4)) * (dedans ? 0.3 : 1);
-    const R = r * (0.62 + galbe * Math.sin((t * 0.7 + 0.14) * Math.PI)) * cote * (dedans ? 0.7 * (0.5 + 0.5 * t) + 0.02 : 1);
-    return [c[0] + Math.cos(a) * R + pente[0] * t * h, c[1] + t * h * (1 + 0.05 * Math.sin(a * 2 + c[0] * 9)), c[2] + Math.sin(a) * R + pente[2] * t * h];
+    const cote = 1 + relief * (Math.cos(a * cotes + 1.6 * Math.sin(t * 2.4) + 2 * Math.sin(a * 3)) + 0.5 * Math.sin(a * 5 + t * 4)) * (dedans ? 0.3 : 1);
+    const R = r * (0.56 + galbe * Math.sin((t * 0.62 + 0.08) * Math.PI)) * cote * (dedans ? 0.7 * (0.5 + 0.5 * t) + 0.02 : 1);
+    return [c[0] + Math.cos(a) * R + pente[0] * t * h, c[1] + t * h * (1 + 0.03 * Math.sin(a + c[0] * 30)), c[2] + Math.sin(a) * R + pente[2] * t * h];
   }, (_u, w) => (w > 0.7 ? [1 - 0.9 * ((w - 0.7) / 0.3) ** 0.5, 0.6, 0, 0] : [0.35 + 0.65 * Math.min(1, w * 2.2), w / 0.7, 0, 1]));
 };
-const tonneau = (nu: number, nv: number) => { const F = new Forme(); vase(F, nu, nv, [0, -0.08, 0], 0.42, 1.25, [0.06, 0, 0.03], Math.min(17, nu / 3), 0.36, 0.06); return F.geo(); };
+const tonneau = (nu: number, nv: number) => { const F = new Forme(); vase(F, nu, nv, [0, -0.08, 0], 0.42, 1.25, [0.06, 0, 0.03], Math.min(13, nu / 3), 0.5, 0.06); return F.geo(); };
 const tubes = (nu: number, nv: number) => {
   const F = new Forme(), r = hasard(4);
   for (let k = 0; k < 6; k++) {
     const a = k * 2.399, d = 0.09 + 0.05 * k * 0.6;
-    vase(F, nu, nv, [Math.cos(a) * d, -0.05, Math.sin(a) * d], 0.085 + 0.03 * r(), 0.5 + 0.5 * r(), [Math.cos(a) * 0.22 * r(), 0, Math.sin(a) * 0.22 * r()], 4, 0.3, 0.05);
+    vase(F, nu, nv, [Math.cos(a) * d, -0.05, Math.sin(a) * d], 0.08 + 0.035 * r(), 0.45 + 0.55 * r(), [Math.cos(a) * 0.22 * r(), 0, Math.sin(a) * 0.22 * r()], 3, 0.3, 0.025);
   }
   return F.geo();
 };
@@ -164,7 +166,7 @@ export const maillesCoraux: Record<Genre, () => THREE.BufferGeometry[]> = {
   table: () => [table(30, 12), table(14, 6)],
   cerveau: () => [boule(26, 14, 0.8, 0.045, 4.1), boule(12, 7, 0.8, 0.045, 4.1)],
   tonneau: () => [tonneau(51, 14), tonneau(14, 7)],
-  tubes: () => [tubes(12, 10), tubes(6, 5)],
+  tubes: () => [tubes(12, 10), tubes(5, 4)],
 };
 
 export const matiereCorail = (eau: Uniformes, genre: Genre) => matiere(eau, /* glsl */ `

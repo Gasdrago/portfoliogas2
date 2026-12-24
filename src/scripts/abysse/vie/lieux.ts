@@ -1,6 +1,6 @@
 /** Où l'on peut pousser : distances aux merveilles, regard des affiches, relief local. */
 import { MERVEILLES } from '../merveilles';
-import { SITES, adouci, hauteur } from '../plan';
+import { SITES, adouci, hauteur, nappe } from '../plan';
 
 /** Suite pseudo-aléatoire à graine fixe : le monde est le même à chaque visite. */
 export const hasard = (graine: number) => {
@@ -80,21 +80,39 @@ export const situer = (x: number, z: number) => {
   }
 };
 
-/** Relief d'une cellule, échantillonné tous les 2 m, puis interpolé. */
-const N = 16;
+/** Où sont les forêts de varech : 0 clairière, 1 cœur de forêt. */
+export const bois = (x: number, z: number) => adouci(0.45, 0.58, nappe(x * 0.021 + 70, z * 0.021 + 20, 3));
+
+/** Autour d'un lieu, l'angle le plus dégagé près de celui qu'on souhaite : ni forêt, ni falaise. */
+export const degage = (l: Lieu, angle: number, loin: number, rayon: number) => {
+  let mieux = angle, m = Infinity;
+  for (let k = 0; k < 7; k++) {
+    const a = angle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.28, x = l.x + Math.sin(l.cap + a) * loin, z = l.z + Math.cos(l.cap + a) * loin;
+    let c = 0.05 * k;
+    for (let q = 0; q < 5; q++) {
+      const px = x + (q ? Math.cos(q * 1.571) * rayon : 0), pz = z + (q ? Math.sin(q * 1.571) * rayon : 0);
+      c += bois(px, pz) * 0.5 + Math.max(0, hauteur(px, pz) - l.y - 3) * 0.12;
+    }
+    if (c < m) { m = c; mieux = a; }
+  }
+  return mieux;
+};
+
+/** Relief d'une cellule, échantillonné tous les 3 m, puis interpolé. */
+const N = 11, PAS = 3;
 const h = new Float32Array(N * N);
 let rx = 0, rz = 0;
 export const relever = (x0: number, z0: number) => {
-  rx = x0 - 2; rz = z0 - 2;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i] = hauteur(rx + i * 2, rz + j * 2);
+  rx = x0 - PAS; rz = z0 - PAS;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i] = hauteur(rx + i * PAS, rz + j * PAS);
 };
 /** Hauteur et normale du sol au point donné ; à lire dans `sol`. */
 export const sol = { y: 0, nx: 0, ny: 1, nz: 0 };
 export const poser = (x: number, z: number) => {
-  const u = Math.min(N - 1.001, Math.max(0, (x - rx) / 2)), v = Math.min(N - 1.001, Math.max(0, (z - rz) / 2));
+  const u = Math.min(N - 1.001, Math.max(0, (x - rx) / PAS)), v = Math.min(N - 1.001, Math.max(0, (z - rz) / PAS));
   const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = j * N + i;
   const a = h[k], b = h[k + 1], c = h[k + N], d = h[k + N + 1];
   sol.y = a + (b - a) * f + (c - a) * g + (a - b - c + d) * f * g;
-  const gx = ((b - a) * (1 - g) + (d - c) * g) / 2, gz = ((c - a) * (1 - f) + (d - b) * f) / 2, l = Math.hypot(gx, 1, gz);
+  const gx = ((b - a) * (1 - g) + (d - c) * g) / PAS, gz = ((c - a) * (1 - f) + (d - b) * f) / PAS, l = Math.hypot(gx, 1, gz);
   sol.nx = -gx / l; sol.ny = 1 / l; sol.nz = -gz / l;
 };

@@ -2,15 +2,19 @@
 import * as THREE from 'three';
 import type { Monde } from '../monde';
 import { MONDE, adouci, nappe } from '../plan';
+import { PORTEE_BULLES, PORTEE_MEDUSES, mailleBulles, maillesMeduses, matiereBulles, matiereMeduses } from './courants';
+import { PORTEE_ANCRES, matiereAncres, poisson } from './poissons';
 import { Champ, F, type Lot } from './champ';
 import { GENRES, PORTEE_CORAUX, maillesCoraux, matiereCorail, type Genre } from './coraux';
 import { PORTEE_ALGUES, PORTEE_HERBES, maillesAlgues, maillesHerbes, matiereAlgues, matiereHerbes } from './herbes';
-import { hasard, ici, poser, relever, situer, sol } from './lieux';
+import { bois as foret, hasard, ici, poser, relever, situer, sol } from './lieux';
 import { PORTEE_VARECH, maillesVarech, matiereVarech } from './varech';
 
 /** Côté d'une cellule, et rayon semé autour de la caméra. */
 const COTE = 24;
 const RAYON = 122;
+/** À l'arrivée, on sème ce rayon d'un coup ; la suite pousse au fil des images. */
+export const DEPART = 92;
 const NX = Math.ceil((MONDE.x1 - MONDE.x0) / COTE), NZ = Math.ceil((MONDE.z1 - MONDE.z0) / COTE);
 const OMBRE = 1;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -47,18 +51,28 @@ export class Flore {
   private vise = new THREE.Vector3(1e9, 0, 0);
   private avant = new THREE.Vector3();
   private ombres: THREE.InstancedMesh;
-  private q: number;
+  /** Rang des champs qui suivent les coraux. */
+  private fin: number;
+  private dv: number;
   /** Temps passé à semer, en millisecondes. */
   duree = 0;
+  semees = 0;
 
   constructor(monde: Monde) {
-    const { scene, eau } = monde, q = this.q = monde.qualite.vie;
-    const m = (n: number) => Math.ceil(n * q);
-    this.champs.push(new Champ(scene, maillesVarech(), [13, 40], matiereVarech(eau), PORTEE_VARECH, [m(80), m(520), m(1500)], 0.25, 1));
-    this.champs.push(new Champ(scene, maillesHerbes(), [11], matiereHerbes(eau), PORTEE_HERBES, [m(900), m(3200)], 0.5, 1));
-    this.champs.push(new Champ(scene, maillesAlgues(), [9], matiereAlgues(eau), PORTEE_ALGUES, [m(230), m(1300)], 0.6, 1));
-    const nb: Record<Genre, [number, number]> = { roche: [60, 260], gorgone: [30, 200], branchu: [50, 260], table: [40, 160], cerveau: [40, 160], tonneau: [24, 120], tubes: [40, 160] };
-    for (const g of GENRES) this.champs.push(new Champ(scene, maillesCoraux[g](), [g === 'roche' || g === 'cerveau' ? 14 : 11], matiereCorail(eau, g), PORTEE_CORAUX, nb[g].map(m), 1, 1));
+    const { scene, eau } = monde, q = monde.qualite.vie;
+    const m = (n: number) => Math.ceil(n * q), basse = monde.qualite.nom === 'basse';
+    // Sur téléphone, moins de plants et des détails qui tombent plus tôt.
+    const js = basse ? [6, 20] : [11, 33], k = basse ? 0.7 : 1, dv = basse ? 0.5 : q ** 0.5, dc = basse ? 0.42 : q ** 0.5;
+    this.dv = dv;
+    this.champs.push(new Champ(scene, maillesVarech(), js, matiereVarech(eau, js), PORTEE_VARECH, basse ? [3, 44, 195] : [m(46), m(360), m(1150)], 0.25, 1, dv));
+    this.champs.push(new Champ(scene, maillesHerbes(), [10 * k], matiereHerbes(eau), PORTEE_HERBES, [m(700), m(3200)], 0.5, 1, basse ? 0.38 : q ** 0.6));
+    this.champs.push(new Champ(scene, maillesAlgues(), [6.5 * k], matiereAlgues(eau), PORTEE_ALGUES, [basse ? 8 : m(66), m(620)], 0.6, 1, basse ? 0.38 : q ** 0.6));
+    const nb: Record<Genre, [number, number]> = { roche: [30, 260], gorgone: [16, 120], branchu: [30, 200], table: [24, 140], cerveau: [30, 140], tonneau: [10, 80], tubes: [16, 120] };
+    for (const g of GENRES) this.champs.push(new Champ(scene, maillesCoraux[g](), [9 * k], matiereCorail(eau, g), PORTEE_CORAUX, nb[g].map((n, i) => m(basse && !i ? n / 4 : n)), 1, 1, dc));
+    this.fin = this.champs.length;
+    this.champs.push(new Champ(scene, [poisson(8, 6, 1.35), poisson(3, 4, 1.35)], [6 * k], matiereAncres(eau), PORTEE_ANCRES, [m(90), m(420)], 1, 1, dc));
+    this.champs.push(new Champ(scene, maillesMeduses(), [14 * k], matiereMeduses(eau), PORTEE_MEDUSES, [m(14) + 4, m(40)], 5, 1));
+    this.champs.push(new Champ(scene, [mailleBulles(46)], [], matiereBulles(eau), PORTEE_BULLES, [m(12) + 2], 14, 28));
     this.champs.forEach(() => this.semis.push(new Semis()));
     this.ombres = ombresVarech(m(1500));
     scene.add(this.ombres);
@@ -70,6 +84,8 @@ export class Flore {
     this.varech(x0, z0, r);
     this.herbes(x0, z0, r);
     this.colonies(x0, z0, r);
+    this.flottants(x0, z0, r);
+    this.semees++;
     return { x: x0 + COTE / 2, z: z0 + COTE / 2, d: 0, lots: this.semis.map((s) => s.lot()) };
   }
 
@@ -105,7 +121,7 @@ export class Flore {
     for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
       const x = x0 + i * q, z = z0 + j * q, k = j * M + i;
       situer(x, z);
-      const pre = adouci(0.53, 0.63, nappe(x * 0.034 + 11, z * 0.034 + 52, 3)), bois = adouci(0.44, 0.58, nappe(x * 0.021 + 70, z * 0.021 + 20, 3));
+      const pre = adouci(0.53, 0.63, nappe(x * 0.034 + 11, z * 0.034 + 52, 3)), bois = foret(x, z);
       const bord = adouci(-4, 9, ici.bord);
       MASQUE[k * 3] = ici.axe ? 0 : pre * mix(0.12, 1, bord);
       MASQUE[k * 3 + 1] = ici.axe || ici.champ ? 0 : bois * bord * 0.75;
@@ -115,12 +131,21 @@ export class Flore {
       const x = x0 + ((k % N) + r()) * p, z = z0 + (Math.floor(k / N) + r()) * p, a = r(), b = r(), c = r();
       const u = Math.min(M - 1.01, (x - x0) / q), v = Math.min(M - 1.01, (z - z0) / q), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
       const lire = (o: number) => { const t = (j * M + i) * 3 + o; return (MASQUE[t] * (1 - f) + MASQUE[t + 3] * f) * (1 - g) + (MASQUE[t + M * 3] * (1 - f) + MASQUE[t + M * 3 + 3] * f) * g; };
-      const pre = lire(0), bois = lire(1), semis = lire(2);
-      if (a > Math.max(pre, bois) + semis) continue;
+      // Des touffes serrées et du sable nu entre elles, plutôt qu'un semis régulier.
+      const pre = lire(0), bois = lire(1), semis = lire(2), m = Math.max(pre, bois) + semis;
+      if (a > m) continue;
+      const tas = nappe(x * 0.31 + 5, z * 0.31 + 90, 2);
+      if (a > m * adouci(0.4 - 0.2 * pre, 0.62 - 0.16 * pre, tas) * 1.25) continue;
       poser(x, z);
       // Sous le varech, les algues plumeuses ; ailleurs la prairie, plus haute en son milieu.
       const tt = nappe(x * 0.35 + 31, z * 0.35 + 8, 2) + (b - 0.5) * 0.12, teinte = tt < 0.5 ? 0 : tt < 0.6 ? 1 : 2;
-      if (bois > pre) { if (c < 0.62) A.plus(x, sol.y - 0.03, z, r() * 6.283, 0.4 + 0.75 * c, r(), teinte, r(), sol.nx, sol.ny, sol.nz); } else if (sol.ny > 0.86) {
+      if (bois > pre) { // En bouquets : un grand pied, deux ou trois petits contre lui.
+        if (c < 0.42) for (let e = 0; e < 4; e++) {
+          const an = r() * 6.283, d = e ? 0.16 + 0.3 * r() : 0, px = x + Math.cos(an) * d, pz = z + Math.sin(an) * d;
+          poser(px, pz);
+          A.plus(px, sol.y - 0.03, pz, r() * 6.283, (e ? 0.45 + 0.4 * r() : 0.85 + 0.5 * r()), r(), teinte, r(), sol.nx, sol.ny, sol.nz);
+        }
+      } else if (sol.ny > 0.86) {
         S.plus(x, sol.y - 0.04, z, r() * 6.283, 0.55 + 0.5 * c + 0.55 * pre, r(), 0, r(), sol.nx, sol.ny, sol.nz);
         if (b > 0.985) A.plus(x, sol.y - 0.03, z, r() * 6.283, 0.4 + 0.4 * c, r(), 1, r(), sol.nx, sol.ny, sol.nz);
       }
@@ -132,14 +157,14 @@ export class Flore {
     const met = (g: Genre, x: number, z: number, t: number, coul: number, haut = 0, droit = 0.5) => {
       poser(x, z);
       const k = 1 - droit;
-      this.semis[3 + GENRES.indexOf(g)].plus(x, sol.y + haut, z, r() * 6.283, t, r() * 0.98, coul, r(), sol.nx * k, sol.ny * k + droit, sol.nz * k);
+      this.semis[3 + GENRES.indexOf(g)].plus(x, sol.y + haut, z, r() * 6.283, t, g === 'roche' ? r() * 0.3 : r() * 0.98, coul, r(), sol.nx * k, sol.ny * k + droit, sol.nz * k);
     };
-    for (let q = 0; q < 7; q++) {
+    for (let q = 0; q < 9; q++) {
       const x = x0 + r() * COTE, z = z0 + r() * COTE, t = r(), force = r();
       situer(x, z);
       poser(x, z);
       const pente = 1 - sol.ny, pied = ici.bord > -9 && ici.bord < 12;
-      const chance = pied ? 0.42 : 0.14 + adouci(0.08, 0.3, pente) * 0.5 + 0.3 * adouci(0.5, 0.65, nappe(x * 0.04 + 5, z * 0.04 + 77, 2));
+      const chance = pied ? 0.42 : 0.11 + adouci(0.08, 0.3, pente) * 0.75 + 0.3 * adouci(0.5, 0.65, nappe(x * 0.04 + 5, z * 0.04 + 77, 2));
       if (t > chance || ici.axe) continue;
       const dedans = ici.bord < 1, bas = ici.champ || dedans, nu = pente > 0.16;
       const ech = (bas ? 0.55 : 0.85 + 0.75 * force) * (nu ? 0.9 : 1);
@@ -151,11 +176,17 @@ export class Flore {
         const n = 1 + Math.floor(r() * 3);
         for (let k = 0; k < n; k++) { const a = r() * 6.283; met('roche', x + Math.cos(a) * R * 1.2, z + Math.sin(a) * R * 1.2, R * (0.25 + 0.35 * r()), 0, -R * 0.08, 0.2); }
       }
+      if (!dedans && force > 0.35) {
+        // Un nuage de petits poissons orangés au-dessus de la colonie.
+        const na = 6 + Math.floor(16 * r()), P = this.semis[this.fin];
+        poser(x, z);
+        for (let k = 0; k < na; k++) { const a = r() * 6.283, d = R * 1.6 * Math.sqrt(r()); P.plus(x + Math.cos(a) * d, sol.y + R * 0.6 + 0.35 + 1.3 * r() * ech, z + Math.sin(a) * d, r() * 6.283, 0.1 + 0.08 * r(), r(), 2, r(), 0, 1, 0); }
+      }
       const n = Math.floor((bas ? 6 : 9) + 6 * force);
       for (let k = 0; k < n; k++) {
-        const d = R * (nu ? 1.9 : 1.35) * Math.sqrt((k + 0.4) / n), a = k * 2.399 + r() * 0.8, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = Math.max(-0.05, dome(d)), g = r();
-        if (!bas && k < 2 && g < 0.75) met('gorgone', px, pz, ech * (1.15 + 0.9 * r()), coul(), h - 0.08, 0.75);
-        else if (!bas && k === 2 && g < 0.45) met('tonneau', px, pz, ech * (0.8 + 0.6 * r()), 5 + (r() < 0.4 ? -4 : 0), h - 0.1, 0.8);
+        const d = R * (nu ? 1.3 : 1.35) * Math.sqrt((k + 0.4) / n), a = k * 2.399 + r() * 0.8, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = Math.max(-0.05, dome(d)), g = r();
+        if (nu ? g < 0.45 : !bas && k < 2 && g < 0.75) met('gorgone', px, pz, ech * (1.15 + 0.9 * r()), coul(), h - 0.08, 0.75);
+        else if (!bas && !nu && k === 2 && g < 0.45) met('tonneau', px, pz, ech * (0.8 + 0.6 * r()), 5 + (r() < 0.4 ? -4 : 0), h - 0.1, 0.8);
         else if (g < 0.36) met('branchu', px, pz, ech * (0.55 + 0.5 * r()), coul(), h - 0.04);
         else if (g < 0.52) met('table', px, pz, ech * (0.55 + 0.6 * r()), coul(), h - 0.05);
         else if (g < 0.74) met('cerveau', px, pz, ech * (0.2 + 0.28 * r()), coul(), h - 0.03, 0.3);
@@ -165,13 +196,28 @@ export class Flore {
     }
   }
 
+  private flottants(x0: number, z0: number, r: () => number) {
+    const M = this.semis[this.fin + 1], B = this.semis[this.fin + 2];
+    const x = x0 + r() * COTE, z = z0 + r() * COTE, a = r(), b = r();
+    situer(x, z);
+    poser(x, z);
+    const fond = sol.y;
+    // Méduses en petits groupes, en pleine eau ; plus nombreuses vers les grands fonds.
+    if (a < 0.1 + 0.35 * adouci(-30, -42, fond) && ici.bord > 8 && !ici.champ && foret(x, z) < 0.2) {
+      const n = 2 + Math.floor(b * 4);
+      for (let k = 0; k < n; k++) M.plus(x + (r() - 0.5) * 11, Math.min(-6, fond + 9 + r() * 9), z + (r() - 0.5) * 11, 0, 0.22 + 0.3 * r() ** 2, r(), r(), r(), 0, 1, 0);
+    }
+    // Suintements : une colonne de bulles par-ci par-là.
+    if (r() < 0.11 && ici.bord > -6 && !ici.champ && foret(x, z) < 0.5) { poser(x, z); B.plus(x, sol.y, z, 0, 0.8 + 0.5 * b, 0, 0, r(), 0, 1, 0); }
+  }
+
   /** Sème les cellules qui manquent autour d'un point : les plus proches d'abord, `max` au plus. */
-  semerAutour(c: THREE.Vector3, max = Infinity) {
+  semerAutour(c: THREE.Vector3, max = Infinity, rayon = RAYON) {
     const i0 = Math.floor((c.x - RAYON - MONDE.x0) / COTE), i1 = Math.floor((c.x + RAYON - MONDE.x0) / COTE);
     const j0 = Math.floor((c.z - RAYON - MONDE.z0) / COTE), j1 = Math.floor((c.z + RAYON - MONDE.z0) / COTE);
     let fait = false;
     while (max-- > 0) {
-      let mieux = -1, dm = RAYON;
+      let mieux = -1, dm = rayon;
       for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) {
         if (this.cellules[j * NX + i]) continue;
         const d = Math.hypot(MONDE.x0 + (i + 0.5) * COTE - c.x, MONDE.z0 + (j + 0.5) * COTE - c.z);
@@ -190,7 +236,7 @@ export class Flore {
     const c = cam.position;
     // Un saut (menu, arrivée) sème tout de suite ; à la nage, une cellule par image suffit.
     const bond = c.distanceToSquared(this.vu) > 900;
-    const neuf = this.semerAutour(c, bond ? Infinity : 1);
+    const neuf = this.semerAutour(c, bond ? Infinity : 1, bond ? DEPART : RAYON);
     if (!neuf && !bond && c.distanceToSquared(this.vu) < 0.36 && Math.abs(cam.quaternion.dot(this.vuQ)) > 0.99985 && cam.fov === this.vuFov) return;
     this.vu.copy(c); this.vuQ.copy(cam.quaternion); this.vuFov = cam.fov;
     this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -227,7 +273,7 @@ export class Flore {
       const l = this.vues[q].lots[0];
       for (let i = 0, w = 0; i < l.n && k < max; i++, w += F) {
         const e = l.t, dx = e[w] - x, dz = e[w + 2] - z;
-        if (dx * dx + dz * dz > 8100 || e[w + 5] > 0.75) continue;
+        if (dx * dx + dz * dz > 8100 || e[w + 5] > 0.75 * this.dv) continue;
         const c = Math.cos(e[w + 3]), s = Math.sin(e[w + 3]), m = k++ * 16;
         t.fill(0, m, m + 16);
         t[m] = c; t[m + 2] = -s; t[m + 8] = s; t[m + 10] = c;
@@ -241,6 +287,8 @@ export class Flore {
   }
 
   get comptes() { return this.champs.map((c) => c.total); }
+  /** Triangles réellement envoyés à la dernière image. */
+  get triangles() { return this.champs.reduce((t, c) => t + c.mailles.reduce((u, m, i) => u + (m.geometry.index!.count / 3) * c.total[i], 0), 0); }
 }
 
 /** Une tige pour le soleil : une trentaine de lames éparses le long d'un mètre étalon. */
