@@ -99,9 +99,9 @@ export class Obstacles {
     }
     const bas = fondDe(p.x, p.z) + 1.1;
     if (p.y < bas) { p.y = bas; touche = true; }
-    p.y = Math.min(p.y, -0.9);
-    p.x = THREE.MathUtils.clamp(p.x, MONDE.x0 + 22, MONDE.x1 - 22);
-    p.z = THREE.MathUtils.clamp(p.z, MONDE.z0 + 22, MONDE.z1 - 22);
+    p.y = Math.min(p.y, -0.8);
+    p.x = THREE.MathUtils.clamp(p.x, MONDE.x0 + 12, MONDE.x1 - 12);
+    p.z = THREE.MathUtils.clamp(p.z, MONDE.z0 + 12, MONDE.z1 - 12);
     return touche;
   }
 }

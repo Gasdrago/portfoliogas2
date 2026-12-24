@@ -1,4 +1,9 @@
-/** La visite : assemble le monde, la nage, le son, et prévient la page de ce qui se passe. */
+/**
+ * L'idée d'un fond marin où l'on nage dans le navigateur doit beaucoup à Abyssal Garden, de Noniv
+ * (github.com/Noniv/abyssal-garden). Le moteur, les modèles et les sons d'ici sont écrits pour ce site.
+ *
+ * La visite : assemble le monde, la nage, le son, et prévient la page de ce qui se passe.
+ */
 import * as THREE from 'three';
 import { MERVEILLES } from './merveilles';
 import { Monde } from './monde';

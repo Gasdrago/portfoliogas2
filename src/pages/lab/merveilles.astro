@@ -526,10 +526,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 
       .carte.la { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
       .carte__image { width: 9.5rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-      .carte__texte { display: grid; grid-template-columns: auto auto; align-content: space-between; justify-content: start; column-gap: 0.6rem; padding: 0.7rem 1.2rem 0.75rem 1rem; line-height: 1.2; }
-      .carte__nom { font-weight: 600; }
-      .carte__lieu { color: #b9cdd4; }
-      .carte__action { grid-column: 1 / -1; justify-self: start; font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+      .carte__texte { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; align-items: baseline; gap: 0.35rem 0.9rem; padding: 0.7rem 1.3rem 0.75rem 1rem; line-height: 1.2; }
+      .carte__nom { grid-column: 1 / -1; font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+      .carte__lieu { color: #b9cdd4; font-size: var(--step--1); }
+      .carte__action { font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
       .carte:hover .carte__action { text-decoration-thickness: 2px; }
 
       /* L'affiche est là : tout s'écarte, sauf le retour. */
