@@ -166,7 +166,7 @@ import commun
 PAS_AO = 40
 
 
-def _occlusion_ronde(objs, rayons=40, portee=9., sol=True):
+def _occlusion_ronde(objs, rayons=40, portee=9., sol=True, cibles=None):
     """Occlusion mesurée un peu à l'intérieur des faces : un sommet posé sous une moulure assombrissait tout son mur.
     Arrondie au 1/40 : la différence ne se voit pas, le fichier y gagne un dixième."""
     V, F, base = [], [], 0
@@ -180,6 +180,8 @@ def _occlusion_ronde(objs, rayons=40, portee=9., sol=True):
     for i in range(rayons):
         r = ((i + .5) / rayons) ** .5; t = math.tau * i / g; D.append(Vector((r * math.cos(t), r * math.sin(t), (1 - r * r) ** .5)))
     for o, W in zip(objs, V):
+        if cibles is not None and o not in cibles:
+            continue
         me = o.data; N = o.matrix_world.to_3x3().inverted().transposed(); n_ = len(me.vertices); C = np.zeros((n_, 3)); k = np.zeros(n_)
         for p in me.polygons:
             c = W[list(p.vertices)].mean(0)
