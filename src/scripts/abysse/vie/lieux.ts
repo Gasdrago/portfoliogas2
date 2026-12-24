@@ -4,7 +4,7 @@ import { large } from '../grotte';
 import { MERVEILLES } from '../merveilles';
 import { Parcours, SEUIL } from '../parcours';
 import { MONDE, SITES, adouci, fondDe, nappe } from '../plan';
-import { passages } from '../rochers';
+import { arches as dressees } from '../rochers';
 
 /** Suite pseudo-aléatoire à graine fixe : le monde est le même à chaque visite. */
 export const hasard = (graine: number) => {
@@ -39,6 +39,8 @@ export interface Lieu {
   dx: number; dz: number; d: number; t: number;
   /** Tangente du demi-champ de l'affiche, sept degrés de marge compris. */
   m: number;
+  /** Hauteur de l'œil, pente du regard, tangente du demi-champ vertical. */
+  oy: number; pente: number; v: number;
 }
 
 export const LIEUX: Lieu[] = SITES.map((s) => {
@@ -48,7 +50,7 @@ export const LIEUX: Lieu[] = SITES.map((s) => {
   const c = Math.cos(s.cap), n = Math.sin(s.cap);
   const ox = s.x + lx * c + lz * n, oz = s.z - lx * n + lz * c;
   const vx = s.x + rx * c + rz * n - ox, vz = s.z - rx * n + rz * c - oz, d = Math.hypot(vx, vz);
-  return { id: s.id, x: s.x, z: s.z, y: s.fond ?? s.y, cap: s.cap, e: m?.emprise ?? 30, tour: s.id === 'petra' ? 92 : m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180) };
+  return { id: s.id, x: s.x, z: s.z, y: s.fond ?? s.y, cap: s.cap, e: m?.emprise ?? 30, tour: s.id === 'petra' ? 92 : m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180), oy: s.y + (m?.oeil[1] ?? 3), pente: ((m?.regard[1] ?? 10) - (m?.oeil[1] ?? 3)) / d, v: Math.tan(((m?.champ ?? 48) * Math.PI) / 360) * 0.5625 };
 });
 
 export const proche = (x: number, z: number): Lieu => {
@@ -63,10 +65,13 @@ export const proche = (x: number, z: number): Lieu => {
 /** Distance au courant, au sol, sur une grille de 2 m ; au-delà de 14 m, on ne compte plus. */
 const G = 2, LARGE = 14, LX = Math.ceil((MONDE.x1 - MONDE.x0) / G) + 2, LZ = Math.ceil((MONDE.z1 - MONDE.z0) / G) + 2;
 let voie: Float32Array | undefined;
+let courant: Parcours | undefined;
+/** Le courant lui-même, calculé une fois pour toute la vie du monde. */
+export const ligne = () => (courant ??= new Parcours(MERVEILLES));
 const tracer = () => {
-  const g = new Float32Array(LX * LZ).fill(LARGE), ligne = new Parcours(MERVEILLES), p = new THREE.Vector3(), d = new THREE.Vector3(), n = LARGE / G;
-  for (let s = 0; s <= ligne.longueur; s += 2) {
-    ligne.lire(s, p, d);
+  const g = new Float32Array(LX * LZ).fill(LARGE), l = ligne(), p = new THREE.Vector3(), d = new THREE.Vector3(), n = LARGE / G;
+  for (let s = 0; s <= l.longueur; s += 2) {
+    l.lire(s, p, d);
     const u = (p.x - MONDE.x0) / G, v = (p.z - MONDE.z0) / G;
     for (let j = Math.max(0, Math.ceil(v - n)); j <= Math.min(LZ - 1, v + n); j++) for (let i = Math.max(0, Math.ceil(u - n)); i <= Math.min(LX - 1, u + n); i++) {
       const e = Math.hypot(i - u, j - v) * G;
@@ -75,6 +80,25 @@ const tracer = () => {
   }
   return g;
 };
+/** Ce que l'on voit en arrivant : du seuil de chaque approche à l'œil, un éventail où rien de haut ne pousse. */
+let vue: Uint8Array | undefined;
+const ouvrir = () => {
+  const g = new Uint8Array(LX * LZ), l = ligne(), p = new THREE.Vector3(), d = new THREE.Vector3(), R = 36;
+  for (const o of l.oeils) for (let s = Math.max(0, o - 64); s <= o; s += 3) {
+    l.lire(s, p, d);
+    const n = Math.hypot(d.x, d.z) || 1, ux = d.x / n, uz = d.z / n, u = (p.x - MONDE.x0) / G, v = (p.z - MONDE.z0) / G;
+    for (let j = Math.max(0, Math.ceil(v - R / G)); j <= Math.min(LZ - 1, v + R / G); j++) for (let i = Math.max(0, Math.ceil(u - R / G)); i <= Math.min(LX - 1, u + R / G); i++) {
+      const x = (i - u) * G, z = (j - v) * G, f = x * ux + z * uz;
+      if (f > -4 && f < R && Math.abs(x * uz - z * ux) < 4.5 + 0.52 * Math.max(0, f)) g[j * LX + i] = 1;
+    }
+  }
+  return g;
+};
+export const enVue = (x: number, z: number) => {
+  vue ??= ouvrir();
+  const i = Math.round((x - MONDE.x0) / G), j = Math.round((z - MONDE.z0) / G);
+  return i >= 0 && j >= 0 && i < LX && j < LZ && vue[j * LX + i] === 1;
+};
 export const auCourant = (x: number, z: number) => {
   voie ??= tracer();
   const u = Math.min(LX - 1.001, Math.max(0, (x - MONDE.x0) / G)), v = Math.min(LZ - 1.001, Math.max(0, (z - MONDE.z0) / G));
@@ -82,11 +106,9 @@ export const auCourant = (x: number, z: number) => {
   return (voie[k] * (1 - f) + voie[k + 1] * f) * (1 - g) + (voie[k + LX] * (1 - f) + voie[k + LX + 1] * f) * g;
 };
 
-/** Les passages où `rochers.ts` dresse une arche : même liste que là-bas. */
-const ARCHES = [1, 2, 4, 8, 10];
 let arches: { x: number; z: number }[] | undefined;
 /** Au pied d'une arche : une tige la traverserait. */
-export const sousArche = (x: number, z: number) => (arches ??= passages().filter((p) => ARCHES.includes(p.i))).some((p) => Math.hypot(p.x - x, p.z - z) < 20);
+export const sousArche = (x: number, z: number) => (arches ??= dressees()).some((p) => Math.hypot(p.x - x, p.z - z) < 20);
 
 /** Résultat de `situer`, réutilisé d'un appel à l'autre. */
 export const ici = {
@@ -100,20 +122,24 @@ export const ici = {
   axe: false,
   /** 0 à 1 : juste hors du champ d'une affiche, là où un bouquet encadre la vue. */
   cadre: 0,
+  /** 0 à 1 : au sol, dans les coins bas d'une affiche. */
+  parterre: 0,
+  /** La merveille la plus proche. */
+  chez: LIEUX[0],
 };
 /** Les tiges penchent : les distances demandées au varech sont prises avec cette marge. */
 const PENCHE = 1.6;
 export const situer = (x: number, z: number) => {
-  ici.bord = ici.loin = 1e9; ici.champ = false; ici.axe = false; ici.cadre = 0;
+  ici.bord = ici.loin = 1e9; ici.champ = false; ici.axe = false; ici.cadre = 0; ici.parterre = 0; ici.chez = LIEUX[0];
   // L'île de Pétra a son propre jardin, planté sur sa roche (jardin.ts).
   const ile = large(x, z);
   if (ile < 0.5) ici.axe = true;
   if (ile < 2) ici.champ = true;
   for (const l of LIEUX) {
     const d = Math.hypot(x - l.x, z - l.z);
+    if (d < ici.loin) { ici.loin = d; ici.chez = l; }
     if (d > 150) continue;
     ici.bord = Math.min(ici.bord, d - l.e);
-    ici.loin = Math.min(ici.loin, d);
     const vx = x - l.ox, vz = z - l.oz, r = Math.hypot(vx, vz);
     const f = vx * l.dx + vz * l.dz, c = Math.abs(vx * l.dz - vz * l.dx);
     if (r < 5.5) ici.axe = true;
@@ -126,6 +152,8 @@ export const situer = (x: number, z: number) => {
     if (f < -1) continue;
     const m = c - f * l.m;
     if (f < l.d + l.e + 12) {
+      const q = c / Math.max(1, f * l.m);
+      ici.parterre = Math.max(ici.parterre, adouci(9, 15, f) * (1 - adouci(l.d - l.e - 2, l.d - l.e + 8, f)) * adouci(0.4, 0.58, q) * (1 - adouci(1.05, 1.3, q)));
       if (m < PENCHE) ici.champ = true;
       else ici.cadre = Math.max(ici.cadre, (1 - adouci(4, 11, m)) * adouci(9, 14, f));
     }

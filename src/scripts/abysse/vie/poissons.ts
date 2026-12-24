@@ -1,12 +1,13 @@
 /** Bancs de poissons : chaque poisson suit sa trajectoire, calculée entièrement dans le shader. */
 import * as THREE from 'three';
 import type { Monde } from '../monde';
-import { SITES } from '../plan';
+import { SITES, fondDe } from '../plan';
 import type { Portee } from './champ';
 import { Corps, courbe } from './corps';
 import { versMonde } from '../grotte';
 import { LIEUX, degage, hasard } from './lieux';
 import { matiere } from './lumiere';
+import { devantOeil, hauteurVue, milieu } from './milieux';
 import type { Uniformes } from '../matieres';
 
 /** Un mètre de long, nez vers +z. aV : 0 corps ou 1 nageoire, hauteur (-1 ventre, 1 dos), le long (0 nez, 1 queue). */
@@ -37,12 +38,15 @@ export const PORTEE_ANCRES: Portee = { plein: 16, fin: 44, reste: 0.3 };
 const NAGE = /* glsl */ `
 in vec4 aV;
 centroid out vec4 vV; flat out vec2 vI;
+/* Silhouette selon le genre : poisson-ange haut et plat, barracuda en flèche. */
+vec2 silhouette(float g){ return g < 2.5 ? vec2(1.) : g < 3.5 ? vec2(.72, 1.75) : g < 5.5 ? vec2(1.) : vec2(.62, .55); }
+float genre = 0.;
 /* Pose le poisson : la vague part de la tête et grandit vers la queue. */
 void nager(vec3 ici, vec3 ap, float E, float rythme, float roulis, float ph){
   vec3 av = normalize(ap - ici + vec3(1e-4)); av.y *= .7; av = normalize(av);
   vec3 co = normalize(cross(vec3(0., 1., 0.), av)), ha = cross(av, co);
   float c = cos(roulis), s = sin(roulis); vec3 co2 = co * c + ha * s; ha = ha * c - co * s; co = co2;
-  vec3 p = position, n = normal; float k = aV.z;
+  vec3 p = position, n = normal; float k = aV.z; p.xy *= silhouette(genre);
   float o = k * 5.2 - uTemps * rythme + ph * 6.28, am = .012 + .075 * k * k;
   p.x += sin(o) * am; n.z += n.x * (cos(o) * am * 5.2 + sin(o) * .15 * k) ;
   vP = ici + (co * p.x + ha * p.y + av * p.z) * E;
@@ -57,11 +61,18 @@ void main(){
   vec3 dos, flanc, trait; float miroir = .75;
   if (vI.x < .5) { dos = vec3(.035, .075, .085); flanc = vec3(.20, .25, .26); trait = flanc; }
   else if (vI.x < 1.5) { dos = vec3(.03, .10, .20); flanc = vec3(.16, .23, .29); trait = vec3(.95, .62, .04); }
-  else { dos = vec3(.85, .16, .03); flanc = vec3(.95, .30, .10); trait = vec3(.75, .10, .28); miroir = .12; }
+  else if (vI.x < 2.5) { dos = vec3(.85, .16, .03); flanc = vec3(.95, .30, .10); trait = vec3(.75, .10, .28); miroir = .12; }
+  else if (vI.x < 3.5) { dos = vec3(.88, .50, .02); flanc = vec3(.92, .62, .05); trait = vec3(.012); miroir = .08; }
+  else if (vI.x < 4.5) { dos = vec3(.42, .05, .40); flanc = vec3(.88, .22, .46); trait = vec3(.95, .60, .12); miroir = .16; }
+  else if (vI.x < 5.5) { dos = vec3(.36, .19, .02); flanc = vec3(.80, .50, .10); trait = vec3(.95, .72, .20); miroir = .45; }
+  else { dos = vec3(.045, .065, .070); flanc = vec3(.30, .34, .34); trait = flanc; }
   // Dos sombre, flanc argenté, ventre clair : invisible d'en haut comme d'en bas.
   vec3 alb = mix(flanc, dos, adouci(.25, .62, y)); alb = mix(alb, vec3(.42), adouci(-.45, -.95, y) * .7);
-  alb = mix(alb, trait, adouci(.13, .05, abs(y - .32)) * step(.12, t) * .9);
-  if (vI.x > .5) alb = mix(alb, trait, adouci(.86, .93, t));
+  if (vI.x < 2.5 || vI.x > 3.5) alb = mix(alb, trait, adouci(.13, .05, abs(y - .32)) * step(.12, t) * .9);
+  if (vI.x > .5 && vI.x < 5.5) alb = mix(alb, vI.x > 2.5 && vI.x < 3.5 ? flanc : trait, adouci(.86, .93, t));
+  // Trois bandes noires sur l'ange ; des chevrons sur le dos du barracuda.
+  if (vI.x > 2.5 && vI.x < 3.5 && vV.x < .5) alb = mix(alb, vec3(.010), max(max(adouci(.030, .018, abs(t - .105)), adouci(.050, .036, abs(t - .40))), adouci(.040, .028, abs(t - .72))));
+  if (vI.x > 5.5) alb = mix(alb, dos, adouci(.30, .20, abs(fract(t * 17. - abs(y) * .7) - .5)) * step(-.25, y) * step(.2, t) * .8);
   float ec = sin(t * 150. + y * 9.) * sin(y * 22. - t * 40.) * pres; alb *= 1. + .14 * ec;
   if (vV.x > .5) { alb = mix(vI.x < .5 ? vec3(.16, .19, .19) : trait, alb, .25); miroir *= .15; }
   // Ouïe et œil.
@@ -89,7 +100,7 @@ vec3 lieu(float t){
   vec3 e = p - uCam; float d = length(e); return p + e / d * 1.4 * exp(-d * d * .5);
 }
 void main(){
-  float g = garde(iA.xyz, iB.y); vec3 p = lieu(uTemps);
+  float g = garde(iA.xyz, iB.y); vec3 p = lieu(uTemps); genre = iB.z;
   nager(p, lieu(uTemps + .12), iB.x * g, 11. + 4. * iB.w, 0., iB.w); vI = vec2(iB.z, iB.w);
   vSol = soleilA(vP) * ombreSimple(vP); baigner(vP);
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
@@ -105,14 +116,15 @@ export class Bancs {
   constructor(monde: Monde) {
     const { scene, eau, qualite } = monde;
     LIEUX.forEach((l, i) => {
-      const salle = l.id === 'petra';
-      const D = l.tour + 13, a = l.cap + degage(l, i % 2 ? 1.75 : -1.75, D, 6);
-      // Une boule serrée qui tourne sur elle-même, à côté du monument.
-      const [bx, bz] = salle ? versMonde(-9, 60) : [l.x + Math.sin(a) * D, l.z + Math.cos(a) * D];
-      this.rade(bx, salle ? -6.4 : l.y + 9.5, bz, 0, salle ? 420 : 640, salle ? [2.6, 3.6, 4, 1] : [4.2, 6, 7, 1], 1.7, 0.36);
-      // Un ruban qui file derrière lui.
-      const E = l.tour + 17, b = l.cap + degage(l, Math.PI + (i % 2 ? -0.5 : 0.5), E, 14);
-      this.rade(l.x + Math.sin(b) * E, l.y + 13, l.z + Math.cos(b) * E, 1, 360, [16, 5, 4, 0.42], 2.1, 0.44);
+      // Les écoles du lieu, posées devant l'œil de l'affiche ; celle de Pétra tourne dans le lac.
+      if (l.id === 'petra') { const [x, z] = versMonde(-9, 60); this.rade(x, -6.4, z, 0, 420, [2.6, 3.6, 4, 1], 1.7, 0.36); }
+      for (const e of milieu(l).ecoles) {
+        const [x, z] = devantOeil(l, e.f, e.c * e.f * l.m), h = e.forme[2] * 0.6;
+        this.rade(x, Math.min(-2.5 - h, Math.max(hauteurVue(l, e.f, e.v), fondDe(x, z) + h + 1)), z, e.genre, e.n, e.forme, e.allure, e.taille);
+      }
+      // Un ruban qui file derrière la merveille, un autre à mi-chemin de la suivante.
+      const E = l.tour + 17, b = l.cap + degage(l, Math.PI + (i % 2 ? -0.5 : 0.5), E, 14), g = milieu(l).hotes[0] === 5 ? 5 : 1;
+      this.rade(l.x + Math.sin(b) * E, l.y + 13, l.z + Math.cos(b) * E, g, 360, [16, 5, 4, 0.42], 2.1, 0.44);
       const n = SITES[i + 1];
       // Vers Pétra, il croise devant la gorge.
       if (n) this.rade((l.x + n.x) / 2 + (n.id === 'petra' ? 22 : 0), Math.max((l.y + n.y) / 2 + 11, -20), (l.z + n.z) / 2, i % 2, 420, [11, 6, 5, 0.55], 1.9, 0.38);
@@ -127,7 +139,7 @@ export class Bancs {
       return i;
     };
     const pres = poisson(7, 6), loin = poisson(3, 4);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 5; k++) {
       const mat = matiere(eau, /* glsl */ `
 in vec4 iS;
 uniform vec3 uCentre; uniform vec4 uForme; uniform vec3 uNage;
@@ -152,7 +164,7 @@ void main(){
   vec3 p = lieu(uTemps), q = lieu(uTemps + .15); lieu(uTemps); float a = angle;
   // Un frisson parcourt le banc : les flancs basculent et s'allument l'un après l'autre.
   float eclair = pow(max(sin(a * 2. - uTemps * .9 + iS.z * 1.2), 0.), 10.) + step(.985, sin(uTemps * .7 + iS.w * 300.)) ;
-  float g = adouci(94., 78., distance(p, uCam));
+  float g = adouci(94., 78., distance(p, uCam)); genre = uNage.z;
   nager(p, q, uNage.y * (.75 + .5 * iS.w) * g, 9. + 3. * iS.y, (iS.z - .5) * .5 - .9 * eclair, iS.y); vI = vec2(uNage.z, iS.w);
   vSol = soleilA(vP); baigner(vP);
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);

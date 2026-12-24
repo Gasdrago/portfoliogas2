@@ -4,6 +4,7 @@ import { devantBouche, large } from './grotte';
 import { creerPierre } from './matieres';
 import type { Monde } from './monde';
 import { MONDE, SITES, abord, adouci, devant, fondDe, nappe, sortie, type Site } from './plan';
+import { barre } from './vie/routes';
 
 export const hasard = (graine: number) => {
   let s = (graine * 48271 + 11) % 2147483647;
@@ -120,6 +121,9 @@ export const passages = (): { x: number; z: number; cap: number; i: number }[] =
     return { x: (ax + bx) / 2, z: (az + bz) / 2, cap: Math.atan2(bx - ax, bz - az), i };
   });
 
+/** Là où se dresse une arche, et sa portée. */
+export const arches = () => passages().filter((p) => [1, 2, 4, 8, 10].includes(p.i)).map((p) => ({ ...p, l: 27 + (p.i % 3) * 5 }));
+
 export interface Bloc { x: number; y: number; z: number; r: number }
 
 /** Copies posées, réunies en un seul maillage : un seul appel de dessin par carré, pour le lointain. */
@@ -182,11 +186,16 @@ export const semer = (monde: Monde, autour?: Site, rayon = 170): Bloc[] => {
     o.scale.set(r * (0.85 + al() * 0.4), r * (0.8 + al() * 0.35), r * (0.85 + al() * 0.4));
     o.updateMatrix();
     if (autour && Math.hypot(x - autour.x, z - autour.z) > rayon - 12) return;
+    // Rien de haut sur la route des grands nageurs.
+    const pic = y - r * enfonce + o.scale.y * G[f][1];
+    if (barre(x, z, r, pic)) return;
     const k = `${Math.floor(x / C)}|${Math.floor(z / C)}`;
     let t = carres.get(k);
     if (!t) carres.set(k, (t = []));
     t.push({ f, m: o.matrix.clone(), r });
     blocs.push({ x, y: y + r * 0.1, z, r: r * 0.95 });
+    // Une aiguille se touche sur toute sa hauteur.
+    if (f > 2) for (let h = y + r * 1.1; h < pic - r * 0.5; h += r * 0.6) blocs.push({ x, y: h, z, r: r * 0.85 * (1 - (0.75 * (h - y)) / (pic - y)) });
   };
   for (let i = 0; i < 4200; i++) {
     const x = x0 + al() * (x1 - x0), z = z0 + al() * (z1 - z0);
@@ -230,9 +239,9 @@ export const semer = (monde: Monde, autour?: Site, rayon = 170): Bloc[] => {
     }
   });
   // Des arches à franchir, là où le relief se resserre. Vers Pétra, c'est la gorge.
-  passages().filter((p) => [1, 2, 4, 8, 10].includes(p.i)).forEach((p) => {
+  arches().forEach((p) => {
     if (autour && Math.hypot(p.x - autour.x, p.z - autour.z) > rayon - 20) return;
-    const m = new THREE.Mesh(arche(p.i + 2, 27 + (p.i % 3) * 5, 13 + (p.i % 4) * 1.6), mat);
+    const m = new THREE.Mesh(arche(p.i + 2, p.l, 13 + (p.i % 4) * 1.6), mat);
     m.position.set(p.x, fondDe(p.x, p.z) - 0.5, p.z);
     m.rotation.y = p.cap;
     g.add(m);

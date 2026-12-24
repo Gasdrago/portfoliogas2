@@ -209,8 +209,10 @@ centroid in vec4 vV; centroid in vec3 vO; flat in vec2 vI;
 uniform float uGenre;
 /* Peu de couleurs, mais franches : l'eau en mange une bonne part. */
 vec3 palette(float k){
-  const vec3 P[7] = vec3[7](vec3(.62, .05, .22), vec3(.62, .26, .05), vec3(.85, .13, .07), vec3(.27, .10, .34), vec3(.72, .20, .40), vec3(.55, .42, .07), vec3(.50, .40, .24));
-  return P[int(clamp(k, 0., 6.))];
+  const vec3 P[13] = vec3[13](vec3(.62, .05, .22), vec3(.62, .26, .05), vec3(.85, .13, .07), vec3(.27, .10, .34), vec3(.72, .20, .40), vec3(.55, .42, .07), vec3(.50, .40, .24),
+    // Ivoire, bleu, rose pâle, vert tendre, jaune franc, turquoise.
+    vec3(.66, .64, .58), vec3(.10, .17, .58), vec3(.80, .42, .46), vec3(.24, .42, .10), vec3(.84, .56, .05), vec3(.07, .44, .42));
+  return P[int(clamp(k + .5, 0., 12.))];
 }
 void main(){
   vec3 V = uCam - vP; float d = length(V); V /= d;

@@ -38,6 +38,11 @@ void baigner(vec3 p){
   vec3 v = p - uCam; float d = max(length(v), .01);
   vPasse = passage(uCam, v / d, d); vVoile = diffusion(uCam, v / d, d);
 }
+/* La même, pour une bête qui s'efface : à 0, il ne reste d'elle que l'eau. */
+void baigner(vec3 p, float present){
+  vec3 v = p - uCam; float d = max(length(v), .01), l = d * mix(6., 1., present);
+  vPasse = passage(uCam, v / d, l); vVoile = diffusion(uCam, v / d, l);
+}
 mat3 repere(vec3 n){ vec3 t = normalize(cross(n, vec3(.03, .02, 1.))); return mat3(t, n, cross(t, n)); }
 mat2 tourne(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 `;

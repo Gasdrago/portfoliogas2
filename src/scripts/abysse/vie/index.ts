@@ -23,7 +23,7 @@ export const peupler = (monde: Monde, autour?: Site): Vie => {
   let rocher: THREE.Object3D;
   monde.quand('grotte', (roche) => { rocher = roche; jardin = planterJardin(flore, roche, fleurs); });
   const duree = performance.now() - t;
-  if (import.meta.env.DEV) Object.assign(window, { ailes });
+  if (import.meta.env.DEV) Object.assign(window, { ailes, grands, bancs, flore });
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).vieInfos = () => ({ creation: Math.round(duree), semis: Math.round(flore.duree), cellules: flore.semees, flore: flore.triangles, comptes: flore.comptes.map((c) => c.join('+')).join(' ') });
   return (temps, dt, camera) => {
     if (jardin) {

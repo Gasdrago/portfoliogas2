@@ -1,11 +1,12 @@
-/** Les grands nageurs : raies manta, tortue, baleine. Modelés par sections, animés dans le shader. */
+/** Les grands nageurs : raies et tortues modelées ici, requins, dauphins et baleines dans betes.ts ; leurs rondes et leurs voyages. */
 import * as THREE from 'three';
 import type { Uniformes } from '../matieres';
 import type { Monde } from '../monde';
 import { adouci, fondDe } from '../plan';
+import { CORPS, matBete } from './betes';
 import { Corps, courbe, type V } from './corps';
-import { large, versMonde } from '../grotte';
-import { type Lieu, bois, degage, proche } from './lieux';
+import type { Espece } from './milieux';
+import { gabarit, routes, type Route } from './routes';
 import { matiere } from './lumiere';
 
 /** aV : x envergure (-1 à 1), y corde (0 bord d'attaque, 1 bord de fuite), z face (1 dos, -1 ventre), w partie (0 aile, 1 corne, 2 queue). */
@@ -64,30 +65,35 @@ const tortue = () => {
   return c.geo();
 };
 
-/** Baleine à bosse, un mètre étalon. aV : x travers, y le long, z haut, w partie (0 corps, 1 pectorale, 2 caudale). */
-const baleine = () => {
+/** Raie aigle : ailes en pointe, museau en bec, longue queue. Même usage de aV que la manta. */
+const aigle = () => {
   const c = new Corps();
-  const h = courbe([[0, 0.012], [0.06, 0.042], [0.2, 0.085], [0.36, 0.1], [0.55, 0.078], [0.75, 0.042], [0.9, 0.019], [1, 0.008]]);
-  c.voile(16, 22, (u, w) => {
-    const a = u * Math.PI * 2, s = Math.sin(a), r = h(w), gorge = s < 0 ? 1 + 0.32 * Math.exp(-(((w - 0.22) / 0.16) ** 2)) : 0.86;
-    const bosse = 0.022 * Math.exp(-(((w - 0.66) / 0.03) ** 2)) * Math.max(0, s) ** 6;
-    return [Math.cos(a) * r * 0.95, s * r * gorge + bosse + 0.012 * w, 0.5 - w];
-  }, (u, w) => [Math.cos(u * Math.PI * 2), w, Math.sin(u * Math.PI * 2), 0], true);
-  const cp = courbe([[0, 0.05], [0.3, 0.062], [0.7, 0.045], [1, 0.006]]);
-  for (const s of [-1, 1]) for (const f of [1, -1]) {
-    c.voile(3, 9, (u, w) => [s * (0.075 + 0.2 * w), -0.045 - 0.075 * w + f * 0.007 * Math.sin(u * Math.PI) * (1 - 0.7 * w), 0.235 - 0.16 * w * w + (0.5 - u) * cp(w) + 0.004 * Math.sin(w * 32)], (u, w) => [s, w, u, 1], false, s * f > 0);
-    c.voile(3, 7, (u, w) => [s * 0.155 * w, 0.012 + f * 0.005 * Math.sin(u * Math.PI) * (1 - w), -0.485 - 0.05 * w ** 1.4 + 0.02 * Math.sin(w * 3.1) + (0.5 - u) * (0.062 * (1 - w) ** 0.7 + 0.004)], (u, w) => [s, w, u, 2], false, s * f > 0);
-  }
+  const attaque = courbe([[0, 0.3], [0.1, 0.295], [0.2, 0.235], [0.42, 0.11], [0.68, -0.03], [0.88, -0.16], [1, -0.26]]);
+  const fuite = courbe([[0, -0.33], [0.1, -0.29], [0.24, -0.2], [0.5, -0.135], [0.74, -0.15], [0.9, -0.21], [1, -0.27]]);
+  const epais = (a: number) => 0.074 * Math.exp(-((a / 0.17) ** 2)) + 0.034 * (1 - a) ** 1.3 + 0.002;
+  for (const face of [1, -1]) c.voile(32, 11, (u, w) => {
+    const s = u * 2 - 1, a = Math.abs(s), av = attaque(a), ar = fuite(a), pr = Math.min(1, 2.8 * Math.sqrt(w) * (1 - w) ** 0.9);
+    return [s * 1.1, epais(a) * pr * (face > 0 ? 1 : -0.6) + 0.03 * a, av + (ar - av) * w];
+  }, (u, w) => [u * 2 - 1, w, face, 0], false, face < 0);
+  const l = courbe([[0, 0.002], [0.12, 0.036], [0.3, 0.05], [0.55, 0.068], [1, 0.085]]), h = courbe([[0, 0.002], [0.1, 0.016], [0.3, 0.036], [0.55, 0.055], [1, 0.05]]);
+  c.voile(14, 12, (u, w) => {
+    const a = u * Math.PI * 2, s = Math.sin(a);
+    return [Math.cos(a) * l(w), s * h(w) * (s > 0 ? 1 : 0.75) + 0.004 - 0.018 * (1 - w) ** 2, 0.5 - 0.34 * w];
+  }, (u) => [Math.cos(u * Math.PI * 2) * 0.05, 0.12, Math.sin(u * Math.PI * 2) > -0.15 ? 1 : -1, 0], true);
+  c.voile(5, 12, (u, w) => {
+    const r = 0.011 * (1 - w) + 0.0014, a = u * Math.PI * 2;
+    return [Math.cos(a) * r, Math.sin(a) * r + 0.008, -0.3 - 1.25 * w];
+  }, (_u, w) => [0, w, 1, 2], true, true);
   return c.geo();
 };
 
 const SORTIE = /* glsl */ `
   vP = (modelMatrix * vec4(p, 1.)).xyz; vN = normalize(mat3(modelMatrix) * n); vV = aV; vO = position;
-  vSol = soleilA(vP) * ombreSimple(vP + uSoleil * .4); baigner(vP);
+  vSol = soleilA(vP) * ombreSimple(vP + uSoleil * .4); baigner(vP, uCorps.z);
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);`;
-const TETE = `in vec4 aV; centroid out vec4 vV; centroid out vec3 vO; uniform float uPhase;\n`;
+const TETE = `in vec4 aV; centroid out vec4 vV; centroid out vec3 vO; uniform vec3 uCorps;\n#define uPhase uCorps.x\n`;
 
-const matManta = (eau: Uniformes, phase: number) => matiere(eau, TETE + /* glsl */ `
+const matManta = (eau: Uniformes, peau: number) => matiere(eau, TETE + /* glsl */ `
 void main(){
   vec3 p = position, n = normal; float a = abs(aV.x), s = sign(aV.x);
   if (aV.w < .5) {
@@ -101,7 +107,9 @@ void main(){
   } else if (aV.w > 1.5) { p.x += sin(uTemps * .8 + uPhase - aV.y * 3.) * .05 * aV.y; p.y += sin(uTemps * 1.35 + uPhase - aV.y * 2.) * .03 * aV.y; }
   ${SORTIE}
 }`, /* glsl */ `
-centroid in vec4 vV; centroid in vec3 vO; uniform float uPhase;
+centroid in vec4 vV; centroid in vec3 vO; uniform vec3 uCorps;
+#define uPhase uCorps.x
+uniform float uPeau;
 void main(){
   vec3 V = uCam - vP; float d = length(V); V /= d; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   float a = abs(vV.x); Relief B = relief(vO * 5. + uPhase, vec3(0., 1., 0.), .32);
@@ -123,14 +131,24 @@ void main(){
     float f = fract((q.y - .02) / .052 - q.x * .8), br = adouci(.16, .06, abs(f - .5)) * adouci(.085, .10, q.x) * adouci(.215, .19, q.x) * step(.02, q.y) * step(q.y, .28);
     alb = mix(alb, dos, br * .85);
   }
+  if (uPeau > .5) {
+    // Raie aigle : dos ardoise semé de points et d'anneaux blancs, ventre blanc, museau sombre.
+    alb = mix(vec3(.030, .042, .058), vec3(.055, .070, .088), B.h);
+    if (vV.z < 0. && vV.w < 1.5) alb = mix(ventre, alb, adouci(.8, 1., max(vV.y, a)));
+    else if (vV.w < 1.5) {
+      vec2 g = vO.xz * 13.5 + uPhase; vec2 h = hash22(floor(g)); float l = length(fract(g) - .5 - (h - .5) * .35), an = step(.62, h.x);
+      alb = mix(alb, vec3(.62, .66, .66), mix(adouci(.20, .13, l), adouci(.30, .25, l) * adouci(.13, .18, l), an) * adouci(.40, .30, vO.z) * adouci(1., .9, a));
+      float o = length(vec2(vO.z - .385, vO.y - .012)); alb = mix(alb, vec3(.004), adouci(.012, .009, o) * step(.03, abs(vO.x)));
+    }
+  }
   vec3 sol = vSol * maille(vP); float s = dot(n, uSoleil), nl = max(s, 0.);
-  vec3 c = alb * (sol * nl * .318 + ambiante(vP, n) * (vV.z < 0. ? 2.6 : 1.));
+  vec3 c = alb * (sol * nl * .318 + ambiante(vP, n) * (vV.z < 0. ? 3. : 1.));
   // Pointes minces : la lumière passe un peu.
   c += vec3(.10, .12, .11) * sol * max(-s, 0.) * .16 * adouci(.45, 1., a);
   vec3 hh = normalize(uSoleil + V), R = reflect(-V, n); float fr = .03 + .5 * pow(1. - max(dot(n, V), 0.), 4.);
   c += sol * pow(max(dot(n, hh), 0.), 40.) * .10 * step(0., vV.z) + reflet(vP, R) * fr * .5;
   rendre(c);
-}`, null, { uPhase: { value: phase } });
+}`, null, { uCorps: { value: new THREE.Vector3(0, 0, 1) }, uPeau: { value: peau } });
 
 const matTortue = (eau: Uniformes) => matiere(eau, TETE + /* glsl */ `
 void main(){
@@ -146,7 +164,8 @@ void main(){
   else if (aV.w > 1.5) { p.x += sin(uTemps * .31) * .05 * aV.y; p.y += sin(uTemps * .43) * .03 * aV.y; }
   ${SORTIE}
 }`, /* glsl */ `
-centroid in vec4 vV; centroid in vec3 vO; uniform float uPhase;
+centroid in vec4 vV; centroid in vec3 vO; uniform vec3 uCorps;
+#define uPhase uCorps.x
 /* Mosaïque d'écailles : distance au bord de la cellule. */
 vec3 ecailles(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9., b = 9., id = 0.;
   for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++){ vec2 o = vec2(x, y), h = hash22(i + o); float d = length(o + .5 + (h - .5) * .55 - f); if (d < a){ b = a; a = d; id = h.x; } else b = min(b, d); }
@@ -180,126 +199,109 @@ void main(){
   vec3 c = alb * (sol * nl * .318 + ambiante(vP, n) * 1.1), hh = normalize(uSoleil + V);
   c += sol * pow(max(dot(n, hh), 0.), 50.) * .22 * poli + reflet(vP, reflect(-V, n)) * poli * (.03 + .4 * pow(1. - max(dot(n, V), 0.), 5.));
   rendre(c);
-}`.replace('    if (i_bord(vV.x)) { }\n', ''), null, { uPhase: { value: 0 } });
+}`.replace('    if (i_bord(vV.x)) { }\n', ''), null, { uCorps: { value: new THREE.Vector3(0, 0, 1) } });
 
-const matBaleine = (eau: Uniformes) => matiere(eau, TETE + /* glsl */ `
-void main(){
-  vec3 p = position, n = normal; float k = .5 - p.z, o = uTemps * .75 - k * 3.2, am = .055 * k * k;
-  p.y += sin(o) * am; n.z += n.y * cos(o) * am * -3.2;
-  if (aV.w > .5 && aV.w < 1.5) p.y += sin(uTemps * .4 + 1.) * .05 * aV.y;
-  if (aV.w > 1.5) p.y += sin(o - .7) * .02 * aV.y;
-  ${SORTIE}
-}`, /* glsl */ `
-centroid in vec4 vV; centroid in vec3 vO; uniform float uPhase;
-void main(){
-  vec3 V = normalize(uCam - vP), n = normalize(vN); if (!gl_FrontFacing) n = -n;
-  Relief B = relief(vO * 9., vec3(0., 1., 0.), .3);
-  vec3 alb = mix(vec3(.030, .038, .046), vec3(.075, .085, .09), B.t);
-  if (vV.w < .5) { float g = adouci(-.15, -.6, vV.z) * adouci(.6, .3, vV.y); alb = mix(alb, vec3(.42, .44, .43) * (.65 + .35 * sin(atan(vV.x, -vV.z) * 26.)), g * .8); }
-  else if (vV.w < 1.5) alb = mix(alb, vec3(.5), .55 + .3 * B.t);
-  float nl = max(dot(n, uSoleil), 0.);
-  rendre(alb * (vSol * maille(vP) * nl * .318 + ambiante(vP, n) * 1.1));
-}`, null, { uPhase: { value: 0 } });
-
-interface Nageur {
-  m: THREE.Mesh; mat: THREE.ShaderMaterial;
-  /** Boucle : direction et distance de son centre depuis la merveille, rayon, hauteur, allure (m/s), taille (m). */
-  cote: number; loin: number; rayon: number; haut: number; allure: number; phase: number; lacet: number;
-  chez: Lieu | null; y: number; cap: number;
+interface Membre { m: THREE.Mesh; mat: THREE.ShaderMaterial; retard: number; cote: number; haut: number; phase: number }
+interface Vol extends Route {
+  membres: Membre[];
+  /** Compagnie : chemin fait, allure du moment, et si elle est en route ou attend le nageur. */
+  fait: number; vit: number; enRoute: boolean; pret: boolean;
+  /** Sa route, tous les deux mètres, et l'endroit où en est le nageur. */
+  bornes: THREE.Vector3[]; nageur: number; elan: number;
 }
+const AU_LOIN = 118;
+/** Une compagnie entre par le côté, prend cette avance sur le nageur et règle son allure sur la sienne. */
+const ENTREE = 20, AVANCE = 24;
 
 export class Grands {
-  private nageurs: Nageur[] = [];
-  private baleine: THREE.Mesh;
+  private vols: Vol[] = [];
   private a = new THREE.Vector3();
   private b = new THREE.Vector3();
+  private d = new THREE.Vector3();
   private m = new THREE.Matrix4();
   private haut = new THREE.Vector3();
-  private tour = -1;
-  private route = new THREE.Vector4();
+  private tan = new THREE.Vector3();
+  private t = 0;
 
   constructor(monde: Monde) {
-    const { scene, eau } = monde, gm = manta(), gt = tortue();
-    const ajoute = (g: THREE.BufferGeometry, mat: THREE.ShaderMaterial, taille: number, reste: Omit<Nageur, 'm' | 'mat' | 'chez' | 'y' | 'cap'>) => {
-      const m = new THREE.Mesh(g, mat);
-      m.scale.setScalar(taille);
-      scene.add(m);
-      this.nageurs.push({ m, mat, ...reste, chez: null, y: 0, cap: 0 });
+    const { scene, eau } = monde, geos: Partial<Record<Espece, THREE.BufferGeometry>> = {}, q = monde.qualite.nom;
+    const formes: Record<Espece, () => THREE.BufferGeometry> = { manta, aigle, tortue, ...CORPS };
+    const groupe = (qui: Espece, n: number, taille: number, e: [number, number, number], petit?: number): Membre[] => {
+      const geo = (geos[qui] ??= formes[qui]());
+      if (!geo.boundingSphere) { geo.computeBoundingSphere(); geo.boundingSphere!.radius *= 1.25; }
+      const k = petit ? n : q === 'basse' ? Math.ceil(n * 0.5) : q === 'moyenne' ? Math.ceil(n * 0.75) : n;
+      return Array.from({ length: k }, (_, j) => {
+        const mat = qui === 'manta' ? matManta(eau, 0) : qui === 'aigle' ? matManta(eau, 1) : qui === 'tortue' ? matTortue(eau) : matBete(eau, qui);
+        const m = new THREE.Mesh(geo, mat), rang = Math.ceil(j / 2), cote = j % 2 ? 1 : -1, sur = Math.sin(j * 12.9898) * 0.5;
+        // Les raies se comptent en envergure : leur modèle fait 2,2 m d'une pointe à l'autre.
+        m.scale.setScalar((taille / (qui === 'manta' || qui === 'aigle' ? 2.2 : 1)) * (petit && j ? petit : 1 - 0.14 * Math.abs(sur)));
+        m.visible = false;
+        scene.add(m);
+        mat.uniforms.uCorps.value.x = j * 1.7 + taille;
+        return { m, mat, retard: rang * e[0] * (1 + 0.3 * sur), cote: rang * cote * e[1] * (1 + 0.3 * sur), haut: j ? e[2] * (petit ? 1 : Math.sin(j * 2.4)) : 0, phase: j * 2.1 };
+      });
     };
-    for (const g of [gm, gt]) { g.computeBoundingSphere(); g.boundingSphere!.radius *= 1.25; }
-    ajoute(gm, matManta(eau, 0), 2.5, { cote: 2.75, loin: 8, rayon: 17, haut: 15, allure: 1.5, phase: 0.6, lacet: 0.3 });
-    ajoute(gm, matManta(eau, 2.4), 2.1, { cote: -1.75, loin: 16, rayon: 14, haut: 11.5, allure: -1.35, phase: 2.2, lacet: 0.4 });
-    if (monde.qualite.nom !== 'basse') ajoute(gm, matManta(eau, 4.3), 2.8, { cote: 1.7, loin: 24, rayon: 16, haut: 16, allure: 1.4, phase: 4.1, lacet: 0.35 });
-    ajoute(gt, matTortue(eau), 1.25, { cote: 1.55, loin: 14, rayon: 8, haut: 4, allure: 0.75, phase: 1, lacet: 0.5 });
-    const g = baleine();
-    g.computeBoundingSphere();
-    this.baleine = new THREE.Mesh(g, matBaleine(eau));
-    this.baleine.scale.setScalar(15);
-    this.baleine.visible = false;
-    scene.add(this.baleine);
+    for (const r of routes()) this.vols.push({ ...r, membres: groupe(r.qui, r.n, r.taille, r.ecarts, r.petit), fait: 0, vit: r.allure, enRoute: !r.depart, pret: true, bornes: r.depart ? r.ligne.getSpacedPoints(Math.ceil(r.long / 2)) : [], nageur: 0, elan: 0 });
   }
 
-  /** Point de la boucle au temps t. Une rosace douce, pas un cercle de manège. */
-  private lieu(n: Nageur, l: Lieu, t: number, v: THREE.Vector3) {
-    const a = n.phase + (t * n.allure) / n.rayon, c = l.cap + n.cap, D = l.tour + n.loin;
-    const r = n.rayon * (1 + n.lacet * 0.5 * Math.sin(a * 2 + n.phase) + 0.14 * Math.sin(a * 3));
-    // La tortue de Pétra habite la salle, entre la gorge et la façade.
-    if (l.id === 'petra' && n.haut < 8) { const [x, z] = versMonde(2, 52); return v.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); }
-    return v.set(l.x + Math.sin(c) * D + Math.cos(a) * r, 0, l.z + Math.cos(c) * D + Math.sin(a) * r);
+  /** Où se trouve un membre du groupe à l'instant t. Faux si sa route est finie ou pas commencée. */
+  private lieu(v: Vol, n: Membre, t: number, p: THREE.Vector3): boolean {
+    let u = ((v.depart ? v.fait + (t - this.t) * v.vit : t * v.allure) - n.retard) / v.long;
+    if (v.depart) { if (u < 0 || u > 1) return false; } else u -= Math.floor(u);
+    v.ligne.getPointAt(u, p); v.ligne.getTangentAt(u, this.tan);
+    const l = Math.hypot(this.tan.x, this.tan.z) || 1, e = n.cote * (1 + 0.22 * Math.sin(t * 0.13 + n.phase));
+    p.x -= (this.tan.z / l) * e; p.z += (this.tan.x / l) * e;
+    p.y = Math.min(-1.6, Math.max(p.y + n.haut + 0.35 * Math.sin(t * 0.31 + n.phase), fondDe(p.x, p.z) + 0.8 + gabarit(v.qui, v.taille)));
+    return true;
   }
-  private altitude(n: Nageur, l: Lieu, x: number, z: number, t: number) {
-    if (l.id === 'petra' && n.haut < 8) return -6 + 1.6 * Math.sin(t * 0.13);
-    const h = n.haut;
-    return Math.min(-4, Math.max(l.y + h + 2.2 * Math.sin(t * 0.13 + n.phase * 3), fondDe(x, z) + 3 + (n.haut > 8 ? 13 * bois(x, z) : 0)));
+
+  /** La compagnie nage devant ; si le nageur s'arrête, elle s'éloigne, s'il file, elle se laisse dépasser. */
+  private accompagner(v: Vol, dt: number, c: THREE.Vector3) {
+    const e = v.depart!.distanceTo(c);
+    if (!v.enRoute) {
+      if (e > 70) v.pret = true;
+      if (!v.pret || e > 12) return;
+      v.enRoute = true; v.pret = false; v.fait = ENTREE; v.vit = v.allure * 1.4; v.elan = 0; v.nageur = NaN;
+    }
+    let s = 0, pres = Infinity;
+    v.bornes.forEach((q, i) => { const k = q.distanceToSquared(c); if (k < pres) { pres = k; s = i; } });
+    s *= v.long / (v.bornes.length - 1);
+    if (Number.isNaN(v.nageur)) v.nageur = s;
+    const pas = Math.min(1, dt * 1.6), avant = v.nageur;
+    v.nageur += (s - avant) * Math.min(1, dt * 4);
+    if (dt > 0) v.elan += ((v.nageur - avant) / dt - v.elan) * pas;
+    const voulue = Math.max(0.85, Math.min(2.5, (v.elan + (AVANCE - v.fait + v.nageur) * 0.4) / v.allure)) * v.allure;
+    v.vit += (voulue - v.vit) * pas;
+    v.fait += v.vit * dt;
+    if (v.fait > v.long + 40) v.enRoute = false;
+    for (const n of v.membres) n.mat.uniforms.uCorps.value.x += (v.vit / v.allure - 1) * 0.9 * dt;
   }
 
   suivre(t: number, dt: number, c: THREE.Vector3) {
-    const pres = proche(c.x, c.z), { a, b, m, haut } = this;
-    for (const n of this.nageurs) {
-      // On ne change de merveille que hors de vue.
-      const neuf = !n.chez || (n.chez !== pres && n.m.position.distanceTo(c) > 90);
-      if (neuf) { n.chez = pres; n.cap = degage(pres, n.cote, pres.tour + n.loin, n.rayon * 0.8); }
-      const l = n.chez!;
-      this.lieu(n, l, t, a); this.lieu(n, l, t + 0.6, b);
-      const y = this.altitude(n, l, a.x, a.z, t);
-      const avant = n.y;
-      n.y = neuf ? y : n.y + (y - n.y) * (1 - Math.exp(-dt * 0.55));
-      const monte = neuf || dt < 1e-4 ? 0 : Math.max(-0.5, Math.min(0.5, (n.y - avant) / dt));
-      // Virage : inclinaison vers l'intérieur.
-      const x1 = b.x - a.x, z1 = b.z - a.z;
-      this.lieu(n, l, t + 1.2, haut);
-      const tourne = Math.max(-0.7, Math.min(0.7, ((haut.x - b.x) * z1 - (haut.z - b.z) * x1) * 1.6));
-      const lo = Math.hypot(x1, z1) || 1;
-      haut.set((z1 / lo) * tourne, 1, (-x1 / lo) * tourne).normalize();
-      a.y = n.y; b.y = n.y - monte * 0.6;
-      // Le nez est vers +z : on regarde depuis l'arrière.
-      m.lookAt(b.set(2 * a.x - b.x, b.y, 2 * a.z - b.z).negate().addScaledVector(a, 2), a, haut);
-      n.m.position.copy(a);
-      n.m.quaternion.setFromRotationMatrix(m);
-      n.m.visible = a.distanceToSquared(c) < 12000;
-    }
-    this.passage(t, c);
-  }
-
-  /** La baleine : toutes les quatre minutes, au loin, presque une ombre. */
-  private passage(t: number, c: THREE.Vector3) {
-    const T = 240, d = (t + 212) % T, k = Math.floor((t + 212) / T), o = this.baleine;
-    o.visible = d < 78;
-    if (!o.visible) return;
-    if (k !== this.tour) {
-      this.tour = k;
-      // Seize routes possibles autour de la caméra ; on garde celle qui a le plus d'eau sous elle.
-      let m = Infinity;
-      for (let q = 0; q < 16; q++) {
-        const a = k * 2.399 + q * 0.3927, x = c.x + Math.sin(a) * 52, z = c.z + Math.cos(a) * 52, dx = Math.cos(a), dz = -Math.sin(a);
-        let h = -99;
-        for (let s = -80; s <= 80; s += 10) h = Math.max(h, (large(x + dx * s, z + dz * s) < 4 ? 8 : fondDe(x + dx * s, z + dz * s)) + Math.max(0, Math.abs(s) - 50) * -0.15);
-        if (h < m) { m = h; this.route.set(x, z, dx, dz); }
+    const { a, b, d, m, haut } = this;
+    this.t = t;
+    for (const v of this.vols) {
+      if (v.depart) this.accompagner(v, dt, c);
+      const loin = !v.enRoute || v.c.distanceTo(c) > v.r + AU_LOIN;
+      for (const n of v.membres) {
+        n.m.visible = false;
+        if (loin || !this.lieu(v, n, t, a) || !this.lieu(v, n, t + 0.4, b)) continue;
+        const dist = a.distanceTo(c);
+        if (dist > AU_LOIN) continue;
+        if (!this.lieu(v, n, t + 1, d)) d.copy(b).multiplyScalar(2.5).addScaledVector(a, -1.5);
+        // Virage : on s'incline vers l'intérieur et l'échine se courbe.
+        const x1 = b.x - a.x, z1 = b.z - a.z, x2 = d.x - b.x, z2 = d.z - b.z, l1 = Math.hypot(x1, z1) || 1, l2 = Math.hypot(x2, z2) || 1;
+        const tourne = Math.max(-0.6, Math.min(0.6, ((x2 * z1 - z2 * x1) / (l1 * l2)) * 2.6 / 0.7 * 0.5));
+        haut.set((z1 / l1) * tourne, 1, (-x1 / l1) * tourne).normalize();
+        // Le nez est vers +z : on regarde depuis l'arrière.
+        m.lookAt(b, a, haut);
+        n.m.position.copy(a);
+        n.m.quaternion.setFromRotationMatrix(m);
+        n.m.visible = true;
+        const u = n.mat.uniforms.uCorps.value as THREE.Vector3;
+        u.y = tourne * 0.28;
+        u.z = (1 - adouci(AU_LOIN - 28, AU_LOIN - 4, dist)) * (v.depart ? adouci(0, 6, v.fait - n.retard) * (1 - adouci(v.long - 12, v.long - 1, v.fait - n.retard)) : 1);
       }
     }
-    const r = this.route, s = (d - 39) * 2.3;
-    o.position.set(r.x + r.z * s, -8.5 + 1.2 * Math.sin(t * 0.11), r.y + r.w * s);
-    o.rotation.set(0.05 * Math.cos(t * 0.11), Math.atan2(r.z, r.w), 0.06);
   }
 }
-export type { Lieu };
