@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { terrain } from './fond';
+import { REPERE, auCoeur } from './grotte';
 import { Image } from './image';
 import { poserLettres, type LettrePosee } from './lettres';
 import { creerFond, creerLettre, creerOmbre, creerPierre, uniformesEau, type Pierre } from './matieres';
@@ -51,6 +52,8 @@ export class Monde {
   temps = 0;
   /** Échelle de résolution, baissée si la machine peine. */
   echelle = 1;
+  /** Part des plantes gardée, baissée ensuite si cela ne suffit pas. */
+  densite = 1;
   private surface: TextureEau;
   private carteOmbre: THREE.WebGLRenderTarget;
   private camOmbre = new THREE.OrthographicCamera(-80, 80, 80, -80, 1, 260);
@@ -101,6 +104,13 @@ export class Monde {
     return p;
   }
   private enCours = new Map<string, Promise<SitePose>>();
+  private attentes = new Map<string, (o: THREE.Object3D) => void>();
+  private pieces = new Map<string, THREE.Object3D>();
+  /** Appelle `f` dès que ce modèle est en place, la première fois seulement. */
+  quand(nom: string, f: (o: THREE.Object3D) => void) {
+    const o = this.pieces.get(nom);
+    if (o) f(o); else this.attentes.set(nom, f);
+  }
 
   private async poser(id: string): Promise<SitePose> {
     const site = SITES.find((s) => s.id === id)!;
@@ -110,23 +120,21 @@ export class Monde {
     groupe.rotation.y = site.cap;
     groupe.updateMatrixWorld();
     let triangles = 0;
-    try {
-      const { scene } = await this.charge.loadAsync(`${base}${id}.glb`);
-      scene.updateMatrixWorld(true);
-      scene.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (!m.isMesh) return;
-        const nom = (m.material as THREE.Material).name;
-        const reglage = { ...(MATIERES[nom] ?? MATIERES.pierre), sol: site.y, ...donnees.matieres?.[nom] };
-        if (!m.geometry.attributes.uv) reglage.joints = 0;
-        m.material = creerPierre(this.eau, reglage, 'color' in m.geometry.attributes);
-        const n = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
-        triangles += n * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
-      });
-      groupe.add(scene);
-    } catch (err) {
-      console.warn(`Merveille « ${id} » sans modèle`, err);
-    }
+    await Promise.all([id, ...(donnees.decor ?? [])].map(async (nom) => {
+      try {
+        const leger = nom !== id && this.qualite.nom === 'basse' ? '-leger' : '';
+        const { scene } = await this.charge.loadAsync(`${base}${nom}${leger}.glb`);
+        scene.name = nom;
+        triangles += this.habiller(scene, site, donnees);
+        groupe.add(scene);
+        // Prévenu une fois la pièce à sa place : son jardin ne se sème qu'une fois.
+        const suite = this.attentes.get(nom);
+        if (suite) { this.attentes.delete(nom); suite(scene); }
+        this.pieces.set(nom, scene);
+      } catch (err) {
+        console.warn(`Modèle « ${nom} » absent`, err);
+      }
+    }));
     const matLettres = [donnees.couleur, donnees.couleur2?.valeur ?? donnees.couleur].map((c) => creerLettre(this.eau, c, donnees.alignee));
     const { groupe: gl, lettres } = poserLettres(donnees, matLettres);
     groupe.add(gl);
@@ -141,12 +149,30 @@ export class Monde {
     return pose;
   }
 
+  /** Donne ses matières à un modèle ; renvoie son nombre de triangles. */
+  private habiller(scene: THREE.Object3D, site: Site, donnees: Merveille): number {
+    let triangles = 0;
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const nom = (m.material as THREE.Material).name;
+      const reglage = { ...(MATIERES[nom] ?? MATIERES.pierre), sol: site.y, ...donnees.matieres?.[nom] };
+      if (!m.geometry.attributes.uv) reglage.joints = 0;
+      m.material = creerPierre(this.eau, reglage, 'color' in m.geometry.attributes);
+      const n = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
+      triangles += n * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
+    });
+    return triangles;
+  }
+
   /** Libère un modèle : on garde peu de monuments en mémoire sur téléphone. */
   decharger(id: string) {
     const p = this.poses.get(id);
     if (!p) return;
     this.poses.delete(id);
     this.enCours.delete(id);
+    p.donnees.decor?.forEach((nom) => this.pieces.delete(nom));
     p.groupe.removeFromParent();
     p.groupe.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -203,7 +229,9 @@ export class Monde {
     pose('uTeinte', s.teinte);
     pose('uSigma', s.sigma);
     pose('uLumiere', s.soleil);
-    this.image.force = s.rayons / t;
+    // Loin de la grotte, son calcul de lumière est sauté ; dedans, les faisceaux ressortent.
+    this.eau.uAbri.value = THREE.MathUtils.smoothstep(-Math.hypot(c.x - REPERE.x, c.z - REPERE.z), -250, -190);
+    this.image.force = (s.rayons / t) * (1 + 4 * auCoeur(c.x, c.y, c.z));
   }
 
   private ombres() {

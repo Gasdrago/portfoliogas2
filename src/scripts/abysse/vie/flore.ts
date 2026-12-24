@@ -8,6 +8,7 @@ import { Champ, F, type Lot } from './champ';
 import { GENRES, PORTEE_CORAUX, maillesCoraux, matiereCorail, type Genre } from './coraux';
 import { PORTEE_ALGUES, PORTEE_HERBES, maillesAlgues, maillesHerbes, matiereAlgues, matiereHerbes } from './herbes';
 import { auCourant, bois as foret, fourre, hasard, ici, poser, relever, situer, sol, sousArche } from './lieux';
+import { PORTEE_LIANES, maillesLianes, matiereLianes } from './lianes';
 import { PORTEE_VARECH, maillesVarech, matiereVarech } from './varech';
 
 /** Côté d'une cellule, et rayon semé autour de la caméra. */
@@ -26,8 +27,9 @@ interface Cellule { x: number; z: number; d: number; lots: Lot[] }
 
 /** Tampon de semis, vidé dans un tableau à la bonne taille à la fin de chaque cellule. */
 class Semis {
-  private t = new Float32Array(4096 * F);
+  private t: Float32Array;
   n = 0;
+  constructor(places = 4096) { this.t = new Float32Array(places * F); }
   plus(x: number, y: number, z: number, rot: number, taille: number, rang: number, variante: number, phase: number, nx: number, ny: number, nz: number, w = 0) {
     if (this.n * F >= this.t.length) { const t = new Float32Array(this.t.length * 2); t.set(this.t); this.t = t; }
     const o = this.n++ * F, t = this.t;
@@ -54,28 +56,57 @@ export class Flore {
   /** Rang des champs qui suivent les coraux. */
   private fin: number;
   private dv: number;
+  /** Part de la vie gardée sur cette machine. */
+  readonly part: number;
+  /** Pieds plantés hors semis (la grotte), par cellule. */
+  private plus = new Map<number, Semis[]>();
   /** Temps passé à semer, en millisecondes. */
   duree = 0;
   semees = 0;
 
-  constructor(monde: Monde) {
+  constructor(private monde: Monde) {
     const { scene, eau } = monde, q = monde.qualite.vie;
     const m = (n: number) => Math.ceil(n * q), basse = monde.qualite.nom === 'basse';
     // Sur téléphone, moins de plants et des détails qui tombent plus tôt.
     const js = basse ? [9, 22] : [11, 33], k = basse ? 0.7 : 1, dv = basse ? 0.5 : q ** 0.5, dc = basse ? 0.42 : q ** 0.5;
     this.dv = dv;
+    this.part = q;
     this.champs.push(new Champ(scene, maillesVarech(), js, matiereVarech(eau, js), PORTEE_VARECH, basse ? [7, 60, 220] : [m(46), m(360), m(1150)], 0.25, 1, dv));
     this.champs.push(new Champ(scene, maillesHerbes(), [10 * k], matiereHerbes(eau), PORTEE_HERBES, [m(700), m(3200)], 0.5, 1, basse ? 0.38 : q ** 0.6));
-    this.champs.push(new Champ(scene, maillesAlgues(), [6.5 * k], matiereAlgues(eau), PORTEE_ALGUES, [basse ? 8 : m(66), m(620)], 0.6, 1, basse ? 0.38 : q ** 0.6));
-    const nb: Record<Genre, [number, number]> = { roche: [30, 260], gorgone: [16, 120], branchu: [30, 200], table: [24, 140], cerveau: [30, 140], tonneau: [10, 80], tubes: [16, 120] };
+    this.champs.push(new Champ(scene, maillesAlgues(), [6.5 * k], matiereAlgues(eau), PORTEE_ALGUES, [basse ? 8 : m(90), m(1300)], 0.6, 1, basse ? 0.38 : q ** 0.6));
+    const nb: Record<Genre, [number, number]> = { roche: [30, 260], gorgone: [16, 120], branchu: [30, 200], table: [24, 140], cerveau: [30, 140], tonneau: [10, 80], tubes: [16, 120], anemone: [26, 180] };
     for (const g of GENRES) this.champs.push(new Champ(scene, maillesCoraux[g](), [9 * k], matiereCorail(eau, g), PORTEE_CORAUX, nb[g].map((n, i) => m(basse && !i ? n / 4 : n)), 1, 1, dc));
     this.fin = this.champs.length;
     this.champs.push(new Champ(scene, [poisson(8, 6, 1.35), poisson(3, 4, 1.35)], [6 * k], matiereAncres(eau), PORTEE_ANCRES, [m(90), m(420)], 1, 1, dc));
     this.champs.push(new Champ(scene, maillesMeduses(), [14 * k], matiereMeduses(eau), PORTEE_MEDUSES, [m(14) + 4, m(40)], 5, 1));
     this.champs.push(new Champ(scene, [mailleBulles(46)], [], matiereBulles(eau), PORTEE_BULLES, [m(12) + 2], 14, 28));
+    this.champs.push(new Champ(scene, maillesLianes(), [13 * k, 40 * k], matiereLianes(eau), PORTEE_LIANES, [m(60), m(420), m(1100)], 0.12, -1, dc));
     this.champs.forEach(() => this.semis.push(new Semis()));
     this.ombres = ombresVarech(m(1500));
     scene.add(this.ombres);
+  }
+
+  /** Plante un pied à un endroit choisi ; `clore` les range ensuite avec les autres. */
+  planter(e: Genre | 'varech' | 'herbe' | 'algue' | 'liane', x: number, y: number, z: number, rot: number, taille: number, rang: number, variante: number, phase: number, nx: number, ny: number, nz: number) {
+    const k = Math.floor((z - MONDE.z0) / COTE) * NX + Math.floor((x - MONDE.x0) / COTE);
+    let s = this.plus.get(k);
+    if (!s) this.plus.set(k, s = this.champs.map(() => new Semis(32)));
+    const c = { varech: 0, herbe: 1, algue: 2, liane: this.champs.length - 1 }[e as string] ?? 3 + GENRES.indexOf(e as Genre);
+    s[c].plus(x, y, z, rot, taille, rang, variante, phase, nx, ny, nz);
+  }
+  clore() {
+    for (const k of this.plus.keys()) if (this.cellules[k]) this.joindre(this.cellules[k]!, k);
+    this.vu.x = 1e9;
+  }
+  private joindre(c: Cellule, k: number) {
+    const s = this.plus.get(k);
+    if (!s) return;
+    this.plus.delete(k);
+    c.lots = c.lots.map((l, e) => {
+      const n = s[e].lot(), t = new Float32Array(l.t.length + n.t.length);
+      t.set(l.t); t.set(n.t, l.t.length);
+      return { t, n: l.n + n.n };
+    });
   }
 
   private semer(i: number, j: number): Cellule {
@@ -86,7 +117,9 @@ export class Flore {
     this.colonies(x0, z0, r);
     this.flottants(x0, z0, r);
     this.semees++;
-    return { x: x0 + COTE / 2, z: z0 + COTE / 2, d: 0, lots: this.semis.map((s) => s.lot()) };
+    const c = { x: x0 + COTE / 2, z: z0 + COTE / 2, d: 0, lots: this.semis.map((s) => s.lot()) };
+    this.joindre(c, j * NX + i);
+    return c;
   }
 
   /** Un pied : quelques tiges serrées. */
@@ -244,10 +277,17 @@ export class Flore {
     return fait;
   }
 
+  private densite = 1;
   suivre(cam: THREE.PerspectiveCamera) {
     const c = cam.position;
+    if (this.monde.densite !== this.densite) {
+      // En douceur : quelques pour cent par image.
+      this.densite += THREE.MathUtils.clamp(this.monde.densite - this.densite, -0.01, 0.01);
+      this.champs.forEach((h) => h.eclaircir(this.densite));
+      this.vu.y = 1e6;
+    }
     // Un saut (menu, arrivée) sème tout de suite ; à la nage, une cellule par image suffit.
-    const bond = c.distanceToSquared(this.vu) > 900;
+    const bond = (c.x - this.vu.x) ** 2 + (c.z - this.vu.z) ** 2 > 900;
     const neuf = this.semerAutour(c, bond ? Infinity : 1, bond ? DEPART : RAYON);
     if (!neuf && !bond && c.distanceToSquared(this.vu) < 0.36 && Math.abs(cam.quaternion.dot(this.vuQ)) > 0.99985 && cam.fov === this.vuFov) return;
     this.vu.copy(c); this.vuQ.copy(cam.quaternion); this.vuFov = cam.fov;

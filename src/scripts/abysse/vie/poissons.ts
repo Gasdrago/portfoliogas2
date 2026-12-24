@@ -4,6 +4,7 @@ import type { Monde } from '../monde';
 import { SITES } from '../plan';
 import type { Portee } from './champ';
 import { Corps, courbe } from './corps';
+import { versMonde } from '../grotte';
 import { LIEUX, degage, hasard } from './lieux';
 import { matiere } from './lumiere';
 import type { Uniformes } from '../matieres';
@@ -104,14 +105,17 @@ export class Bancs {
   constructor(monde: Monde) {
     const { scene, eau, qualite } = monde;
     LIEUX.forEach((l, i) => {
-      const D = l.e + 13, a = l.cap + degage(l, i % 2 ? 1.75 : -1.75, D, 6);
+      const salle = l.id === 'petra';
+      const D = l.tour + 13, a = l.cap + degage(l, i % 2 ? 1.75 : -1.75, D, 6);
       // Une boule serrée qui tourne sur elle-même, à côté du monument.
-      this.rade(l.x + Math.sin(a) * D, l.y + 9.5, l.z + Math.cos(a) * D, 0, 640, [4.2, 6, 7, 1], 1.7, 0.36);
+      const [bx, bz] = salle ? versMonde(-15, 34) : [l.x + Math.sin(a) * D, l.z + Math.cos(a) * D];
+      this.rade(bx, l.y + (salle ? 13 : 9.5), bz, 0, 640, [4.2, 6, 7, 1], 1.7, 0.36);
       // Un ruban qui file derrière lui.
-      const E = l.e + 17, b = l.cap + degage(l, Math.PI + (i % 2 ? -0.5 : 0.5), E, 14);
+      const E = l.tour + 17, b = l.cap + degage(l, Math.PI + (i % 2 ? -0.5 : 0.5), E, 14);
       this.rade(l.x + Math.sin(b) * E, l.y + 13, l.z + Math.cos(b) * E, 1, 360, [16, 5, 4, 0.42], 2.1, 0.44);
       const n = SITES[i + 1];
-      if (n) this.rade((l.x + n.x) / 2, Math.max((l.y + n.y) / 2 + 11, -20), (l.z + n.z) / 2, i % 2, 420, [11, 6, 5, 0.55], 1.9, 0.38);
+      // Vers Pétra, il croise devant la gorge.
+      if (n) this.rade((l.x + n.x) / 2 + (n.id === 'petra' ? 22 : 0), Math.max((l.y + n.y) / 2 + 11, -20), (l.z + n.z) / 2, i % 2, 420, [11, 6, 5, 0.55], 1.9, 0.38);
     });
     const max = Math.ceil(640 * Math.max(qualite.vie, 0.4)), r = hasard(404), t = new Float32Array(max * 4).map(() => r());
     const graines = new THREE.InstancedBufferAttribute(t, 4);

@@ -1,7 +1,7 @@
 /** Le courant : une seule ligne qui descend de la surface et relie les treize merveilles, en passant par chaque œil. */
 import * as THREE from 'three';
-import { CHEMINS } from './chemins';
-import { SITES, devant, fondDe, sortie } from './plan';
+import { ARRIVEES, CHEMINS } from './chemins';
+import { SITES, abord, devant, fondDe, sortie } from './plan';
 import type { Merveille } from './types';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -35,6 +35,13 @@ export class Parcours {
         // Le seuil : d'un peu plus haut, face aux pyramides et à leurs lettres éparses.
         const [x, z] = devant(s, oeil[2] + SEUIL);
         ajouter(V(x, s.y + 14, z), but);
+      } else if (ARRIVEES[s.id]) {
+        const suite = ARRIVEES[s.id];
+        suite.forEach((q, k) => {
+          const p = mondeDe(q[0], q[1], q[2]), v = q.length === 6 ? q.slice(3) : suite[k + 1];
+          p.y = Math.max(p.y, fondDe(p.x, p.z) + 2.4);
+          ajouter(p, v ? mondeDe(v[0], v[1], v[2]) : but);
+        });
       } else {
         // On arrive dans l'axe du regard, de plus loin et d'un peu plus haut.
         const l = Math.hypot(oeil[0] - regard[0], oeil[2] - regard[2]);
@@ -53,7 +60,7 @@ export class Parcours {
         p.y = Math.max(p.y, fondDe(p.x, p.z) + 2.4);
         const apres = suite[k + 1];
         // On frôle le monument des yeux, puis on regarde où l'on va.
-        const loin = apres ? mondeDe(apres[0], apres[1], apres[2]) : n ? haut(...devant(n, 90), 7) : mondeDe(q[0] * 1.5, q[1] + 6, q[2] - 60);
+        const loin = apres ? mondeDe(apres[0], apres[1], apres[2]) : n ? haut(...devant(n, (n.recul ?? 66) + 24), 7) : mondeDe(q[0] * 1.5, q[1] + 6, q[2] - 60);
         const coeur = mondeDe(0, Math.max(6, regard[1] * 0.8), 0);
         const d1 = coeur.sub(p).normalize(), d2 = loin.clone().sub(p).normalize();
         if (q.length === 6) { ajouter(p, mondeDe(q[3], q[4], q[5])); return; }
@@ -61,9 +68,9 @@ export class Parcours {
         this.dirs.push(d1.multiplyScalar(chemin ? 0.15 : k ? 0.55 : 1).add(d2.multiplyScalar(chemin ? 1 : k ? 0.9 : 0.35)).normalize());
       });
       if (n) {
-        const o = sortie(i), [bx, bz] = devant(n, 66);
+        const o = sortie(i), [bx, bz] = abord(n);
         const p = haut((o.x + bx) / 2, (o.z + bz) / 2, 5.2);
-        ajouter(p, haut(...devant(n, 78), 6));
+        ajouter(p, haut(...devant(n, (n.recul ?? 66) + 12), 6));
       }
     });
     this.courbe = new THREE.CatmullRomCurve3(pts, false, 'centripetal');

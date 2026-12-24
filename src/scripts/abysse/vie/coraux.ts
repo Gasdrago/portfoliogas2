@@ -156,8 +156,23 @@ const tubes = (nu: number, nv: number) => {
   return F.geo();
 };
 
+/** Anémone : une couronne de bras souples autour d'une bouche, le bout plus clair. */
+const anemone = (bras: number, cotes: number, pas: number) => {
+  const F = new Forme(), r = hasard(88);
+  F.tube([[0, -0.1, 0], [0, 0.12, 0], [0, 0.2, 0]], [0.34, 0.3, 0.24], 9, (k) => [0.35 + 0.2 * k, 0, 0, 0]);
+  for (let b = 0; b < bras; b++) {
+    const a = b * 2.399, q = Math.sqrt((b + 0.6) / bras), l = 0.55 + 0.35 * r(), o = 0.25 + 1.0 * q, c: V[] = [], e: number[] = [];
+    for (let k = 0; k <= pas; k++) {
+      const t = k / pas, h = 0.27 * q + l * Math.sin(o) * (t - 0.18 * t * t) * 0.85, d = a + 0.35 * t * (r() - 0.5);
+      c.push([Math.cos(d) * h, 0.16 + l * Math.cos(o * (0.75 + 0.5 * t)) * t, Math.sin(d) * h]); e.push(0.036 * (1 - 0.5 * t));
+    }
+    F.tube(c, e, cotes, (k) => [0.35 + 0.65 * (k / pas), k / pas, (k / pas) ** 1.5 * 1.6, 1]);
+  }
+  return F.geo();
+};
+
 /** Genres, dans l'ordre des champs : le motif de surface en dépend. */
-export const GENRES = ['roche', 'gorgone', 'branchu', 'table', 'cerveau', 'tonneau', 'tubes'] as const;
+export const GENRES = ['roche', 'gorgone', 'branchu', 'table', 'cerveau', 'tonneau', 'tubes', 'anemone'] as const;
 export type Genre = (typeof GENRES)[number];
 export const maillesCoraux: Record<Genre, () => THREE.BufferGeometry[]> = {
   roche: () => [boule(22, 12, 0.72, 0.13, 1.7), boule(10, 6, 0.72, 0.13, 1.7)],
@@ -167,6 +182,7 @@ export const maillesCoraux: Record<Genre, () => THREE.BufferGeometry[]> = {
   cerveau: () => [boule(26, 14, 0.8, 0.045, 4.1), boule(12, 7, 0.8, 0.045, 4.1)],
   tonneau: () => [tonneau(51, 14), tonneau(14, 7)],
   tubes: () => [tubes(12, 10), tubes(5, 4)],
+  anemone: () => [anemone(46, 5, 5), anemone(15, 3, 2)],
 };
 
 export const matiereCorail = (eau: Uniformes, genre: Genre) => matiere(eau, /* glsl */ `
@@ -202,7 +218,7 @@ void main(){
   float pres = adouci(24., 3., d), ao = vV.x;
   vec3 q = vO + vI.y * 7.;
   Relief B = relief(q, n0, .42);
-  vec3 ton = palette(vI.x) * mix(.8, 1.2, vI.y), alb = ton, bosse = B.n * .5; float lueur = .035;
+  vec3 ton = palette(vI.x) * mix(.8, 1.2, vI.y), alb = ton, bosse = B.n * .5, phos = vec3(0.); float lueur = .035;
   if (uGenre == 0.) {
     // Le rocher : pierre sombre, encroûtée de rose et de brun, algue rase dessus.
     Relief C = relief(q, n0, .13);
@@ -225,6 +241,11 @@ void main(){
     // Sillons en méandres.
     float a = B.t * 9. + dot(q, vec3(26., 31., 23.)), m = sin(a + 2.6 * sin(q.x * 27. + 2. * sin(q.z * 23.)) + 2.4 * sin(q.z * 29. + 1.7 * sin(q.y * 25.)));
     float s = adouci(-.6, .5, m); alb = mix(ton * .42, mix(ton, vec3(.8, .75, .5), .35), mix(.6, s, pres)); ao *= mix(1., .55 + .45 * s, pres); bosse *= .6;
+  } else if (uGenre == 7.) {
+    // Chair translucide ; le bout des bras luit doucement dans le noir.
+    vec3 vif = vI.x < 6.5 ? vec3(.10, .62, .55) : vI.x < 7.5 ? vec3(.62, .20, .60) : vec3(.70, .46, .14);
+    alb = mix(vif * .22, mix(vif, vec3(.9), .35), pow(vV.y, 1.6)); lueur = 0.; bosse *= .3;
+    phos = vif * pow(vV.y, 3.) * vV.w;
   } else {
     // Éponge : pores, côtes sombres dans les creux, lèvre claire.
     float po = adouci(.36, .5, B.h); alb = ton * mix(.5, 1.05, po) * mix(.75, 1.15, vV.y); alb = mix(alb, vec3(.5, .46, .36), adouci(.6, .75, B.t) * .3);
@@ -237,5 +258,6 @@ void main(){
   // Chair fine : la lumière traverse les rameaux ; et une légère fluorescence de près.
   if (uGenre == 1.) c += ton * sol * pow(max(dot(-V, uSoleil), 0.), 3.) * .22;
   c += ton * lueur * ao * exp(uKd.z * vP.y);
+  if (uGenre == 7.) c = c * 1.25 + phos * (.05 + .16 * (uAbri > .001 ? abri(enGrotte(vP)) : 0.));
   rendre(c);
 }`, PORTEE_CORAUX, { uGenre: { value: GENRES.indexOf(genre) } }, { side: genre === 'roche' || genre === 'cerveau' ? THREE.FrontSide : THREE.DoubleSide });

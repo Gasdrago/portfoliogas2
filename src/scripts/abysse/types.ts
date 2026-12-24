@@ -49,6 +49,8 @@ export interface Merveille {
   /** Rayon au sol à garder libre de rochers et de plantes, en mètres. */
   emprise: number;
   ambiance: Ambiance;
+  /** Modèles qui accompagnent le monument : ce qui l'abrite, ce qui y pousse. */
+  decor?: string[];
   /** Réglages des matières du modèle, par nom de matière dans le GLB. */
   matieres?: Record<string, Pierre>;
 }

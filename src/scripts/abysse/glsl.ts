@@ -1,4 +1,5 @@
 /** Morceaux de GLSL partagés par toutes les matières. Tout est en GLSL ES 3.00. */
+import { GROTTE } from './grotte';
 
 export const BRUIT = /* glsl */ `
 float hash21(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -21,11 +22,12 @@ uniform sampler2D tDetail;
 uniform highp sampler2DShadow tOmbre;
 uniform mat4 uOmbre;
 uniform float uTexel;
-
+${GROTTE}
 /* Lumière diffusée le long du regard : intégrale exacte d'une eau qui s'assombrit avec la profondeur. */
 vec3 diffusion(vec3 ro, vec3 rd, float d){
   vec3 a = max(uSigma - uKd * rd.y, vec3(.0012));
   vec3 i = (1. - exp(-a * d)) / a;
+  if (uAbri > .001) i -= penombre(ro, rd, d, a);
   float mu = max(dot(rd, uSoleil), 0.);
   float phase = .82 + .38 * mu * mu + 1.1 * pow(mu, 12.);
   return uTeinte * uSigma * exp(uKd * min(ro.y, 0.)) * i * phase;
@@ -53,7 +55,7 @@ vec3 caustique(vec3 p, float d){
 float ombre(vec3 p, vec3 n){
   vec4 s = uOmbre * vec4(p + n * .12, 1.);
   vec3 c = s.xyz * .5 + .5;
-  if (any(lessThan(c.xy, vec2(.004))) || any(greaterThan(c.xy, vec2(.996))) || c.z > 1.) return 1.;
+  if (any(lessThan(c.xy, vec2(.004))) || any(greaterThan(c.xy, vec2(.996))) || c.z > 1.) return uAbri > .001 ? 1. - abri(enGrotte(p)) : 1.;
   c.z -= .0009;
   float r = hash21(gl_FragCoord.xy) * 6.2831;
   mat2 m = mat2(cos(r), sin(r), -sin(r), cos(r)) * uTexel;
@@ -71,7 +73,9 @@ vec3 ambiante(vec3 p, vec3 n){
   float h = n.y * .5 + .5;
   vec3 prof = exp(uKd * min(p.y, 0.) * 1.1);
   vec3 ciel = mix(uTeinte, vec3(1.), .16) * prof;
-  return ciel * (.1 + .78 * h * h) + uTeinte * prof * vec3(1.15, 1., .8) * .13 * (1. - h);
+  vec3 r = ciel * (.1 + .78 * h * h) + uTeinte * prof * vec3(1.15, 1., .8) * .13 * (1. - h);
+  if (uAbri > .001) { vec3 l = enGrotte(p); float a = abri(l); if (a > .001) r = mix(r, jourDedans(l, n, mix(uTeinte, vec3(1.), .05) * prof, soleilA(p)), a); }
+  return r;
 }
 /* Ce qu'un reflet verrait : eau claire vers le haut, profonde vers le bas. */
 vec3 reflet(vec3 p, vec3 r){

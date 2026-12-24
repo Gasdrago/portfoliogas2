@@ -87,7 +87,7 @@ export class Visite {
     if (!id || this.demandes.has(id) || !this.donnees(i)) return;
     this.demandes.add(id);
     const p = await this.monde.charger(id);
-    this.obstacles.ajouter(id, p);
+    await this.obstacles.ajouter(id, p, this.marche);
     await this.monde.preparer();
   }
 
@@ -210,7 +210,8 @@ export class Visite {
     const moy = this.cumul / this.images;
     this.cumul = this.images = 0;
     const m = this.monde;
-    if (moy > 21.5 && m.echelle > 0.5) { m.echelle = Math.max(0.5, m.echelle * (moy > 34 ? 0.75 : 0.87)); this.stable = 0; }
+    if (moy > 21.5 && m.echelle < 0.7 && m.densite > 0.4) { m.densite *= 0.75; this.stable = 0; }
+    else if (moy > 21.5 && m.echelle > 0.5) { m.echelle = Math.max(0.5, m.echelle * (moy > 34 ? 0.75 : 0.87)); this.stable = 0; }
     else if (moy < 13 && m.echelle < 1 && ++this.stable > 8) { m.echelle = Math.min(1, m.echelle * 1.12); this.stable = -20; }
   }
 

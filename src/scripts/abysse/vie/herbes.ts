@@ -6,7 +6,7 @@ import { hasard } from './lieux';
 import { matiere } from './lumiere';
 
 export const PORTEE_HERBES: Portee = { plein: 8, fin: 62, reste: 0.1 };
-export const PORTEE_ALGUES: Portee = { plein: 13, fin: 46, reste: 0.16 };
+export const PORTEE_ALGUES: Portee = { plein: 14, fin: 58, reste: 0.14 };
 
 const assembler = (p: number[], a: number[], idx: number[]) => {
   const g = new THREE.BufferGeometry();
@@ -85,6 +85,8 @@ void main(){
   vec3 V = normalize(uCam - vP), n = normalize(vN); float k = vI.y;
   // Brun doré, rouge sombre ou vert mousse : une teinte par pied.
   vec3 a = vI.x < .5 ? mix(vec3(.10, .065, .014), vec3(.16, .11, .02), k) : vI.x < 1.5 ? mix(vec3(.12, .018, .026), vec3(.20, .034, .040), k) : mix(vec3(.040, .055, .018), vec3(.085, .090, .026), k);
+  // Dans la grotte, des fougères plus claires : vert tendre, ou bleu pâle.
+  if (vI.x > 3.5) a = mix(vec3(.07, .16, .14), vec3(.15, .26, .21), k); else if (vI.x > 2.5) a = mix(vec3(.085, .18, .04), vec3(.20, .27, .055), k);
   vec3 passe = a * vec3(2.6, 2.3, 2.);
   a *= mix(.7, 1.3, vL.x * vL.y); passe *= mix(.6, 1.3, vL.x);
   rendre(lame(a, passe, n, V, vSol * maille(vP), mix(.14, 1., vL.y)));

@@ -1,8 +1,9 @@
 /** Rochers, aiguilles et arches : le relief que le sol, simple nappe, ne peut pas donner. */
 import * as THREE from 'three';
+import { devantBouche, roc } from './grotte';
 import { creerPierre } from './matieres';
 import type { Monde } from './monde';
-import { MONDE, SITES, adouci, devant, fondDe, nappe, sortie, type Site } from './plan';
+import { MONDE, SITES, abord, adouci, devant, fondDe, nappe, sortie, type Site } from './plan';
 
 export const hasard = (graine: number) => {
   let s = (graine * 48271 + 11) % 2147483647;
@@ -115,7 +116,7 @@ export const passages = (): { x: number; z: number; cap: number; i: number }[] =
   SITES.slice(0, -1).map((_, i) => {
     const n = SITES[i + 1];
     const { x: ax, z: az } = sortie(i);
-    const [bx, bz] = devant(n, 66);
+    const [bx, bz] = abord(n);
     return { x: (ax + bx) / 2, z: (az + bz) / 2, cap: Math.atan2(bx - ax, bz - az), i };
   });
 
@@ -159,13 +160,15 @@ export const semer = (monde: Monde, autour?: Site, rayon = 170): Bloc[] => {
   const blocs: Bloc[] = [];
   const o = new THREE.Object3D();
   const { x0, x1, z0, z1 } = MONDE;
-  const voies = SITES.slice(0, -1).map((_, i) => [sortie(i).x, sortie(i).z, ...devant(SITES[i + 1], 66)]);
+  const voies = SITES.slice(0, -1).map((_, i) => [sortie(i).x, sortie(i).z, ...abord(SITES[i + 1])]);
   const ecart = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
     const vx = bx - ax, vz = bz - az;
     const t = Math.min(1, Math.max(0, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
     return { d: Math.hypot(x - ax - vx * t, z - az - vz * t), t };
   };
   const libre = (x: number, z: number, r: number) => {
+    const { dedans, dehors } = roc(x, z);
+    if (dedans > 0 || dehors < 0.4 || devantBouche(x, z, r)) return false;
     for (const s of SITES) {
       const [ax, az] = devant(s, 70);
       const e = ecart(x, z, s.x, s.z, ax, az);
@@ -227,8 +230,8 @@ export const semer = (monde: Monde, autour?: Site, rayon = 170): Bloc[] => {
       q.loin.visible = !net && d < 230;
     }
   });
-  // Des arches à franchir, là où le relief se resserre.
-  passages().filter((p) => [1, 2, 4, 6, 8, 10].includes(p.i)).forEach((p) => {
+  // Des arches à franchir, là où le relief se resserre. Vers Pétra, c'est la gorge.
+  passages().filter((p) => [1, 2, 4, 8, 10].includes(p.i)).forEach((p) => {
     if (autour && Math.hypot(p.x - autour.x, p.z - autour.z) > rayon - 20) return;
     const m = new THREE.Mesh(arche(p.i + 2, 27 + (p.i % 3) * 5, 13 + (p.i % 4) * 1.6), mat);
     m.position.set(p.x, fondDe(p.x, p.z) - 0.5, p.z);

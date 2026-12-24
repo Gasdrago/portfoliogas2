@@ -1,5 +1,6 @@
 /** Où l'on peut pousser : distances aux merveilles, regard des affiches, relief local. */
 import * as THREE from 'three';
+import { roc } from '../grotte';
 import { MERVEILLES } from '../merveilles';
 import { Parcours, SEUIL } from '../parcours';
 import { MONDE, SITES, adouci, fondDe, nappe } from '../plan';
@@ -30,6 +31,8 @@ export interface Lieu {
   id: string; x: number; z: number; y: number; cap: number;
   /** Rayon laissé au monument. */
   e: number;
+  /** Rayon que les grands nageurs contournent : la grotte de Pétra est bien plus large que sa façade. */
+  tour: number;
   /** L'œil de l'affiche. */
   ox: number; oz: number;
   /** Direction du regard, distance de l'œil au monument, ouverture. */
@@ -45,7 +48,7 @@ export const LIEUX: Lieu[] = SITES.map((s) => {
   const c = Math.cos(s.cap), n = Math.sin(s.cap);
   const ox = s.x + lx * c + lz * n, oz = s.z - lx * n + lz * c;
   const vx = s.x + rx * c + rz * n - ox, vz = s.z - rx * n + rz * c - oz, d = Math.hypot(vx, vz);
-  return { id: s.id, x: s.x, z: s.z, y: s.y, cap: s.cap, e: m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180) };
+  return { id: s.id, x: s.x, z: s.z, y: s.y, cap: s.cap, e: m?.emprise ?? 30, tour: s.id === 'petra' ? 74 : m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180) };
 });
 
 export const proche = (x: number, z: number): Lieu => {
@@ -80,7 +83,7 @@ export const auCourant = (x: number, z: number) => {
 };
 
 /** Les passages où `rochers.ts` dresse une arche : même liste que là-bas. */
-const ARCHES = [1, 2, 4, 6, 8, 10];
+const ARCHES = [1, 2, 4, 8, 10];
 let arches: { x: number; z: number }[] | undefined;
 /** Au pied d'une arche : une tige la traverserait. */
 export const sousArche = (x: number, z: number) => (arches ??= passages().filter((p) => ARCHES.includes(p.i))).some((p) => Math.hypot(p.x - x, p.z - z) < 20);
@@ -97,11 +100,18 @@ export const ici = {
   axe: false,
   /** 0 à 1 : juste hors du champ d'une affiche, là où un bouquet encadre la vue. */
   cadre: 0,
+  /** Eau libre jusqu'à la paroi de la grotte : dedans, ou dehors. */
+  salle: 0, large: 99,
 };
 /** Les tiges penchent : les distances demandées au varech sont prises avec cette marge. */
 const PENCHE = 1.6;
 export const situer = (x: number, z: number) => {
   ici.bord = ici.loin = 1e9; ici.champ = false; ici.axe = false; ici.cadre = 0;
+  const { dedans, dehors } = roc(x, z);
+  ici.salle = dedans; ici.large = dehors;
+  // Rien ne pousse dans la roche ; dans la salle, le haut varech est planté à la main (jardin.ts).
+  if (dedans < 0.5 && dehors < 0.5) ici.axe = true;
+  if (dedans > 0 || dehors < 2) ici.champ = true;
   for (const l of LIEUX) {
     const d = Math.hypot(x - l.x, z - l.z);
     if (d > 150) continue;
@@ -142,7 +152,8 @@ export const degage = (l: Lieu, angle: number, loin: number, rayon: number) => {
     let c = 0.05 * k;
     for (let q = 0; q < 5; q++) {
       const px = x + (q ? Math.cos(q * 1.571) * rayon : 0), pz = z + (q ? Math.sin(q * 1.571) * rayon : 0);
-      c += bois(px, pz) * 0.5 + Math.max(0, fondDe(px, pz) - l.y - 3) * 0.12;
+      const { dedans, dehors } = roc(px, pz);
+      c += (dedans > 0 || dehors < 2 ? 1 : 0) + bois(px, pz) * 0.5 + Math.max(0, fondDe(px, pz) - l.y - 3) * 0.12;
     }
     if (c < m) { m = c; mieux = a; }
   }

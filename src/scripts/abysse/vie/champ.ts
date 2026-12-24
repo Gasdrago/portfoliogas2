@@ -31,7 +31,9 @@ export class Champ {
   private n: number[] = [];
 
   /** `jusque` : distance où chaque niveau de détail laisse la place au suivant. `dense` : part gardée partout, selon la machine. */
-  constructor(scene: THREE.Scene, geos: THREE.BufferGeometry[], private jusque: number[], mat: THREE.ShaderMaterial, private portee: Portee, private max: number[], private rayon: number, private haut: number, private dense = 1) {
+  constructor(scene: THREE.Scene, geos: THREE.BufferGeometry[], private jusque: number[], private mat: THREE.ShaderMaterial, private portee: Portee, private max: number[], private rayon: number, private haut: number, private dense = 1) {
+    this.plein = dense;
+    this.places = max;
     mat.uniforms.uPart.value = dense;
     geos.forEach((geo, i) => {
       const g = new THREE.InstancedBufferGeometry();
@@ -52,6 +54,11 @@ export class Champ {
     });
   }
 
+  private plein: number;
+  private places: number[];
+  /** Éclaircit l'espèce quand la machine peine : les derniers rangs rentrent dans le sol. */
+  eclaircir(k: number) { this.dense = this.mat.uniforms.uPart.value = this.plein * k; this.max = this.places.map((n) => Math.ceil(n * k)); }
+
   debut() { this.n.fill(0); }
 
   /** Ajoute les plants d'une cellule que la caméra peut voir. */
@@ -61,7 +68,7 @@ export class Champ {
       const x = t[o], y = t[o + 1], z = t[o + 2], e = t[o + 4];
       const d = Math.hypot(x - c.x, z - c.z);
       if (t[o + 5] >= part(portee, d - marge) * dense) continue;
-      const cy = y + this.haut * e * 0.5, r = this.rayon * e + this.haut * e * 0.5 + marge;
+      const cy = y + this.haut * e * 0.5, r = this.rayon * e + Math.abs(this.haut) * e * 0.5 + marge;
       let vu = true;
       for (let q = 0; q < 4 && vu; q++) {
         const p = plans[q].normal;

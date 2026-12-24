@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { BRUIT, EAU } from './glsl';
+import { REPERE } from './grotte';
 
 export type Uniformes = Record<string, THREE.IUniform>;
 
@@ -21,6 +22,8 @@ export const uniformesEau = (): Uniformes => ({
   tOmbre: { value: null },
   uOmbre: { value: new THREE.Matrix4() },
   uTexel: { value: 1 / 2048 },
+  uGrotte: { value: new THREE.Vector4(REPERE.x, REPERE.z, REPERE.c, REPERE.s) },
+  uAbri: { value: 0 },
 });
 
 export interface Pierre {

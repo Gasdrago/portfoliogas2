@@ -23,8 +23,20 @@ export class Obstacles {
     }
   }
 
-  ajouter(id: string, p: SitePose) {
-    if (this.grilles.has(id)) return;
+  private enCours = new Map<string, Promise<void>>();
+
+  /** `doux` : le calcul s'étale sur plusieurs images, pour ne pas figer la nage. */
+  ajouter(id: string, p: SitePose, doux = false): Promise<void> {
+    if (this.grilles.has(id)) return Promise.resolve();
+    let c = this.enCours.get(id);
+    if (!c) this.enCours.set(id, c = this.remplir(id, p, doux));
+    return c;
+  }
+
+  private async remplir(id: string, p: SitePose, doux: boolean) {
+    // Laisse d'abord s'inscrire la demande : tout ce qui suit peut s'interrompre.
+    await Promise.resolve();
+    let debut = performance.now();
     p.groupe.updateMatrixWorld(true);
     const inv = p.groupe.matrixWorld.clone().invert();
     const boite = new THREE.Box3();
@@ -42,7 +54,7 @@ export class Obstacles {
         objets.push({ m, l });
       }
     });
-    if (boite.isEmpty()) return;
+    if (boite.isEmpty()) { this.enCours.delete(id); return; }
     const n = boite.getSize(new THREE.Vector3()).toArray().map((x) => Math.ceil(x / C) + 1) as [number, number, number];
     const plein = new Uint8Array(n[0] * n[1] * n[2]);
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
@@ -50,6 +62,10 @@ export class Obstacles {
       const pos = m.geometry.attributes.position, ix = m.geometry.index;
       const nb = ix ? ix.count : pos.count;
       for (let t = 0; t < nb; t += 3) {
+        if (doux && t % 768 === 0 && performance.now() - debut > 4) {
+          await new Promise(requestAnimationFrame);
+          debut = performance.now();
+        }
         a.fromBufferAttribute(pos, ix ? ix.getX(t) : t).applyMatrix4(l);
         b.fromBufferAttribute(pos, ix ? ix.getX(t + 1) : t + 1).applyMatrix4(l);
         c.fromBufferAttribute(pos, ix ? ix.getX(t + 2) : t + 2).applyMatrix4(l);
@@ -61,13 +77,15 @@ export class Obstacles {
         }
       }
     }
+    // Déchargé entre-temps : on l'oublie.
+    if (!this.enCours.delete(id)) return;
     this.grilles.set(id, {
       inv, mat: p.groupe.matrixWorld.clone(), min: boite.min.clone(), n, plein,
       centre: boite.getCenter(new THREE.Vector3()).applyMatrix4(p.groupe.matrixWorld), rayon: boite.getSize(new THREE.Vector3()).length() / 2,
     });
   }
 
-  oublier(id: string) { this.grilles.delete(id); }
+  oublier(id: string) { this.grilles.delete(id); this.enCours.delete(id); }
 
   /** Écarte un point de ce qui l'entoure. Vrai si on a touché quelque chose. */
   pousser(p: THREE.Vector3, r = 0.7): boolean {

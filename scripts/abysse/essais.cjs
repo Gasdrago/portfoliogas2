@@ -44,6 +44,8 @@ const dit = (ok, quoi, detail = '') => { if (!ok) ratés++; console.log(`${ok ? 
     const nom = await p.evaluate(() => document.querySelector('.carte.la .carte__nom')?.textContent);
     dit(!!nom, `  carte : ${nom}`);
     // Dégagement du parcours : la caméra ne passe pas dans la pierre.
+    // Les collisions se calculent par tranches : on attend qu'elles soient là.
+    await p.waitForFunction((i) => visite['obstacles'].grilles.has(visite.donnees(i).id), i, { timeout: 60000 });
     const choc = await p.evaluate(([a, z]) => { const V = visite.monde.camera.position.constructor; let n = 0, pire = 0; for (let s = a; s < z; s += 0.5) { const q = new V(), d = new V(); visite.parcours.lire(s, q, d); const r = q.clone(); visite['obstacles'].pousser(r, 0.6); const x = r.distanceTo(q); if (x > 0.05) { n++; pire = Math.max(pire, x); } } return [n, +pire.toFixed(2)]; }, [i ? (c.o[i - 1] + c.o[i]) / 2 : 0, i < c.nb - 1 ? (c.o[i] + c.o[i + 1]) / 2 : c.L]);
     dit(!choc[0], '  parcours dégagé', choc[0] ? `${choc[0]} points, jusqu’à ${choc[1]} m dans l’obstacle` : '');
     for (let k = 0; k < 4; k++) { await p.mouse.wheel(0, 240); await pas(0.25); }

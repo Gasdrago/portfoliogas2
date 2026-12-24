@@ -10,6 +10,8 @@ export interface Site {
   y: number;
   /** Rotation autour de la verticale : la façade (+z local) regarde la personne qui arrive. */
   cap: number;
+  /** D'où l'on arrive, devant la façade ; 66 m sauf mention contraire. */
+  recul?: number;
 }
 
 // Le soleil vient de +z : chaque façade lui fait face de biais, pour une lumière rasante.
@@ -24,7 +26,7 @@ export const SITES: Site[] = [
   { id: 'taj', x: 250, z: 75, y: -29, cap: VERS_OUEST - 0.15 },
   { id: 'stonehenge', x: 72, z: 88, y: -29, cap: VERS_OUEST },
   { id: 'angkor', x: -110, z: 80, y: -31, cap: VERS_OUEST + 0.12 },
-  { id: 'petra', x: -290, z: 62, y: -33, cap: VERS_OUEST + 0.05 },
+  { id: 'petra', x: -290, z: 62, y: -33, cap: VERS_OUEST + 0.05, recul: 140 },
   { id: 'colisee', x: -250, z: -110, y: -35, cap: VERS_EST + 0.15 },
   { id: 'babylone', x: -70, z: -98, y: -37, cap: VERS_EST + 0.84 },
   { id: 'mausolee', x: 112, z: -104, y: -39, cap: VERS_EST - 0.12 },
@@ -74,16 +76,19 @@ const segment = (px: number, pz: number, ax: number, az: number, bx: number, bz:
 /** Point d'où l'on arrive, à la distance donnée devant la façade. */
 export const devant = (s: Site, d: number): [number, number] => [s.x + Math.sin(s.cap) * d, s.z + Math.cos(s.cap) * d];
 
+/** Là où commence l'approche d'une merveille. */
+export const abord = (s: Site) => devant(s, s.recul ?? 66);
+
 /** Par où l'on quitte une merveille : le flanc le plus proche de la suivante. `cote` : +1 à droite de la façade, -1 à gauche. */
 export const sortie = (i: number, r = 34): { x: number; z: number; cote: number } => {
   const s = SITES[i], n = SITES[i + 1] ?? s;
-  const [bx, bz] = devant(n, 66);
+  const [bx, bz] = abord(n);
   const bouts = [1, -1].map((c) => ({ x: s.x + Math.cos(s.cap) * r * c, z: s.z - Math.sin(s.cap) * r * c, cote: c }));
   return Math.hypot(bouts[0].x - bx, bouts[0].z - bz) < Math.hypot(bouts[1].x - bx, bouts[1].z - bz) ? bouts[0] : bouts[1];
 };
 
 const VOIES = SITES.slice(0, -1).map((_, i) => {
-  const a = sortie(i), [bx, bz] = devant(SITES[i + 1], 66);
+  const a = sortie(i), [bx, bz] = abord(SITES[i + 1]);
   return [a.x, a.z, bx, bz] as const;
 });
 
@@ -98,7 +103,7 @@ export const hauteur = (x: number, z: number): number => {
   let ps = 0, pt = 0, libre = 0;
   for (let i = 0; i < SITES.length; i++) {
     const s = SITES[i];
-    const [ax, az] = devant(s, 66);
+    const [ax, az] = abord(s);
     const d = segment(x, z, s.x, s.z, ax, az);
     const w = 1 / (d * d + 60);
     ps += w * s.y;

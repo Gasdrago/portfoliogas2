@@ -57,6 +57,8 @@ vec3 lame(vec3 alb, vec3 passe, vec3 n, vec3 V, vec3 sol, float ao){
   float meme = adouci(-.12, .12, s * v), force = abs(s) * .8 + .2;
   float contre = pow(max(dot(-V, uSoleil), 0.), 5.);
   vec3 na = v < 0. ? -n : n;
+  // Sous la voûte, les feuilles se détachent du fond : l'œil s'est habitué.
+  if (uAbri > .001) ao *= 1. + 1.5 * abri(enGrotte(vP));
   return alb * (sol * force * meme * .318 + ambiante(vP, na) * ao)
     + passe * (sol * force * (1. - meme * .75) * (.3 + 1.1 * contre) + ambiante(vP, vec3(0., 1., 0.)) * .22 * ao);
 }
