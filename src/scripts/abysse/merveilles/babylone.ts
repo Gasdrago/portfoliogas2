@@ -28,7 +28,7 @@ const babylone: Merveille = {
   matieres: {
     pierre: { teinte: [1.15, 1, 0.95], relief: 1.6, bosse: 0.5, vie: 0.35 },
     appareil: { teinte: [1.35, 1.05, 1], relief: 1.6, bosse: 0.5, joints: 0.55, vie: 0.35 },
-    marbre: { relief: 2, bosse: 0.3, vie: 0.15, poli: 0, double: true },
+    marbre: { relief: 2, bosse: 0.3, vie: 0.15, poli: 0, double: true, feuille: true, teinte: [0.82, 0.86, 0.95] },
   },
 };
 export default babylone;

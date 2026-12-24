@@ -26,7 +26,7 @@ export const SITES: Site[] = [
   { id: 'angkor', x: -110, z: 80, y: -31, cap: VERS_OUEST + 0.12 },
   { id: 'petra', x: -290, z: 62, y: -33, cap: VERS_OUEST + 0.05 },
   { id: 'colisee', x: -250, z: -110, y: -35, cap: VERS_EST + 0.15 },
-  { id: 'babylone', x: -70, z: -98, y: -37, cap: VERS_EST },
+  { id: 'babylone', x: -70, z: -98, y: -37, cap: VERS_EST + 0.84 },
   { id: 'mausolee', x: 112, z: -104, y: -39, cap: VERS_EST - 0.12 },
   { id: 'zeus', x: 292, z: -122, y: -41, cap: VERS_EST - 0.05 },
   { id: 'rhodes', x: 210, z: -285, y: -44, cap: VERS_OUEST - 0.2 },

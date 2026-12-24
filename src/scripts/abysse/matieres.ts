@@ -43,9 +43,14 @@ export interface Pierre {
   /** Terrain : sable, rides et roche selon la pente. */
   terrain?: boolean;
   double?: boolean;
+  /** Feuillage : la lumière traverse, les palmes ondulent. */
+  feuille?: boolean;
 }
 
 const VERT = /* glsl */ `
+#ifdef FEUILLE
+uniform float uTemps;
+#endif
 #ifdef USE_COULEUR
 in vec4 color;
 #endif
@@ -56,6 +61,17 @@ void main(){
   p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
   #endif
   vec4 w = modelMatrix * p;
+  #ifdef FEUILLE
+  {
+    vec4 pied = vec4(0., 0., 0., 1.);
+    #ifdef USE_INSTANCING
+    pied = instanceMatrix * pied;
+    #endif
+    pied = modelMatrix * pied;
+    float l = min(length(w.xz - pied.xz), 3.), ph = uTemps * .8 + pied.x * .31 + pied.z * .23;
+    w.xyz += l * vec3(.045 * sin(ph + w.y * .4), .035 * sin(ph * 1.3 + l), .03 * cos(ph * .8 + w.x * .3));
+  }
+  #endif
   vP = w.xyz; vO = w.xyz; vN = normalize(mat3(modelMatrix) * n);
   #ifdef USE_COULEUR
   vC = color;
@@ -146,8 +162,15 @@ void main(){
   float ao = vC.a * mix(.62, 1., adouci(.25, .6, h)) * creux;
   float nl = max(dot(n, uSoleil), 0.) * adouci(-.05, .2, dot(n0, uSoleil));
   float om = nl > 0. ? ombre(vP, n0) : 0.;
+  #ifdef FEUILLE
+  float envers = max(-dot(n0, uSoleil), 0.);
+  if (envers > 0.) om = ombre(vP, -n0);
+  #endif
   vec3 sol = soleilA(vP) * om * caustique(vP, d);
   vec3 lum = sol * nl * .318 + ambiante(vP, n) * ao;
+  #ifdef FEUILLE
+  lum += sol * envers * vec3(.42, .5, .16);
+  #endif
   vec3 c = alb * lum * (1. - metal);
   if (poli > .001 || metal > .001) {
     vec3 r = reflect(-V, n);
@@ -168,6 +191,7 @@ export const creerPierre = (eau: Uniformes, o: Pierre = {}, couleur = false): TH
   if (o.joints) defines.JOINTS = '';
   if (o.terrain) defines.TERRAIN = '';
   if (o.double) defines.DOUBLE = '';
+  if (o.feuille) defines.FEUILLE = '';
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VERT,

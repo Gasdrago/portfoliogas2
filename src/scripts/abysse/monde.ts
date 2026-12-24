@@ -95,9 +95,14 @@ export class Monde {
     this.centreOmbre.x = 1e9;
   }
 
-  async charger(id: string): Promise<SitePose> {
-    const deja = this.poses.get(id);
-    if (deja) return deja;
+  charger(id: string): Promise<SitePose> {
+    let p = this.enCours.get(id);
+    if (!p) this.enCours.set(id, p = this.poser(id));
+    return p;
+  }
+  private enCours = new Map<string, Promise<SitePose>>();
+
+  private async poser(id: string): Promise<SitePose> {
     const site = SITES.find((s) => s.id === id)!;
     const donnees = this.donnees.find((m) => m.id === id)!;
     const groupe = new THREE.Group();
@@ -141,6 +146,7 @@ export class Monde {
     const p = this.poses.get(id);
     if (!p) return;
     this.poses.delete(id);
+    this.enCours.delete(id);
     p.groupe.removeFromParent();
     p.groupe.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -269,6 +275,7 @@ export class Monde {
       [m.material].flat().forEach((x) => (x as THREE.Material | undefined)?.dispose());
     });
     this.image.detruire();
+    this.eau.tDetail.value.dispose();
     this.surface.cible.dispose();
     this.carteOmbre.dispose();
     this.rendu.dispose();

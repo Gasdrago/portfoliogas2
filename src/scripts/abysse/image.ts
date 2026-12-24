@@ -65,7 +65,7 @@ void main(){ vec3 c = texture(t, vUv).rgb * .29;
 
     this.pBas = new Passe(/* glsl */ `
 precision highp float; in vec2 vUv; out vec4 sortie; uniform sampler2D t; uniform vec2 uPas; uniform float uSeuil;
-vec4 k(vec2 o){ vec3 c = min(texture(t, vUv + o * uPas).rgb, vec3(16.)); float m = max(c.r, max(c.g, c.b)); c *= max(m - uSeuil, 0.) / max(m, 1e-3); float w = 1. / (1. + m * uSeuil); return vec4(c * w, w); }
+vec4 k(vec2 o){ vec3 c = clamp(texture(t, vUv + o * uPas).rgb, vec3(0.), vec3(16.)); float m = max(c.r, max(c.g, c.b)); c *= max(m - uSeuil, 0.) / max(m, 1e-3); float w = 1. / (1. + m * uSeuil); return vec4(c * w, w); }
 void main(){ vec4 a = k(vec2(-1, -1)) + k(vec2(1, -1)) + k(vec2(-1, 1)) + k(vec2(1, 1)); sortie = vec4(a.rgb / a.a, 1.); }`,
       { t: { value: null }, uPas: { value: new THREE.Vector2() }, uSeuil: { value: 0 } });
 

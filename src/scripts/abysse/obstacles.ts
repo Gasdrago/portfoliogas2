@@ -32,10 +32,15 @@ export class Obstacles {
     p.groupe.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      const l = inv.clone().multiply(m.matrixWorld);
       m.geometry.computeBoundingBox();
-      boite.union(m.geometry.boundingBox!.clone().applyMatrix4(l));
-      objets.push({ m, l });
+      const im = m as THREE.InstancedMesh;
+      // Une pièce répétée compte à chaque place où elle est posée.
+      for (let i = 0; i < (im.isInstancedMesh ? im.count : 1); i++) {
+        const l = inv.clone().multiply(m.matrixWorld);
+        if (im.isInstancedMesh) l.multiply((im.getMatrixAt(i, M), M));
+        boite.union(m.geometry.boundingBox!.clone().applyMatrix4(l));
+        objets.push({ m, l });
+      }
     });
     if (boite.isEmpty()) return;
     const n = boite.getSize(new THREE.Vector3()).toArray().map((x) => Math.ceil(x / C) + 1) as [number, number, number];
@@ -107,3 +112,4 @@ export class Obstacles {
 }
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
+const M = new THREE.Matrix4();
