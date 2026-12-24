@@ -18,7 +18,7 @@ const pyramides: Merveille = {
   regard: [0, 2.4 + 60 * (695 / 4213), 0],
   champ: 49,
   emprise: 34,
-  lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
+  lettres: traces.map((t, i) => ({ ...t, p: P[i], e: P[i] * 0.016 })),
   ambiance: { teinte: [0.05, 0.15, 0.225], sigma: [0.0165, 0.0122, 0.0112], soleil: [15.5, 7.4, 3.6], rayons: 1.1 },
   matieres: {
     pierre: { relief: 1, bosse: 1.1, vie: 0.72 },
