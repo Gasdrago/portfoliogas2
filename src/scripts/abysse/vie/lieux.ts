@@ -1,7 +1,7 @@
 /** Où l'on peut pousser : distances aux merveilles, regard des affiches, relief local. */
 import * as THREE from 'three';
 import { MERVEILLES } from '../merveilles';
-import { Parcours } from '../parcours';
+import { Parcours, SEUIL } from '../parcours';
 import { MONDE, SITES, adouci, fondDe, nappe } from '../plan';
 import { passages } from '../rochers';
 
@@ -113,8 +113,10 @@ export const situer = (x: number, z: number) => {
     if (r < 14 + PENCHE) ici.champ = true;
     // Le soleil vient de +z : aucune ombre de tige sur l'œil ni juste devant lui.
     if (vz > 0 && vz < 25 + PENCHE && Math.abs(vx) < 8) ici.champ = true;
+    if (f > -1 && c < 4.5 && f < l.d) ici.axe = true;
+    // Le seuil regarde les pyramides de plus loin que l'œil : le champ s'ouvre depuis lui.
+    if (l === LIEUX[0] && f > -SEUIL && c < 6 + (f + SEUIL) * 0.5) ici.champ = true;
     if (f < -1) continue;
-    if (c < 4.5 && f < l.d) ici.axe = true;
     const m = c - f * l.m;
     if (f < l.d + l.e + 12) {
       if (m < PENCHE) ici.champ = true;

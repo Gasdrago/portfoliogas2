@@ -236,7 +236,7 @@ export class Nage {
     this.avant.copy(P).sub(this.camera.position).normalize();
     this.camera.position.copy(P);
     const l = Math.atan2(-D.x, -D.z) + this.dl - this.sourisL.x * 0.07 * loin;
-    const t = borne(Math.asin(borne(D.y, -1, 1)) + this.dt + this.leve * 0.36 - this.sourisL.y * 0.045 * loin, -1.4, 1.4);
+    const t = borne(Math.asin(borne(D.y, -1, 1)) + this.dt + this.leve * 0.06 - this.sourisL.y * 0.045 * loin, -1.4, 1.4);
     this.camera.rotation.set(t, l, this.calme ? 0 : Math.sin(this.temps * 0.4) * 0.008 * loin, 'YXZ');
     this.pos.copy(P);
   }

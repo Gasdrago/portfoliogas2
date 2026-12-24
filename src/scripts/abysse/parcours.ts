@@ -6,6 +6,8 @@ import type { Merveille } from './types';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const PAR = 40;
+/** Recul du seuil, derrière le premier œil. */
+export const SEUIL = 30;
 
 export class Parcours {
   longueur: number;
@@ -30,14 +32,14 @@ export class Parcours {
       const mondeDe = (x: number, y: number, z: number) => V(x, y, z).applyMatrix4(mat);
       const but = mondeDe(regard[0], regard[1], regard[2]);
       if (i === 0) {
-        const [x, z] = devant(s, oeil[2] + 74);
-        ajouter(V(x, -2.2, z), but.clone().setY(-9));
-        const [x2, z2] = devant(s, oeil[2] + 50);
-        ajouter(V(x2, -7, z2), but.clone().setY(-14));
+        // Le seuil : d'un peu plus haut, face aux pyramides et à leurs lettres éparses.
+        const [x, z] = devant(s, oeil[2] + SEUIL);
+        ajouter(V(x, s.y + 14, z), but);
+      } else {
+        const a = mondeDe(oeil[0] * 0.6, 0, oeil[2] + 24);
+        a.y = Math.max(s.y + oeil[1] + 5, fondDe(a.x, a.z) + 5);
+        ajouter(a, but);
       }
-      const a = mondeDe(oeil[0] * 0.6, 0, oeil[2] + 24);
-      a.y = Math.max(s.y + oeil[1] + 5, fondDe(a.x, a.z) + 5);
-      ajouter(a, but);
       rangs.push(pts.length);
       ajouter(mondeDe(oeil[0], oeil[1], oeil[2]), but);
       const n = SITES[i + 1];

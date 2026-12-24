@@ -20,14 +20,14 @@ export const signaler = (monde: Monde, oeils: THREE.Vector3[]) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('alea', new THREE.BufferAttribute(al, 4));
-  const hauteur = { value: 1 };
+  const hauteur = { value: 1 }, force = { value: 1 };
   const m = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    uniforms: { ...monde.eau, uHaut: hauteur },
+    uniforms: { ...monde.eau, uHaut: hauteur, uForce: force },
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
-in vec4 alea; uniform float uTemps, uHaut; out vec3 vP; out float vA;
+in vec4 alea; uniform float uTemps, uHaut, uForce; out vec3 vP; out float vA;
 void main(){
   float t = fract(alea.x + uTemps * (.034 + .02 * alea.y));
   float y = t * -position.y;
@@ -36,7 +36,7 @@ void main(){
   vec3 p = position + vec3(cos(a) * r * alea.w, y, sin(a) * r * alea.w);
   p.x += sin(uTemps * 1.7 + alea.y * 40. + y) * .07;
   vP = p;
-  vA = smoothstep(4., 15., distance(cameraPosition.xz, position.xz)) * smoothstep(0., .04, t) * smoothstep(1., .93, t);
+  vA = uForce * smoothstep(4., 15., distance(cameraPosition.xz, position.xz)) * smoothstep(0., .04, t) * smoothstep(1., .93, t);
   vec4 v = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * v;
   float d = (.035 + .11 * alea.y * alea.y) * (1. + t);
@@ -61,4 +61,5 @@ void main(){
   p.renderOrder = 5;
   monde.scene.add(p);
   monde.vies.push(() => { hauteur.value = monde.image.scene.height / 2; });
+  return force;
 };

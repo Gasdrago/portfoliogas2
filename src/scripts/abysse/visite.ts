@@ -41,6 +41,8 @@ export class Visite {
   private taille = '';
   private rang = -1;
   private stable = 0;
+  private serre = 1;
+  private signes: { value: number };
 
   constructor(private canvas: HTMLCanvasElement, readonly qualite: Qualite, calme: boolean) {
     this.monde = new Monde(canvas, qualite, MERVEILLES);
@@ -50,7 +52,7 @@ export class Visite {
     this.nage = new Nage(canvas, this.monde.camera, this.parcours, this.obstacles);
     this.nage.calme = calme;
     this.monde.vies.push(peupler(this.monde));
-    signaler(this.monde, this.parcours.oeils.map((o) => { const p = new THREE.Vector3(); this.parcours.lire(o, p, new THREE.Vector3()); return p; }));
+    this.signes = signaler(this.monde, this.parcours.oeils.map((o) => { const p = new THREE.Vector3(); this.parcours.lire(o, p, new THREE.Vector3()); return p; }));
   }
 
   static qualite(): Qualite {
@@ -130,7 +132,10 @@ export class Visite {
     const cle = `${l}|${h}|${d}|${this.monde.echelle}`;
     if (cle !== this.taille) { this.taille = cle; this.monde.taille(l, h, d); }
     this.nage.avancer(dt);
-    this.cadrer(l / h);
+    this.cadrer(l / h, dt);
+    // Au seuil, l'eau est plus sombre sous le titre et rien ne passe devant.
+    this.signes.value = 1 - this.nage.leve;
+    this.monde.image.exposition = 1 - 0.3 * this.nage.leve;
     this.monde.rendre(dt);
     const r = this.parcours.rang(this.nage.mode === 'courant' ? this.nage.s : (this.nage.s = this.proche()));
     if (r !== this.rang) { this.rang = r; void this.voisines(r); }
@@ -168,9 +173,13 @@ export class Visite {
   }
 
   /** Le champ s'ouvre ou se resserre pour que l'affiche tienne dans l'écran, quel que soit son format. */
-  private cadrer(aspect: number) {
+  private cadrer(aspect: number, dt: number) {
     const cam = this.monde.camera;
     let v = Math.max(Math.tan(rad(29)), Math.min(Math.tan(rad(42)), Math.tan(rad(21)) / aspect));
+    // Du seuil au premier œil, un cadre serré sur les pyramides : elles ne font que grandir.
+    const avant = this.nage.mode === 'courant' && this.nage.s < this.parcours.oeils[0] ? 1 : 0;
+    this.serre += (avant - this.serre) * (1 - Math.exp(-dt * 1.4));
+    v += (Math.max(0.27, 0.32 / aspect) - v) * this.serre;
     const p = [...this.monde.poses.values()].reduce<{ d: number; m?: Merveille }>((q, x) => {
       const d = x.oeil.distanceTo(cam.position);
       return d < q.d ? { d, m: x.donnees } : q;
