@@ -8,6 +8,10 @@ export const CHEMINS: Record<string, number[][]> = {
   stonehenge: [[0, 3, 28], [0, 3, 14], [0, 3.6, 5.5], [-0.8, 4.2, -0.5], [-0.4, 5.4, -4.5], [1.2, 7.8, -9], [-1, 10.2, -16], [-9, 11, -28]],
   // Par une arcade du rez-de-chaussée, dans l'arène, puis au-dessus de l'anneau rompu.
   colisee: [[0, 2.4, 46], [0, 2.7, 29], [-0.2, 8, 20.5], [-0.9, 14, 13], [-0.5, 12.4, 7], [2.5, 9.8, 2], [9, 11, -1], [20, 15.6, -1.8], [37, 15, -5]],
+  // Dans le creux du vallon, sous les remparts, puis par-dessus la crête.
+  muraille: [[0.6, 10.5, 31], [-0.8, 8.8, 18, 2, 9, -8], [5.4, 9.4, 6, 4, 12, -14], [1, 15.4, -7, -8, 17, -26], [-14, 18, -14], [-36, 16, -14]],
+  // Au-dessus de la galerie, entre la tour centrale et la tour d'angle, puis le long du sanctuaire.
+  angkor: [[-0.6, 11, 42, -2, 12, 0], [-1.6, 13, 29, -4, 14, 0], [-8, 13.8, 15, -4, 16, 0], [-9.4, 13, 3, -3, 16, -4], [-9, 12.6, -12], [-10, 12, -30]],
   // Le long des colonnes, à hauteur des lettres, puis autour de la falaise.
   petra: [[-3, 7, 21.5], [4, 11.5, 19], [16, 14.5, 21.5], [30, 14, 20], [39, 12, 4]],
   // Le voyage finit entre les jambes du colosse, puis on se retourne vers lui, à contre-jour.
