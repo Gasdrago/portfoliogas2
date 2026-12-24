@@ -84,7 +84,7 @@ void main(){
   } else {
     // Les lames se raréfient avec la distance ; celles qui restent s'élargissent.
     float seuil = d < uJusque.x ? mix(1.12, .595, adouci(uJusque.x * .35, uJusque.x * .95, d)) : mix(.595, .32, adouci(uJusque.x * 1.1, uJusque.y * .95, d));
-    float la = adouci(0., .12, seuil - aL.w) * g * adouci(.7, 2., distance(pied + c, uCam));
+    float la = adouci(0., .12, seuil - aL.w) * g * adouci(1.2, 1.8, distance(pied + c, uCam));
     float gros = mix(1., 2.3, adouci(6., 60., d));
     float az = aL.y + iA.w, L = aL.z * iB.z * la;
     vec3 r = vec3(cos(az), 0., sin(az));
@@ -108,7 +108,8 @@ void main(){
       S = S * cos(tw) + N * sin(tw); N = cross(S, D);
       // Lancéolée : large dès la base, longue pointe.
       float pr = pow(min(v * 3.4 + .06, 1.), .7) * pow(max(1. - v, 0.), .62);
-      large = L * .078 * pr * gros;
+      // Trop près des yeux, la lame s'affine puis s'efface.
+      large = L * .078 * pr * gros * adouci(1.2, 2.6, distance(pied + p, uCam));
       p += S * u * large - N * u * u * large * .35 + N * sin(v * 17. + az * 9.) * u * large * .28;
       n = normalize(N + S * u * .55); vS = D;
     }
