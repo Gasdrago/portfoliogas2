@@ -44,8 +44,6 @@ export interface Merveille {
   regard: Vec3;
   champ: number;
   lettres: Lettre[];
-  /** Points de passage du courant après l'œil, dans le repère du monument : une arche, une brèche, un portique. */
-  chemin?: Vec3[];
   /** Rayon au sol à garder libre de rochers et de plantes, en mètres. */
   emprise: number;
   ambiance: Ambiance;

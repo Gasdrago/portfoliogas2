@@ -1,5 +1,6 @@
 /** Le courant : une seule ligne qui descend de la surface et relie les treize merveilles, en passant par chaque œil. */
 import * as THREE from 'three';
+import { CHEMINS } from './chemins';
 import { SITES, devant, fondDe, sortie } from './plan';
 import type { Merveille } from './types';
 
@@ -41,7 +42,8 @@ export class Parcours {
       ajouter(mondeDe(oeil[0], oeil[1], oeil[2]), but);
       const n = SITES[i + 1];
       const c = sortie(i).cote;
-      const suite = m?.chemin ?? [[c * emprise * 0.72, oeil[1] + 5, oeil[2] * 0.52], [c * (emprise + 7), oeil[1] + 6, 1]];
+      const chemin = CHEMINS[s.id];
+      const suite = chemin ?? [[c * emprise * 0.72, oeil[1] + 5, oeil[2] * 0.52], [c * (emprise + 7), oeil[1] + 6, 1]];
       suite.forEach((q, k) => {
         const p = mondeDe(q[0], q[1], q[2]);
         p.y = Math.max(p.y, fondDe(p.x, p.z) + 2.4);
@@ -51,7 +53,7 @@ export class Parcours {
         const coeur = mondeDe(0, Math.max(6, regard[1] * 0.8), 0);
         const d1 = coeur.sub(p).normalize(), d2 = loin.clone().sub(p).normalize();
         pts.push(p);
-        this.dirs.push(d1.multiplyScalar(m?.chemin ? 0.15 : k ? 0.55 : 1).add(d2.multiplyScalar(m?.chemin ? 1 : k ? 0.9 : 0.35)).normalize());
+        this.dirs.push(d1.multiplyScalar(chemin ? 0.15 : k ? 0.55 : 1).add(d2.multiplyScalar(chemin ? 1 : k ? 0.9 : 0.35)).normalize());
       });
       if (n) {
         const o = sortie(i), [bx, bz] = devant(n, 66);
