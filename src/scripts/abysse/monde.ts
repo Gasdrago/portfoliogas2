@@ -42,7 +42,7 @@ export type Vie = (temps: number, dt: number, camera: THREE.PerspectiveCamera) =
 export class Monde {
   rendu: THREE.WebGLRenderer;
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(52, 1, 0.15, 900);
+  camera = new THREE.PerspectiveCamera(52, 1, 0.15, 420);
   eau = uniformesEau();
   poses = new Map<string, SitePose>();
   /** Ce qui bouge en plus : plantes, poissons, bulles. */
@@ -136,6 +136,30 @@ export class Monde {
     return pose;
   }
 
+  /** Libère un modèle : on garde peu de monuments en mémoire sur téléphone. */
+  decharger(id: string) {
+    const p = this.poses.get(id);
+    if (!p) return;
+    this.poses.delete(id);
+    p.groupe.removeFromParent();
+    p.groupe.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      [m.material].flat().forEach((x) => (x as THREE.Material | undefined)?.dispose());
+    });
+    this.centreOmbre.x = 1e9;
+  }
+
+  /** Prépare les programmes graphiques avant que l'objet n'entre dans le champ : pas d'à-coup. */
+  async preparer() {
+    const vus = [...this.poses.values()].map((p) => [p.groupe, p.groupe.visible] as const);
+    vus.forEach(([g]) => { g.visible = true; });
+    this.rendu.setRenderTarget(this.image.scene);
+    const fini = this.rendu.compileAsync(this.scene, this.camera);
+    vus.forEach(([g, v]) => { g.visible = v; });
+    await fini;
+  }
+
   /** Place la caméra à l'œil de l'affiche. `large` : part de l'écran que doit occuper l'affiche. */
   viser(p: SitePose, camera = this.camera) {
     camera.position.copy(p.oeil);
@@ -206,6 +230,7 @@ export class Monde {
   private lettres(dt: number) {
     for (const p of this.poses.values()) {
       const d = this.camera.position.distanceTo(p.oeil);
+      p.groupe.visible = d < 250;
       const vise = THREE.MathUtils.smoothstep(5.5 - d, 0, 4.6);
       p.aligne += (vise - p.aligne) * Math.min(1, dt * 2.5);
       const libre = THREE.MathUtils.smoothstep(d, 5, 26);

@@ -14,6 +14,7 @@
       import { SITES, hauteur } from '@/scripts/abysse/plan';
       import { QUALITES } from '@/scripts/abysse/types';
       import { peupler } from '@/scripts/abysse/vie';
+      import { semer } from '@/scripts/abysse/rochers';
 
       const q = new URLSearchParams(location.search);
       const canvas = document.querySelector('canvas')!;
@@ -21,10 +22,15 @@
       const id = q.get('m') ?? 'stonehenge';
       const site = SITES.find((s) => s.id === id)!;
       const monde = new Monde(canvas, QUALITES[(q.get('q') as 'haute') ?? 'haute'], MERVEILLES);
-      monde.sol(site);
+      const tout = q.has('tout');
+      const t0 = performance.now();
+      monde.sol(tout ? undefined : site);
+      const t1 = performance.now();
+      semer(monde, tout ? undefined : site);
+      console.info(`sol ${Math.round(t1 - t0)} ms, rochers ${Math.round(performance.now() - t1)} ms`);
       const pose = await monde.charger(id);
       const cam = monde.camera;
-      if (q.has('vie')) monde.vies.push(peupler(monde, site));
+      if (q.has('vie')) monde.vies.push(peupler(monde, tout ? undefined : site));
       /** az : tour autour du monument, en degrés, 0 = face. d : distance, h : hauteur au-dessus du sol. */
       const voir = (o: { vue?: string; az?: number; d?: number; h?: number; cy?: number; champ?: number; nue?: boolean }) => {
         if (o.vue === 'affiche') {
@@ -43,6 +49,7 @@
         cam.updateProjectionMatrix();
       };
       w.atelier = {
+        SITES, hauteur, THREE,
         monde, pose, voir,
         /** Place libre : position et point regardé, en mètres dans le monde. */
         libre: (p: number[], c: number[], champ = 60) => { cam.position.set(p[0], p[1], p[2]); cam.lookAt(c[0], c[1], c[2]); cam.fov = champ; cam.updateProjectionMatrix(); },

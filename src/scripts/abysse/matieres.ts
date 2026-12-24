@@ -269,17 +269,20 @@ void main(){
     d = -uCam.y / rd.y; vec3 p = uCam + rd * d;
     if (d < 400.) {
       float loin = 1. / (1. + d * .012);
-      vec2 s = (texture(tEau, p.xz / 17.).ba - .5) * 1.5 + (texture(tEau, p.zx / 61. + .3).ba - .5) * 1.3 + (texture(tEau, p.xz / 5.1 + .6).ba - .5) * .5;
+      vec2 s = (texture(tEau, p.xz / 17.).ba - .5) * 1.5 + (texture(tEau, p.zx / 61. + .3).ba - .5) * 1.3 + (texture(tEau, p.xz / 5.1 + .6).ba - .5) * .5
+        + (texture(tEau, mat2(.8, .6, -.6, .8) * p.xz / 1.7).ba - .5) * .55 * exp(-d * .05);
       vec3 n = normalize(vec3(-s.x * loin, -1., -s.y * loin));
       vec3 t = refract(rd, n, 1.333);
-      vec3 dedans = uTeinte * .42;
+      // Au-delà de l'angle limite, la surface est un miroir : elle renvoie l'eau du dessous, plus claire vers le sable.
+      vec3 rr = reflect(rd, n);
+      vec3 dedans = diffusion(p, rr, 90.) * 1.15 + uTeinte * .16 * adouci(.1, .9, -rr.y);
       if (dot(t, t) < .01) c = dedans;
       else {
-        float cs = max(dot(-n, rd), 0.); float f = .02 + .98 * pow(1. - clamp(t.y, 0., 1.), 5.);
-        vec3 ciel = mix(vec3(.75, .92, 1.), vec3(.35, .62, .95), clamp(t.y, 0., 1.)) * 1.25;
+        float f = .02 + .98 * pow(1. - clamp(t.y, 0., 1.), 3.2);
+        vec3 ciel = mix(vec3(.34, .66, .78), vec3(.1, .36, .62), adouci(.1, .95, t.y));
         vec3 sol = normalize(vec3(uSoleil.x * 1.333, 0., uSoleil.z * 1.333) + vec3(0., sqrt(max(0., 1. - 1.777 * (1. - uSoleil.y * uSoleil.y))), 0.));
         float g = max(dot(t, sol), 0.);
-        ciel += uLumiere * (pow(g, 900.) * 26. + pow(g, 40.) * .8 + pow(g, 6.) * .28);
+        ciel += uLumiere * (pow(g, 900.) * 26. + pow(g, 60.) * .7 + pow(g, 8.) * .16);
         c = mix(ciel, dedans, f);
       }
     } else d = 400.;

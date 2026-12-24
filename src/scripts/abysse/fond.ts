@@ -1,13 +1,13 @@
 /** Le sol, découpé en dalles pour ne dessiner que ce qu'on voit. */
 import * as THREE from 'three';
-import { hauteur } from './plan';
+import { fondDe } from './plan';
 
 export const terrain = (mat: THREE.Material, x0: number, z0: number, x1: number, z1: number, pas: number): THREE.Group => {
   const g = new THREE.Group();
   const nx = Math.round((x1 - x0) / pas), nz = Math.round((z1 - z0) / pas);
   // Une rangée de plus autour, pour des normales continues entre dalles.
   const h = new Float32Array((nx + 3) * (nz + 3));
-  for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) h[(j + 1) * (nx + 3) + i + 1] = hauteur(x0 + i * pas, z0 + j * pas);
+  for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) h[(j + 1) * (nx + 3) + i + 1] = fondDe(x0 + i * pas, z0 + j * pas);
   const H = (i: number, j: number) => h[(j + 1) * (nx + 3) + i + 1];
   const N = 48;
   for (let cj = 0; cj < nz; cj += N) for (let ci = 0; ci < nx; ci += N) {

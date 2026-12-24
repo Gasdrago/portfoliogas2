@@ -47,7 +47,7 @@ vec3 caustique(vec3 p, float d){
   vec3 a = vec3(texture(tEau, u + o).g, texture(tEau, u).g, texture(tEau, u - o).g) * 8.6;
   float b = texture(tEau, w).g * 8.6;
   vec3 c = a * (.35 + .65 * b);
-  c = min(.16 + c * .7 + c * c * .06, vec3(4.));
+  c = min(.24 + c * .64 + c * c * .045, vec3(3.6));
   return mix(c, vec3(.95), adouci(40., 110., d));
 }
 float ombre(vec3 p, vec3 n){

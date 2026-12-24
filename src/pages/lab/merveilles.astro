@@ -1,0 +1,639 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import '@fontsource-variable/instrument-sans/standard.css';
+import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { merveilles } from '@/data/merveilles';
+import { site } from '@/data/site';
+import { widthsFor } from '@/lib/image';
+import { href } from '@/lib/url';
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../../assets/lab/typographie/*.png', { eager: true });
+const affiches = await Promise.all(
+  merveilles.map(async (m) => {
+    const src = fichiers[`../../assets/lab/typographie/${m.affiche}.png`].default;
+    const petite = await getImage({ src, widths: [360, 640], format: 'webp', quality: 74 });
+    const grande = await getImage({ src, widths: widthsFor(src, [1280, 1920, 2880]), format: 'webp', quality: 84 });
+    return { ...m, petite: { src: petite.src, srcset: petite.srcSet.attribute }, grande: { src: grande.src, srcset: grande.srcSet.attribute } };
+  }),
+);
+
+const titre = 'Les merveilles englouties';
+const description = 'Treize affiches typographiques de Gaspard Bayle, retrouvées au fond de l’eau : un monde sous-marin en 3D où l’on nage de monument en monument.';
+const og = await getImage({ src: fichiers['../../assets/lab/typographie/13.png'].default, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${titre} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#04202c" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-etat="attente">
+    <canvas class="mer" tabindex="0" aria-label="Monde sous-marin. Molette ou balayage pour suivre le courant, Z Q S D ou flèches pour nager, glisser pour regarder."></canvas>
+
+    <div class="barre">
+      <a class="pastille" href={href('lab/')}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        Lab
+      </a>
+      <div class="barre__droite">
+        <button class="pastille" type="button" data-ouvrir>Les 13 affiches</button>
+        <button class="pastille pastille--ronde" type="button" data-son aria-pressed="false" aria-label="Son">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h2.8L10 15.2V4.8L6.3 8z" /><path class="ondes" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" /><path class="muet" d="m13 8 4 4m0-4-4 4" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <main class="seuil">
+      <h1 class="seuil__titre">Les merveilles englouties</h1>
+      <div class="seuil__bas">
+        <p class="seuil__texte">Treize affiches typographiques, retrouvées au fond de l’eau.</p>
+        <button class="plonger" type="button" data-plonger disabled><span>Plonger</span></button>
+      </div>
+    </main>
+
+    <nav class="jauge" aria-label="Merveilles">
+      <span class="jauge__repere" aria-hidden="true"></span>
+      <ol role="list">
+        {affiches.map((a, i) => (
+          <li>
+            <button type="button" data-aller={i} data-id={a.id} style={`--encre: ${a.encre}`}>
+              <span class="jauge__nom">{a.nom}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <img class="affiche" alt="" decoding="async" />
+
+    <button class="carte" type="button" aria-pressed="false" data-carte>
+      <img class="carte__image" alt="" width="640" height="360" decoding="async" />
+      <span class="carte__texte">
+        <span class="carte__nom"></span>
+        <span class="carte__lieu"></span>
+        <span class="carte__action">Voir l’affiche</span>
+      </span>
+    </button>
+    <button class="pastille retour" type="button" data-retour>Revenir sous l’eau</button>
+
+    <p class="aide">
+      <span class="aide__souris"><b>Molette</b> suivre le courant</span>
+      <span class="aide__souris"><b>Z Q S D</b> nager</span>
+      <span class="aide__souris"><b>Glisser</b> regarder</span>
+      <span class="aide__doigt"><b>Glisser vers le haut</b> suivre le courant</span>
+      <span class="aide__doigt"><b>Appui long</b> nager</span>
+    </p>
+
+    <div class="rideau" aria-hidden="true"></div>
+    <p class="visually-hidden" aria-live="polite" data-annonce></p>
+
+    <dialog class="treize" aria-labelledby="treize-titre">
+      <div class="treize__tete">
+        <h2 id="treize-titre">Les 13 affiches</h2>
+        <button class="pastille" type="button" data-fermer autofocus>Fermer</button>
+      </div>
+      <ul role="list" class="treize__grille">
+        {affiches.map((a, i) => (
+          <li>
+            <button
+              type="button"
+              data-aller={i}
+              data-nom={a.nom}
+              data-lieu={a.lieu}
+              data-src={a.grande.src}
+              data-srcset={a.grande.srcset}
+              data-petite={a.petite.src}
+              style={`--encre: ${a.encre}`}
+            >
+              <img src={a.petite.src} srcset={a.petite.srcset} sizes="(min-width: 1024px) 24vw, (min-width: 600px) 45vw, 92vw" width="640" height="360" alt={`Affiche typographique « ${a.nom} »`} loading="lazy" decoding="async" />
+              <span class="treize__nom">{a.nom}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </dialog>
+
+    <script>
+      import type { Visite as TVisite } from '@/scripts/abysse/visite';
+
+      const un = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const corps = document.body;
+      const canvas = un<HTMLCanvasElement>('.mer');
+      const treize = un<HTMLDialogElement>('.treize');
+      const cases = [...treize.querySelectorAll<HTMLButtonElement>('[data-aller]')];
+      const crans = [...document.querySelectorAll<HTMLButtonElement>('.jauge [data-aller]')];
+      const carte = un<HTMLButtonElement>('[data-carte]');
+      const affiche = un<HTMLImageElement>('.affiche');
+      const annonce = un<HTMLElement>('[data-annonce]');
+      const bson = un<HTMLButtonElement>('[data-son]');
+      const plonger = un<HTMLButtonElement>('[data-plonger]');
+      const repere = un<HTMLElement>('.jauge__repere');
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const etat = (e: string) => { corps.dataset.etat = e; };
+      const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+      const CLE = 'merveilles-vues';
+      const vues = new Set<string>(((): string[] => { try { return JSON.parse(localStorage.getItem(CLE) ?? '[]') as string[]; } catch { return []; } })());
+      const marquer = () => [cases, crans].forEach((t) => t.forEach((b, i) => b.toggleAttribute('data-vue', vues.has(String(i)))));
+      marquer();
+
+      let visite: TVisite | undefined;
+      let courante = -1;
+      let finie = false;
+
+      /** Sans WebGL 2, la page reste la galerie des treize affiches. */
+      const repli = () => {
+        etat('repli');
+        treize.show();
+        cases.forEach((b) => b.addEventListener('click', () => { location.href = b.dataset.src!; }));
+      };
+
+      const cacherAffiche = () => {
+        if (!carte.matches('[aria-pressed="true"]')) return;
+        carte.setAttribute('aria-pressed', 'false');
+        affiche.classList.remove('la', 'entiere');
+        corps.classList.remove('surface');
+        if (visite) visite.nage.fige = false;
+      };
+      const placer = () => {
+        if (!visite || courante < 0) return;
+        const c = visite.cadreAffiche(courante);
+        Object.assign(affiche.style, { left: `${c.gauche}px`, top: `${c.haut}px`, width: `${c.largeur}px`, height: `${c.hauteur}px` });
+        affiche.sizes = `${Math.round(c.largeur)}px`;
+      };
+      const montrerAffiche = async () => {
+        if (!visite || courante < 0) return;
+        const b = cases[courante];
+        affiche.srcset = b.dataset.srcset!;
+        affiche.src = b.dataset.src!;
+        affiche.alt = `Affiche typographique « ${b.dataset.nom} »`;
+        visite.nage.fige = true;
+        carte.setAttribute('aria-pressed', 'true');
+        corps.classList.add('surface');
+        un<HTMLButtonElement>('[data-retour]').focus({ preventScroll: true });
+        placer();
+        await affiche.decode().catch(() => undefined);
+        if (!carte.matches('[aria-pressed="true"]')) return;
+        affiche.classList.add('la');
+        // Écran étroit : une fois superposée, l'affiche se recule pour se montrer entière.
+        await attendre(calme ? 0 : 1100);
+        const c = visite.cadreAffiche(courante);
+        if (!affiche.classList.contains('la') || (c.largeur <= innerWidth * 1.12 && c.hauteur <= innerHeight * 1.12)) return;
+        const l = Math.min(innerWidth, (innerHeight * 16) / 9);
+        affiche.classList.add('entiere');
+        Object.assign(affiche.style, { left: `${(innerWidth - l) / 2}px`, top: `${(innerHeight - (l * 9) / 16) / 2}px`, width: `${l}px`, height: `${(l * 9) / 16}px` });
+      };
+      carte.addEventListener('click', () => void montrerAffiche());
+      un('[data-retour]').addEventListener('click', () => { cacherAffiche(); carte.focus({ preventScroll: true }); });
+      canvas.addEventListener('wheel', cacherAffiche, { passive: true });
+      canvas.addEventListener('pointerdown', cacherAffiche);
+      addEventListener('resize', () => requestAnimationFrame(placer));
+
+      const aligner = (r: number) => {
+        if (r < 0) {
+          cacherAffiche();
+          carte.classList.remove('la');
+          return;
+        }
+        courante = r;
+        const b = cases[r];
+        un<HTMLImageElement>('.carte__image').src = b.dataset.petite!;
+        un('.carte__nom').textContent = b.dataset.nom!;
+        un('.carte__lieu').textContent = b.dataset.lieu!;
+        carte.classList.add('la');
+        annonce.textContent = `${b.dataset.nom}, ${b.dataset.lieu}`;
+        if (!vues.has(String(r))) {
+          vues.add(String(r));
+          try { localStorage.setItem(CLE, JSON.stringify([...vues])); } catch { /* stockage refusé */ }
+          marquer();
+        }
+      };
+
+      const aller = async (r: number) => {
+        if (!visite) return;
+        treize.close();
+        cacherAffiche();
+        corps.classList.add('noir');
+        await attendre(calme ? 0 : 380);
+        await visite.sauter(r);
+        await attendre(120);
+        corps.classList.remove('noir');
+        canvas.focus({ preventScroll: true });
+      };
+
+      const allumer = (oui: boolean) => {
+        if (!visite) return;
+        if (oui) visite.son.allumer();
+        else visite.son.couper();
+        bson.setAttribute('aria-pressed', String(oui));
+      };
+      bson.addEventListener('click', () => allumer(bson.getAttribute('aria-pressed') !== 'true'));
+
+      const ouvrirTreize = () => {
+        cacherAffiche();
+        if (visite) visite.nage.fige = true;
+        treize.showModal();
+      };
+      un('[data-ouvrir]').addEventListener('click', ouvrirTreize);
+      un('[data-fermer]').addEventListener('click', () => treize.close());
+      treize.addEventListener('close', () => { if (visite && corps.dataset.etat === 'nage') visite.nage.fige = false; });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') cacherAffiche(); });
+
+      const nager = (elan = 0) => {
+        if (!visite) return;
+        etat('nage');
+        allumer(true);
+        visite.nage.fige = false;
+        if (elan && !calme) visite.nage.pousser(elan);
+        canvas.focus({ preventScroll: true });
+        corps.classList.add('aider');
+        const fin = () => corps.classList.remove('aider');
+        let gestes = 0;
+        visite.nage.geste = (g) => { if (g !== 'regard' && ++gestes > 6) fin(); };
+        setTimeout(fin, 14000);
+      };
+
+      const demarrer = async () => {
+        if (!document.createElement('canvas').getContext('webgl2')) return repli();
+        try {
+          const { Visite } = await import('@/scripts/abysse/visite');
+          const ancre = crans.findIndex((c) => c.dataset.id === location.hash.slice(1));
+          visite = new Visite(canvas, Visite.qualite(), calme);
+          (window as unknown as { visite: TVisite }).visite = visite;
+          visite.quandAligne = aligner;
+          let tour = 0;
+          visite.quandImage = () => {
+            if (tour++ % 6 || !visite) return;
+            const { oeils, longueur } = visite.parcours, s = visite.nage.s;
+            let k = oeils.findIndex((o) => o > s);
+            if (k < 0) k = oeils.length;
+            const a = k ? oeils[k - 1] : 0, b = oeils[k] ?? longueur;
+            repere.style.setProperty('--p', String(Math.min(1, Math.max(0, (k - 1 + (s - a) / (b - a)) / (oeils.length - 1)))));
+            const pres = visite.parcours.rang(s);
+            crans.forEach((c, i) => c.toggleAttribute('data-ici', i === pres));
+            if (!finie && s > longueur - 1 && corps.dataset.etat === 'nage') { finie = true; ouvrirTreize(); }
+          };
+          await visite.ouvrir(Math.max(0, ancre));
+          plonger.disabled = false;
+          etat('pret');
+          plonger.addEventListener('click', () => nager(9));
+          [...cases, ...crans].forEach((b) => b.addEventListener('click', () => {
+            if (corps.dataset.etat !== 'nage') nager();
+            void aller(Number(b.dataset.aller));
+          }));
+        } catch (e) {
+          console.error(e);
+          visite?.detruire();
+          visite = undefined;
+          repli();
+        }
+      };
+      void demarrer();
+    </script>
+
+    <style>
+      :global(html),
+      body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      body {
+        --eau: #04202c;
+        --focus: #ffffff;
+        margin: 0;
+        background: #0a5f86;
+        color: var(--c-snow);
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .mer {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+        opacity: 0;
+        transition: opacity 1.2s var(--ease-soft);
+      }
+
+      .mer[data-prise] { cursor: grabbing; }
+      .mer:focus-visible { outline-offset: -3px; }
+      [data-etat='pret'] .mer,
+      [data-etat='nage'] .mer { opacity: 1; }
+
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0 1.05rem;
+        border-radius: var(--radius-pill);
+        background: var(--eau);
+        color: var(--c-snow);
+        font-size: var(--step--1);
+        font-weight: 500;
+        transition: background var(--dur-1), color var(--dur-1);
+      }
+
+      .pastille:hover { background: var(--c-snow); color: var(--eau); }
+      .pastille svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .pastille--ronde { width: 2.75rem; padding: 0; justify-content: center; }
+      [data-son] .ondes,
+      [data-son][aria-pressed='true'] .muet { display: none; }
+      [data-son][aria-pressed='true'] .ondes { display: inline; }
+
+      .barre {
+        position: fixed;
+        inset: max(var(--space-s), env(safe-area-inset-top)) var(--gutter) auto;
+        z-index: 4;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .barre__droite { display: flex; gap: var(--space-2xs); }
+
+      .seuil {
+        position: fixed;
+        inset: auto var(--gutter) max(var(--space-l), env(safe-area-inset-bottom));
+        z-index: 3;
+        display: grid;
+        gap: var(--space-m);
+        transition: opacity 0.7s, transform 1.1s var(--ease-in-out), visibility 0s 1.1s;
+      }
+
+      .seuil__titre {
+        max-width: 8ch;
+        margin: 0;
+        font-size: clamp(3.6rem, 1.4rem + 10.4vw, 12.5rem);
+        font-weight: 600;
+        font-stretch: 78%;
+        letter-spacing: var(--tracking-display);
+        line-height: 0.86;
+        text-wrap: balance;
+      }
+
+      .seuil__bas { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-m); }
+      .seuil__texte { max-width: 24ch; margin: 0; font-size: var(--step-1); font-weight: 500; line-height: 1.3; }
+
+      .plonger {
+        position: relative;
+        min-height: 4rem;
+        padding: 0 2.6rem;
+        overflow: hidden;
+        border-radius: var(--radius-pill);
+        background: var(--c-snow);
+        color: var(--eau);
+        font-size: var(--step-1);
+        font-weight: 600;
+        transition: background var(--dur-2), transform var(--dur-1);
+      }
+
+      .plonger:hover { background: #ffd9a0; }
+      .plonger:active { transform: scale(0.98); }
+      .plonger:disabled { background: var(--eau); color: var(--c-snow); cursor: progress; }
+      .plonger:disabled::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 3px;
+        background: var(--c-snow);
+        transform-origin: left;
+        animation: charge 7s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+      }
+
+      @keyframes charge { from { transform: scaleX(0); } to { transform: scaleX(0.94); } }
+
+      [data-etat='nage'] .seuil,
+      [data-etat='repli'] .seuil { opacity: 0; transform: translateY(-14vh); visibility: hidden; }
+
+      /* La ligne des treize : on y lit où l'on est, on y saute. */
+      .jauge {
+        position: fixed;
+        top: 50%;
+        right: var(--gutter);
+        z-index: 3;
+        height: min(52vh, 28rem);
+        transform: translateY(-50%);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--dur-3), visibility 0s var(--dur-3);
+      }
+
+      [data-etat='nage'] .jauge { opacity: 1; visibility: visible; transition-delay: 0.8s, 0s; }
+      .jauge ol { display: flex; flex-direction: column; justify-content: space-between; height: 100%; margin: 0; padding: 0; }
+      .jauge li { display: flex; flex: 1; }
+
+      .jauge button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        width: 2.75rem;
+        color: var(--c-snow);
+      }
+
+      .jauge button::after {
+        content: '';
+        width: 0.9rem;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--eau);
+        transition: width var(--dur-2) var(--ease-out), background var(--dur-2);
+      }
+
+      .jauge button[data-vue]::after { background: var(--encre); }
+      .jauge button:is([data-ici], :hover, :focus-visible)::after { width: 1.9rem; }
+      .jauge button[data-ici]:not([data-vue])::after { background: var(--c-snow); }
+
+      .jauge__nom {
+        position: absolute;
+        right: calc(100% + 0.25rem);
+        padding: 0.35rem 0.8rem;
+        border-radius: var(--radius-pill);
+        background: var(--eau);
+        font-size: var(--step--1);
+        font-weight: 500;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateX(0.4rem);
+        transition: opacity var(--dur-1), transform var(--dur-2) var(--ease-out);
+        pointer-events: none;
+      }
+
+      .jauge button:is(:hover, :focus-visible) .jauge__nom { opacity: 1; transform: none; }
+
+      .jauge__repere {
+        position: absolute;
+        top: calc(100% / 26 + var(--p, 0) * 100% * 12 / 13 - 4px);
+        right: -0.9rem;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--c-snow);
+      }
+
+      .affiche {
+        position: fixed;
+        z-index: 2;
+        max-width: none;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.9s var(--ease-soft);
+      }
+
+      .affiche.la { opacity: 1; }
+      .affiche.entiere { transition: opacity 0.9s var(--ease-soft), left 1.2s var(--ease-in-out), top 1.2s var(--ease-in-out), width 1.2s var(--ease-in-out), height 1.2s var(--ease-in-out); }
+
+      .carte {
+        position: fixed;
+        bottom: max(var(--space-m), env(safe-area-inset-bottom));
+        left: var(--gutter);
+        z-index: 4;
+        display: flex;
+        align-items: stretch;
+        max-width: calc(100vw - 2 * var(--gutter));
+        overflow: hidden;
+        border-radius: var(--radius-m);
+        background: var(--eau);
+        color: var(--c-snow);
+        text-align: left;
+        opacity: 0;
+        transform: translateY(1rem);
+        visibility: hidden;
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out), visibility 0s var(--dur-2);
+      }
+
+      .carte.la { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+      .carte__image { width: 9.5rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+      .carte__texte { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; align-items: baseline; gap: 0.35rem 0.9rem; padding: 0.7rem 1.3rem 0.75rem 1rem; line-height: 1.2; }
+      .carte__nom { grid-column: 1 / -1; font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+      .carte__lieu { color: #b9cdd4; font-size: var(--step--1); }
+      .carte__action { font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+      .carte:hover .carte__action { text-decoration-thickness: 2px; }
+
+      /* L'affiche est là : tout s'écarte, sauf le retour. */
+      .surface :is(.carte, .jauge) { opacity: 0; visibility: hidden; transition-delay: 0s; }
+      .retour {
+        position: fixed;
+        top: max(var(--space-s), env(safe-area-inset-top));
+        left: 50%;
+        z-index: 4;
+        opacity: 0;
+        transform: translate(-50%, -0.6rem);
+        visibility: hidden;
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out), background var(--dur-1), color var(--dur-1);
+      }
+      .surface .retour { opacity: 1; transform: translate(-50%, 0); visibility: visible; }
+
+      .aide {
+        position: fixed;
+        bottom: max(var(--space-m), env(safe-area-inset-bottom));
+        left: 50%;
+        z-index: 3;
+        display: flex;
+        gap: 1.4rem;
+        width: max-content;
+        max-width: calc(100vw - 2rem);
+        margin: 0;
+        padding: 0.75rem 1.3rem;
+        border-radius: var(--radius-pill);
+        background: var(--eau);
+        font-size: var(--step--1);
+        opacity: 0;
+        transform: translate(-50%, 0.6rem);
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out);
+        pointer-events: none;
+      }
+
+      .aider .aide { opacity: 1; transform: translate(-50%, 0); transition-delay: 1.6s; }
+      .aider:has(.carte.la) .aide { opacity: 0; transition-delay: 0s; }
+      .aide b { margin-right: 0.35em; font-weight: 600; }
+      .aide span { color: #cfdde2; }
+      .aide b { color: var(--c-snow); }
+      .aide__doigt { display: none; }
+
+      .rideau { position: fixed; inset: 0; z-index: 3; background: #063a55; opacity: 0; pointer-events: none; transition: opacity 0.38s var(--ease-soft); }
+      .noir .rideau { opacity: 1; }
+
+      .treize {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        padding: max(var(--space-s), env(safe-area-inset-top)) var(--gutter) var(--space-xl);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 0;
+        background: #03161f;
+        color: var(--c-snow);
+      }
+
+      .treize:not([open]) { display: none; }
+      .treize__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-l); }
+      .treize__tete h2 { margin: 0; font-size: var(--step-3); font-weight: 600; font-stretch: 78%; letter-spacing: var(--tracking-title); line-height: 1; }
+      .treize__tete .pastille { background: #0d3445; }
+      .treize__tete .pastille:hover { background: var(--c-snow); }
+      .treize__grille { display: grid; gap: var(--space-m) var(--col-gap); margin: 0; padding: 0; }
+      .treize__grille button { display: grid; gap: 0.6rem; width: 100%; color: inherit; text-align: left; }
+      .treize__grille img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); transition: opacity var(--dur-2); }
+      .treize__grille button:hover img { opacity: 0.82; }
+      .treize__nom { display: flex; align-items: center; gap: 0.55rem; font-weight: 500; }
+      .treize__nom::before { content: ''; width: 0.6rem; height: 0.6rem; border: 1.5px solid #7f9aa4; border-radius: 50%; }
+      [data-vue] .treize__nom::before { border-color: var(--encre); background: var(--encre); }
+
+      @media (min-width: 600px) { .treize__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) {
+        .treize__grille { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .treize__grille li:first-child { grid-column: span 2; grid-row: span 2; }
+      }
+
+      @media (pointer: coarse) {
+        .aide__souris { display: none; }
+        .aide__doigt { display: inline; }
+        .jauge { height: 38vh; pointer-events: none; }
+        .jauge button { width: 1.9rem; }
+      }
+
+      @media (max-width: 599px) {
+        .carte__image { width: 7rem; }
+        body:has(.carte.la) .jauge { opacity: 0; visibility: hidden; transition-delay: 0s; }
+        .aide { gap: 0.2rem 1rem; flex-direction: column; border-radius: var(--radius-m); text-align: center; }
+        .surface .barre__droite { display: none; }
+        .surface .retour { right: var(--gutter); left: auto; transform: none; }
+        .aider .aide { bottom: max(var(--space-m), env(safe-area-inset-bottom)); }
+      }
+
+      [data-etat='repli'] :is(.mer, .barre__droite, .jauge, .carte, .aide, .plonger, [data-fermer]) { display: none; }
+      [data-etat='repli'] .treize { position: fixed; inset: 0; padding-top: 5.5rem; }
+      [data-etat='repli'] .barre { z-index: 9; }
+      :global(html:not(.js)) .treize { display: block; position: fixed; inset: 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mer, .affiche, .rideau, .seuil { transition-duration: 1ms; }
+        .plonger:disabled::after { animation-duration: 1ms; }
+      }
+    </style>
+  </body>
+</html>

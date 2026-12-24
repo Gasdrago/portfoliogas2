@@ -67,5 +67,5 @@ export interface Qualite {
 export const QUALITES: Record<Qualite['nom'], Qualite> = {
   haute: { nom: 'haute', dpr: 1.5, msaa: 4, ombre: 2048, eau: 512, rayons: 22, vie: 1 },
   moyenne: { nom: 'moyenne', dpr: 1.25, msaa: 4, ombre: 1536, eau: 256, rayons: 14, vie: 0.55 },
-  basse: { nom: 'basse', dpr: 1, msaa: 0, ombre: 1024, eau: 256, rayons: 8, vie: 0.28 },
+  basse: { nom: 'basse', dpr: 1.75, msaa: 2, ombre: 1024, eau: 256, rayons: 8, vie: 0.28 },
 };
