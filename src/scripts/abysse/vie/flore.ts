@@ -62,9 +62,9 @@ export class Flore {
     const { scene, eau } = monde, q = monde.qualite.vie;
     const m = (n: number) => Math.ceil(n * q), basse = monde.qualite.nom === 'basse';
     // Sur téléphone, moins de plants et des détails qui tombent plus tôt.
-    const js = basse ? [6, 20] : [11, 33], k = basse ? 0.7 : 1, dv = basse ? 0.5 : q ** 0.5, dc = basse ? 0.42 : q ** 0.5;
+    const js = basse ? [9, 22] : [11, 33], k = basse ? 0.7 : 1, dv = basse ? 0.5 : q ** 0.5, dc = basse ? 0.42 : q ** 0.5;
     this.dv = dv;
-    this.champs.push(new Champ(scene, maillesVarech(), js, matiereVarech(eau, js), PORTEE_VARECH, basse ? [3, 44, 195] : [m(46), m(360), m(1150)], 0.25, 1, dv));
+    this.champs.push(new Champ(scene, maillesVarech(), js, matiereVarech(eau, js), PORTEE_VARECH, basse ? [7, 60, 220] : [m(46), m(360), m(1150)], 0.25, 1, dv));
     this.champs.push(new Champ(scene, maillesHerbes(), [10 * k], matiereHerbes(eau), PORTEE_HERBES, [m(700), m(3200)], 0.5, 1, basse ? 0.38 : q ** 0.6));
     this.champs.push(new Champ(scene, maillesAlgues(), [6.5 * k], matiereAlgues(eau), PORTEE_ALGUES, [basse ? 8 : m(66), m(620)], 0.6, 1, basse ? 0.38 : q ** 0.6));
     const nb: Record<Genre, [number, number]> = { roche: [30, 260], gorgone: [16, 120], branchu: [30, 200], table: [24, 140], cerveau: [30, 140], tonneau: [10, 80], tubes: [16, 120] };
