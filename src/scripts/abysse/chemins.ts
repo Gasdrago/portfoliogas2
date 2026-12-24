@@ -5,7 +5,7 @@
  */
 export const CHEMINS: Record<string, number[][]> = {
   // Au cœur du cercle, entre les pierres levées.
-  stonehenge: [[0, 3, 28], [0, 3, 14], [0, 3.6, 5.5], [-0.8, 4.2, -0.5], [-0.4, 5.4, -4.5], [1.6, 7, -9], [-1, 9.6, -17], [-9, 11, -28]],
+  stonehenge: [[0, 3, 28], [0, 3, 14], [0, 3.6, 5.5], [-0.8, 4.2, -0.5], [-0.4, 5.4, -4.5], [1.2, 7.8, -9], [-1, 10.2, -16], [-9, 11, -28]],
   // Par une arcade du rez-de-chaussée, dans l'arène, puis au-dessus de l'anneau rompu.
   colisee: [[0, 2.4, 46], [0, 2.7, 29], [-0.2, 8, 20.5], [-0.9, 14, 13], [-0.5, 12.4, 7], [2.5, 9.8, 2], [9, 11, -1], [20, 15.6, -1.8], [37, 15, -5]],
   // Le long des colonnes, à hauteur des lettres, puis autour de la falaise.
