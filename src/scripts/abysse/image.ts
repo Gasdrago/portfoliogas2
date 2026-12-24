@@ -53,7 +53,8 @@ void main(){
     s += clair(x) * f * exp(-uSigma * t * .9) * exp(uKd * min(x.y, 0.) / uSoleil.y) * dt;
   }
   float mu = max(dot(rd, uSoleil), 0.);
-  sortie = vec4(s * uTeinte * uLumiere * uForce * .0125 * (.35 + 1.5 * pow(mu, 3.)), 1.);
+  vec3 eau = teinteVers(rd.y); eau = mix(eau, vec3(dot(eau, vec3(.3333))), .35);
+  sortie = vec4(s * eau * uLumiere * uForce * .0125 * (.35 + 1.5 * pow(mu, 3.)), 1.);
 }`, { ...eau, tProf: { value: this.scene.depthTexture }, uInv: { value: new THREE.Matrix4() }, uForce: { value: 1 }, uTour: { value: 0 } });
 
     this.pFlou = new Passe(/* glsl */ `

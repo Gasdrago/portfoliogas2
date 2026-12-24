@@ -14,12 +14,13 @@ const zeus: Merveille = {
   lieu: 'Olympie, Grèce',
   affiche: '09',
   couleur: '#d9b24c',
+  alignee: '#efbd3c',
   oeil: [0, 2.3, 50],
   regard: [0, 11.042, 0],
   champ: 50,
   emprise: 30,
   lettres: traces.map((t, i) => ({ ...t, p: P[i], ...(i === 3 ? { e: 0.3 } : {}) })),
-  ambiance: { teinte: [0.03, 0.125, 0.185], sigma: [0.02, 0.011, 0.0102], soleil: [8.6, 7.2, 5.5], rayons: 1.15 },
+  ambiance: { teinte: [0.048, 0.056, 0.056], haut: [0.075, 0.068, 0.048], ciel: [1, 0.8, 0.48], sigma: [0.012, 0.0115, 0.0115], soleil: [17, 9.6, 5.4], rayons: 1.7 },
   matieres: {
     marbre: { relief: 1.2, bosse: 0.16, poli: 0.2, vie: 0.4 },
     // Vus à travers cinquante mètres d'eau, l'or et l'ivoire du dieu gardent leur clarté d'eux-mêmes.

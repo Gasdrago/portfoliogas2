@@ -19,7 +19,7 @@ const angkor: Merveille = {
   champ: 54,
   emprise: 32,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.045, 0.125, 0.17], sigma: [0.021, 0.0125, 0.012], soleil: [10.5, 6.8, 4], rayons: 1.1 },
+  ambiance: { teinte: [0.046, 0.1, 0.084], haut: [0.092, 0.086, 0.05], ciel: [1.05, 0.72, 0.34], sigma: [0.0165, 0.0126, 0.013], soleil: [19, 9.2, 4.4], rayons: 1.1 },
   matieres: {
     pierre: { teinte: [1.25, 1, 0.8], relief: 2.2, bosse: 0.5, vie: 0.4 },
     appareil: { teinte: [1.25, 1, 0.8], relief: 2.2, bosse: 0.5, joints: 0.9, vie: 0.5 },

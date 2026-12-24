@@ -15,6 +15,8 @@ export const uniformesEau = (): Uniformes => ({
   uSoleil: { value: new THREE.Vector3(0.1, 0.8, 0.59).normalize() },
   uLumiere: { value: new THREE.Vector3(6, 5.4, 4.6) },
   uTeinte: { value: new THREE.Vector3(0.05, 0.36, 0.5) },
+  uHaut: { value: new THREE.Vector3(0.05, 0.36, 0.5) },
+  uCiel: { value: new THREE.Vector3(0.34, 0.66, 0.78) },
   uSigma: { value: new THREE.Vector3(0.042, 0.0155, 0.0135) },
   uKd: { value: new THREE.Vector3(0.03, 0.017, 0.013) },
   tEau: { value: null },
@@ -290,6 +292,7 @@ export const creerFond = (eau: Uniformes): THREE.Mesh => {
 precision highp float; precision highp int; in vec3 vD; out vec4 sortie;
 ${BRUIT}
 ${EAU}
+uniform vec3 uCiel;
 void main(){
   vec3 rd = normalize(vD); vec3 c = vec3(0.); float d = 400.;
   if (rd.y > .004) {
@@ -306,7 +309,7 @@ void main(){
       if (dot(t, t) < .01) c = dedans;
       else {
         float f = .02 + .98 * pow(1. - clamp(t.y, 0., 1.), 3.2);
-        vec3 ciel = mix(vec3(.34, .66, .78), vec3(.1, .36, .62), adouci(.1, .95, t.y));
+        vec3 ciel = uCiel * mix(vec3(1.), vec3(.42, .60, .80), adouci(.1, .95, t.y));
         vec3 sol = normalize(vec3(uSoleil.x * 1.333, 0., uSoleil.z * 1.333) + vec3(0., sqrt(max(0., 1. - 1.777 * (1. - uSoleil.y * uSoleil.y))), 0.));
         float g = max(dot(t, sol), 0.);
         ciel += uLumiere * (pow(g, 900.) * 26. + pow(g, 60.) * .7 + pow(g, 8.) * .16);

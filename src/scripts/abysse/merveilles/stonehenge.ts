@@ -16,6 +16,6 @@ const stonehenge: Merveille = {
   champ: 58,
   emprise: 26,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.012, 0.13, 0.26], sigma: [0.036, 0.0155, 0.012], soleil: [6.4, 6, 5.4], rayons: 1 },
+  ambiance: { teinte: [0.05, 0.07, 0.2], haut: [0.014, 0.03, 0.12], ciel: [0.34, 0.42, 0.78], sigma: [0.0155, 0.0145, 0.0115], soleil: [11, 6, 5], rayons: 1 },
 };
 export default stonehenge;

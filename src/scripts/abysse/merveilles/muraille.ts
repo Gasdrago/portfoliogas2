@@ -20,7 +20,7 @@ const muraille: Merveille = {
   champ: 60,
   emprise: 40,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.06, 0.14, 0.16], sigma: [0.02, 0.0122, 0.0122], soleil: [8.2, 6, 4.5], rayons: 0.9 },
+  ambiance: { teinte: [0.1, 0.142, 0.112], haut: [0.085, 0.108, 0.1], ciel: [0.62, 0.66, 0.64], sigma: [0.0165, 0.015, 0.0152], soleil: [10, 7, 4.4], rayons: 0.8 },
   matieres: { appareil: { relief: 1.4, bosse: 0.45, joints: 0.85, vie: 0.7 }, roche: { relief: 0.8, bosse: 1.6, vie: 0.6, teinte: [0.92, 0.74, 0.86] } },
 };
 export default muraille;

@@ -15,12 +15,13 @@ const mausolee: Merveille = {
   lieu: 'Bodrum, Turquie',
   affiche: '11',
   couleur: '#be8e76',
+  alignee: '#b8654a',
   oeil: [43.29, 2.1, 17.07],
   regard: [-1.99, 14.53, 6.34],
   champ: 60.64,
   emprise: 24,
   lettres: traces.map((t, i) => ({ ...t, p: P[i], ...(MINCES.includes(i) && { e: 0.15 }) })),
-  ambiance: { teinte: [0.014, 0.11, 0.27], sigma: [0.022, 0.0145, 0.0105], soleil: [7.6, 6.4, 5], rayons: 0.9 },
+  ambiance: { teinte: [0.046, 0.07, 0.135], haut: [0.005, 0.034, 0.15], ciel: [0.62, 0.48, 0.6], sigma: [0.015, 0.0125, 0.0108], soleil: [12.5, 8.4, 6], rayons: 0.8 },
   matieres: { appareil: { relief: 1.2, bosse: 0.55, joints: 0.6, vie: 0.5, teinte: [2.6, 1.6, 1.2] }, pierre: { relief: 1.5, bosse: 0.6, vie: 0.4, teinte: [2.6, 1.6, 1.2] }, marbre: { relief: 2.6, bosse: 0.3, vie: 0.3, teinte: [1.5, 1.35, 1.15] }, bronze: { metal: 0.6, poli: 0.4, vie: 0.35, teinte: [2.4, 2, 1.6] }, or: { metal: 0.6, vie: 0.3, teinte: [2, 1.8, 1.4] } },
 };
 export default mausolee;

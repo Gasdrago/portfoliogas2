@@ -212,21 +212,19 @@ export class Monde {
   private ambiance() {
     const c = this.camera.position;
     let t = 0;
-    const s: Ambiance = { teinte: [0, 0, 0], sigma: [0, 0, 0], soleil: [0, 0, 0], rayons: 0 };
+    const s: Ambiance = { teinte: [0, 0, 0], haut: [0, 0, 0], ciel: [0, 0, 0], sigma: [0, 0, 0], soleil: [0, 0, 0], rayons: 0 };
     for (const m of this.donnees) {
       const site = SITES.find((q) => q.id === m.id)!;
       const d = Math.hypot(c.x - site.x, c.z - site.z);
       const w = 1 / (d ** 4 + 1e6);
       t += w;
-      for (let i = 0; i < 3; i++) {
-        s.teinte[i] += m.ambiance.teinte[i] * w;
-        s.sigma[i] += m.ambiance.sigma[i] * w;
-        s.soleil[i] += m.ambiance.soleil[i] * w;
-      }
+      for (const k of ['teinte', 'haut', 'ciel', 'sigma', 'soleil'] as const) for (let i = 0; i < 3; i++) s[k][i] += m.ambiance[k][i] * w;
       s.rayons += m.ambiance.rayons * w;
     }
     const pose = (u: string, v: number[]) => (this.eau[u].value as THREE.Vector3).set(v[0] / t, v[1] / t, v[2] / t);
     pose('uTeinte', s.teinte);
+    pose('uHaut', s.haut);
+    pose('uCiel', s.ciel);
     pose('uSigma', s.sigma);
     pose('uLumiere', s.soleil);
     // Loin de la grotte, son calcul de lumière est sauté ; dedans, les faisceaux ressortent.

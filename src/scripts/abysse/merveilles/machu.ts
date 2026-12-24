@@ -19,7 +19,7 @@ const machu: Merveille = {
   champ: 56,
   emprise: 36,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.034, 0.15, 0.235], sigma: [0.023, 0.0118, 0.0108], soleil: [7.4, 6, 4.8], rayons: 1 },
+  ambiance: { teinte: [0.02, 0.105, 0.13], haut: [0.135, 0.05, 0.066], ciel: [1.1, 0.42, 0.34], sigma: [0.0175, 0.0118, 0.0112], soleil: [13.5, 7.2, 4.6], rayons: 0.9 },
   matieres: { appareil: { relief: 1.3, bosse: 0.55, joints: 0.9, vie: 0.8 } },
 };
 export default machu;

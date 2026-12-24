@@ -20,7 +20,7 @@ const colisee: Merveille = {
   champ: 65,
   emprise: 34,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.016, 0.135, 0.29], sigma: [0.034, 0.014, 0.0108], soleil: [7.4, 6.4, 5.2], rayons: 0.9 },
+  ambiance: { teinte: [0.01, 0.128, 0.335], haut: [0.008, 0.07, 0.27], ciel: [0.42, 0.72, 1], sigma: [0.03, 0.0125, 0.0098], soleil: [14, 8.6, 6], rayons: 1 },
   // Le soleil arrive de la droite : la grande façade ne vit que de lumière diffuse, sa pierre est claire.
   matieres: { appareil: { relief: 1.1, bosse: 0.75, joints: 0.6, vie: 0.6, teinte: [2.7, 2.25, 1.8] }, pierre: { relief: 1.4, bosse: 0.7, vie: 0.55, teinte: [2.3, 2, 1.7] } },
 };

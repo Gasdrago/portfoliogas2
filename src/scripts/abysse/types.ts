@@ -16,11 +16,15 @@ export interface Lettre {
 }
 
 export interface Ambiance {
-  /** Couleur que l'eau renvoie. Linéaire. */
+  /** Couleur que l'eau renvoie, à hauteur des yeux. Linéaire. */
   teinte: Vec3;
+  /** La même, vers la surface : c'est ce dégradé qui dit l'heure et le temps qu'il fait. */
+  haut: Vec3;
+  /** Le ciel deviné à travers la surface. */
+  ciel: Vec3;
   /** Ce que l'eau absorbe, par mètre. Plus petit : plus clair, plus loin. */
   sigma: Vec3;
-  /** Soleil filtré. Linéaire, autour de 3 à 5. */
+  /** Soleil. Linéaire ; le rouge se perd le premier avec la profondeur, il faut en mettre plus. */
   soleil: Vec3;
   /** Force des rayons dans l'eau. */
   rayons: number;

@@ -15,6 +15,7 @@ uniform float uTemps;
 uniform vec3 uSoleil;
 uniform vec3 uLumiere;
 uniform vec3 uTeinte;
+uniform vec3 uHaut;
 uniform vec3 uSigma;
 uniform vec3 uKd;
 uniform sampler2D tEau;
@@ -23,6 +24,8 @@ uniform highp sampler2DShadow tOmbre;
 uniform mat4 uOmbre;
 uniform float uTexel;
 ${GROTTE}
+/* L'eau n'a pas la même couleur vers le large et vers la surface. */
+vec3 teinteVers(float y){ return mix(uTeinte, uHaut, adouci(-.02, .40, y)); }
 /* Lumière diffusée le long du regard : intégrale exacte d'une eau qui s'assombrit avec la profondeur. */
 vec3 diffusion(vec3 ro, vec3 rd, float d){
   vec3 a = max(uSigma - uKd * rd.y, vec3(.0012));
@@ -30,7 +33,7 @@ vec3 diffusion(vec3 ro, vec3 rd, float d){
   if (uAbri > .001) i -= penombre(ro, rd, d, a);
   float mu = max(dot(rd, uSoleil), 0.);
   float phase = .82 + .38 * mu * mu + 1.1 * pow(mu, 12.);
-  return uTeinte * uSigma * exp(uKd * min(ro.y, 0.)) * i * phase;
+  return teinteVers(rd.y) * uSigma * exp(uKd * min(ro.y, 0.)) * i * phase;
 }
 vec3 voile(vec3 c, vec3 p, float part){
   vec3 v = p - uCam; float d = length(v); vec3 rd = v / d;
@@ -72,7 +75,7 @@ float ombre(vec3 p, vec3 n){
 vec3 ambiante(vec3 p, vec3 n){
   float h = n.y * .5 + .5;
   vec3 prof = exp(uKd * min(p.y, 0.) * 1.1);
-  vec3 ciel = mix(uTeinte, vec3(1.), .16) * prof;
+  vec3 ciel = mix(mix(uTeinte, uHaut, .6 * h), vec3(1.), .16) * prof;
   vec3 r = ciel * (.1 + .78 * h * h) + uTeinte * prof * vec3(1.15, 1., .8) * .13 * (1. - h);
   if (uAbri > .001) { vec3 l = enGrotte(p); float a = abri(l); if (a > .001) r = mix(r, jourDedans(l, n, mix(uTeinte, vec3(1.), .05) * prof, soleilA(p)), a); }
   return r;
@@ -82,7 +85,7 @@ vec3 reflet(vec3 p, vec3 r){
   vec3 prof = exp(uKd * min(p.y, 0.));
   float h = adouci(-.5, 1., r.y);
   float s = pow(max(dot(r, uSoleil), 0.), 26.);
-  return uTeinte * prof * (.12 + 1.5 * h * h) + soleilA(p) * s * .9;
+  return teinteVers(r.y) * prof * (.12 + 1.5 * h * h) + soleilA(p) * s * .9;
 }
 
 struct Relief { float h; float t; vec3 n; };

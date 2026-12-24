@@ -16,7 +16,7 @@ const taj: Merveille = {
   champ: 50,
   emprise: 30,
   lettres: traces.map((t, i) => ({ ...t, p: P[i] })),
-  ambiance: { teinte: [0.035, 0.17, 0.27], sigma: [0.026, 0.0115, 0.01], soleil: [8.6, 7, 5.6], rayons: 1 },
+  ambiance: { teinte: [0.085, 0.124, 0.14], haut: [0.036, 0.098, 0.18], ciel: [0.95, 0.72, 0.52], sigma: [0.014, 0.0112, 0.0108], soleil: [18, 9.6, 6], rayons: 1 },
   matieres: {
     marbre: { teinte: [1.3, 1.2, 1.12], relief: 1.6, bosse: 0.16, poli: 0.4, vie: 0.32 },
     appareil: { teinte: [1.3, 1.2, 1.12], relief: 1.4, bosse: 0.35, joints: 0.55, poli: 0.3, vie: 0.35 },

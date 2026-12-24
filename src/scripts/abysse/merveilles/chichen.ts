@@ -20,7 +20,7 @@ const chichen: Merveille = {
   champ: 54.35,
   emprise: 28,
   lettres: traces.map((t, i) => ({ ...t, p: P[i], e: P[i] * 0.014 })),
-  ambiance: { teinte: [0.032, 0.15, 0.225], sigma: [0.019, 0.0125, 0.0115], soleil: [10.4, 7.3, 5.4], rayons: 1 },
+  ambiance: { teinte: [0.075, 0.128, 0.155], haut: [0.05, 0.095, 0.135], ciel: [0.62, 0.7, 0.76], sigma: [0.0145, 0.0118, 0.0115], soleil: [13, 9.4, 7.6], rayons: 0.8 },
   matieres: {
     appareil: { relief: 1.2, bosse: 0.9, joints: 0.5, vie: 0.5 },
     pierre: { relief: 2.2, bosse: 0.55, vie: 0.5 },
