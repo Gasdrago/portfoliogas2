@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Uniformes } from '../matieres';
 import type { Monde } from '../monde';
-import { adouci, hauteur } from '../plan';
+import { adouci, fondDe } from '../plan';
 import { Corps, courbe, type V } from './corps';
 import { type Lieu, bois, degage, proche } from './lieux';
 import { matiere } from './lumiere';
@@ -245,7 +245,7 @@ export class Grands {
     return v.set(l.x + Math.sin(c) * D + Math.cos(a) * r, 0, l.z + Math.cos(c) * D + Math.sin(a) * r);
   }
   private altitude(n: Nageur, l: Lieu, x: number, z: number, t: number) {
-    return Math.min(-4, Math.max(l.y + n.haut + 2.2 * Math.sin(t * 0.13 + n.phase * 3), hauteur(x, z) + 3 + (n.haut > 8 ? 13 * bois(x, z) : 0)));
+    return Math.min(-4, Math.max(l.y + n.haut + 2.2 * Math.sin(t * 0.13 + n.phase * 3), fondDe(x, z) + 3 + (n.haut > 8 ? 13 * bois(x, z) : 0)));
   }
 
   suivre(t: number, dt: number, c: THREE.Vector3) {
@@ -288,7 +288,7 @@ export class Grands {
       for (let q = 0; q < 16; q++) {
         const a = k * 2.399 + q * 0.3927, x = c.x + Math.sin(a) * 52, z = c.z + Math.cos(a) * 52, dx = Math.cos(a), dz = -Math.sin(a);
         let h = -99;
-        for (let s = -80; s <= 80; s += 10) h = Math.max(h, hauteur(x + dx * s, z + dz * s) + Math.max(0, Math.abs(s) - 50) * -0.15);
+        for (let s = -80; s <= 80; s += 10) h = Math.max(h, fondDe(x + dx * s, z + dz * s) + Math.max(0, Math.abs(s) - 50) * -0.15);
         if (h < m) { m = h; this.route.set(x, z, dx, dz); }
       }
     }
