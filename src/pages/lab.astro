@@ -6,6 +6,9 @@ import PageHead from '@/components/PageHead.astro';
 import { lab } from '@/data/lab';
 import { href } from '@/lib/url';
 import entree from '@/assets/lab/merveilles.jpg';
+import entreeCarree from '@/assets/lab/merveilles-carre.jpg';
+
+const carree = await getImage({ src: entreeCarree, width: 1200, widths: [480, 800, 1200], format: 'webp', quality: 82 });
 
 // Précalcule les sources plein écran de la visionneuse.
 const series = await Promise.all(
@@ -40,16 +43,19 @@ const series = await Promise.all(
 
   <a class="plongee container" href={href('lab/merveilles/')} data-cursor="Plonger" data-reveal>
     <span class="plongee__media">
-      <Image
-        src={entree}
-        alt="Sous l’eau, les pyramides de Gizeh entourées de grandes lettres de pierre et de varech."
-        widths={[768, 1280, 1920, 2560]}
-        sizes="(min-width: 1680px) 1600px, 96vw"
-        format="webp"
-        quality={82}
-        loading="eager"
-        fetchpriority="high"
-      />
+      <picture>
+        <source media="(max-width: 767px)" type="image/webp" srcset={carree.srcSet.attribute} sizes="96vw" width="1200" height="1200" />
+        <Image
+          src={entree}
+          alt="Sous l’eau, le Colisée englouti ; de grandes lettres corail flottent entre ses arcades et écrivent son nom."
+          widths={[768, 1280, 1920, 2560]}
+          sizes="(min-width: 1680px) 1600px, 96vw"
+          format="webp"
+          quality={82}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
     </span>
     <span class="plongee__texte">
       <span class="plongee__titre">Les merveilles englouties</span>
