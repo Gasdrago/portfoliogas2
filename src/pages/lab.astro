@@ -4,6 +4,8 @@ import { Image, getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
 import { lab } from '@/data/lab';
+import { href } from '@/lib/url';
+import entree from '@/assets/lab/merveilles.jpg';
 
 // Précalcule les sources plein écran de la visionneuse.
 const series = await Promise.all(
@@ -35,6 +37,26 @@ const series = await Promise.all(
       lettres, modéliser un objet, composer une image.
     </p>
   </PageHead>
+
+  <a class="plongee container" href={href('lab/merveilles/')} data-cursor="Plonger" data-reveal>
+    <span class="plongee__media">
+      <Image
+        src={entree}
+        alt="Sous l’eau, les pyramides de Gizeh entourées de grandes lettres de pierre et de varech."
+        widths={[768, 1280, 1920, 2560]}
+        sizes="(min-width: 1680px) 1600px, 96vw"
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </span>
+    <span class="plongee__texte">
+      <span class="plongee__titre">Les merveilles englouties</span>
+      <span class="plongee__suite">Mes treize affiches typographiques, à la nage.</span>
+      <span class="plongee__bouton">Plonger</span>
+    </span>
+  </a>
 
   <nav class="container lab-nav" aria-label="Séries du Lab">
     <ul role="list">
@@ -112,6 +134,92 @@ const series = await Promise.all(
 </Base>
 
 <style>
+  /* ---- L'entrée du monde sous-marin -------------------------------------- */
+  .plongee {
+    display: block;
+    margin-bottom: var(--space-l);
+    color: var(--c-snow);
+  }
+
+  .plongee__media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: #0a5f86;
+  }
+
+  .plongee__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform 1.6s var(--ease-out);
+  }
+
+  .plongee:hover .plongee__media :global(img) {
+    transform: scale(1.025);
+  }
+
+  .plongee__texte {
+    display: grid;
+    gap: var(--space-2xs) var(--space-m);
+    padding-block: var(--space-m) 0;
+    color: var(--fg);
+  }
+
+  .plongee__titre {
+    font-size: var(--step-4);
+    font-weight: 600;
+    font-stretch: 78%;
+    letter-spacing: var(--tracking-display);
+    line-height: 0.92;
+  }
+
+  .plongee__suite {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .plongee__bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 3.5rem;
+    margin-top: var(--space-2xs);
+    padding: 0 2.2rem;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--step-1);
+    font-weight: 600;
+    transition: background var(--dur-2);
+  }
+
+  .plongee:hover .plongee__bouton {
+    background: #075a80;
+  }
+
+  @media (min-width: 768px) {
+    .plongee__media :global(img) {
+      aspect-ratio: 16 / 9;
+    }
+
+    .plongee__texte {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    .plongee__suite {
+      grid-column: 1;
+    }
+
+    .plongee__bouton {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+  }
+
   .lab-nav ul {
     display: flex;
     flex-wrap: wrap;
@@ -187,15 +295,30 @@ const series = await Promise.all(
     gap: var(--space-l) var(--col-gap);
   }
 
-  @media (min-width: 768px) {
-    .grid-lab--typographie,
-    .grid-lab--3d {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Deux par ligne dès le téléphone : les treize affiches se lisent d'un coup d'œil. */
+  .grid-lab--typographie {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m) var(--col-gap);
+  }
+
+  .grid-lab--typographie .piece:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .grid-lab--typographie {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    /* Une affiche sur trois s'étend : rythme 1 large / 2 moyennes */
-    .grid-lab--typographie .piece:nth-child(3n + 1) {
-      grid-column: 1 / -1;
+    .grid-lab--typographie .piece:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .grid-lab--3d {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .grid-lab--3d .piece:last-child {
