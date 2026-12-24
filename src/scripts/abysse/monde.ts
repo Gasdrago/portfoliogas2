@@ -140,7 +140,7 @@ export class Monde {
         console.warn(`Modèle « ${nom} » absent`, err);
       }
     }));
-    const matLettres = [donnees.couleur, donnees.couleur2?.valeur ?? donnees.couleur].map((c) => creerLettre(this.eau, c, donnees.alignee));
+    const matLettres = [donnees.couleur, donnees.couleur2?.valeur ?? donnees.couleur].map((c) => creerLettre(this.eau, c, donnees.alignee, id === 'petra'));
     const { groupe: gl, lettres } = poserLettres(donnees, matLettres);
     groupe.add(gl);
     this.ajouterSolide(groupe);
@@ -168,7 +168,7 @@ export class Monde {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       const nom = (m.material as THREE.Material).name;
-      const reglage = { ...(MATIERES[nom] ?? MATIERES.pierre), sol: site.y, ...donnees.matieres?.[nom] };
+      const reglage = { ...(MATIERES[nom] ?? MATIERES.pierre), sol: site.y, ...donnees.matieres?.[nom], emerge: site.id === 'petra' };
       if (!m.geometry.attributes.uv) reglage.joints = 0;
       m.material = creerPierre(this.eau, reglage, 'color' in m.geometry.attributes);
       const n = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;

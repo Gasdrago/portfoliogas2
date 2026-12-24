@@ -341,7 +341,8 @@ export class Flore {
     this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.tronc.setFromProjectionMatrix(this.pv);
     // La tête hors de l'eau, rien ne se voit au-delà des parois de la salle.
-    const lac = c.y > 0 && surLeLac(c.x, c.z), sx = REPERE.x + REPERE.s * 30, sz = REPERE.z + REPERE.c * 30;
+    // Du large, la surface cache le jardin de la grotte.
+    const lac = c.y > 0 && surLeLac(c.x, c.z), cache = c.y < 0 && !surLeLac(c.x, c.z, -14), sx = REPERE.x + REPERE.s * 30, sz = REPERE.z + REPERE.c * 30;
     const v = this.vues;
     let n = 0;
     for (let k = 0; k < this.cellules.length; k++) {
@@ -355,8 +356,9 @@ export class Flore {
       v[a] = q;
     }
     this.champs.forEach((h, e) => {
+      const jardin = cache && e >= this.lianes && e <= this.lianes + PLANTES.length;
       h.debut();
-      for (let a = 0; a < n; a++) h.ajouter(v[a].lots[e], c, this.plans, 2.2);
+      for (let a = 0; a < n; a++) if (!jardin || Math.hypot(v[a].x - sx, v[a].z - sz) > 80) h.ajouter(v[a].lots[e], c, this.plans, 2.2);
       h.fin();
     });
     this.ombrer(cam, n);

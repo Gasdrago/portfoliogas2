@@ -96,6 +96,12 @@ uniform vec4 uGrotte; uniform float uAbri;
 const vec3 SALLE = ${v3([SALLE.x, SALLE.y, SALLE.z])}, TAILLE = ${v3([SALLE.rx, SALLE.ry, SALLE.rz])}, OUVERT = vec3(${f(CIEL[0])}, ${f(CIEL[2])}, ${f(PUITS[0][3] + 2)});
 vec3 enGrotte(vec3 p){ vec2 q = p.xz - uGrotte.xy; return vec3(q.x * uGrotte.z - q.y * uGrotte.w, p.y - (${f(SITE.y)}), q.x * uGrotte.w + q.y * uGrotte.z); }
 vec3 versGrotte(vec3 d){ return vec3(d.x * uGrotte.z - d.z * uGrotte.w, d.y, d.x * uGrotte.w + d.z * uGrotte.z); }
+/* Vu de dessous, ce qui dépasse de l'eau n'apparaît que par le lac : ailleurs, la surface le cache. */
+bool horsDeVue(vec3 p){
+  if (uCam.y >= 0. || p.y <= 0.) return false;
+  vec3 l = enGrotte(mix(uCam, p, -uCam.y / (p.y - uCam.y)));
+  return length((l.xz - SALLE.xz) / TAILLE.xz) > 1.06;
+}
 float abri(vec3 l){ return (1. - adouci(1.06, 1.22, length((l - SALLE) / TAILLE))) * uAbri; }
 /* Part du ciel et du soleil renvoyé reçue d'une tache ronde : centre, rayon. */
 float tache(vec3 l, vec3 n, vec3 c, float r){ vec3 v = c - l; float d2 = dot(v, v); return r * r / (d2 + r * r) * (.35 + .65 * max(dot(n, v) / sqrt(d2 + 1.), 0.)); }

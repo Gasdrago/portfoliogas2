@@ -29,6 +29,8 @@ export const uniformesEau = (): Uniformes => ({
 });
 
 export interface Pierre {
+  /** Dépasse de l'eau : caché par la surface quand on le regarde du large. */
+  emerge?: boolean;
   /** Teinte multipliée à la couleur des sommets. Linéaire. */
   teinte?: [number, number, number];
   /** Échelle du relief : 1 pour un grand monument, 2 à 4 pour une pièce fine. */
@@ -96,6 +98,9 @@ ${EAU}
 uniform vec3 uTon; uniform float uRelief, uBosse, uJoints, uVie, uMetal, uPoli, uSol;
 
 void main(){
+#ifdef EMERGE
+  if (horsDeVue(vP)) discard;
+#endif
   vec3 n0 = normalize(vN);
   #ifdef DOUBLE
   if (!gl_FrontFacing) n0 = -n0;
@@ -200,6 +205,7 @@ export const creerPierre = (eau: Uniformes, o: Pierre = {}, couleur = false): TH
   if (o.terrain) defines.TERRAIN = '';
   if (o.double) defines.DOUBLE = '';
   if (o.feuille) defines.FEUILLE = '';
+  if (o.emerge) defines.EMERGE = '';
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VERT,
@@ -236,9 +242,10 @@ const avantCourbe = (c: THREE.Color): THREE.Color => {
 };
 
 /** Les lettres : pierre peinte à la couleur de l'affiche, lisible de loin, qui s'éclaire quand tout s'aligne. */
-export const creerLettre = (eau: Uniformes, couleur: string, alignee = couleur): THREE.ShaderMaterial =>
+export const creerLettre = (eau: Uniformes, couleur: string, alignee = couleur, emerge = false): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
+    defines: emerge ? { EMERGE: '' } : {},
     vertexShader: VERT,
     fragmentShader: /* glsl */ `
 precision highp float; precision highp int;
@@ -248,6 +255,9 @@ ${BRUIT}
 ${EAU}
 uniform vec3 uTon, uPlat; uniform float uAligne;
 void main(){
+#ifdef EMERGE
+  if (horsDeVue(vP)) discard;
+#endif
   vec3 n0 = normalize(vN); vec3 V = uCam - vP; float d = length(V);
   Relief B = relief(vO + 3.1, n0, .16), C = relief(vO + 7.7, n0, .9);
   float h = B.h * .55 + C.h * .45; float gros = texture(tDetail, vO.xy * .021 + vO.z * .013).a;

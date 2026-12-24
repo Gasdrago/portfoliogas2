@@ -84,7 +84,7 @@ const tracer = () => {
 let vue: Uint8Array | undefined;
 const ouvrir = () => {
   const g = new Uint8Array(LX * LZ), l = ligne(), p = new THREE.Vector3(), d = new THREE.Vector3(), R = 36;
-  for (const o of l.oeils) for (let s = Math.max(0, o - 64); s <= o; s += 3) {
+  for (const o of l.oeils) for (let s = Math.max(0, o - 94); s <= o; s += 3) {
     l.lire(s, p, d);
     const n = Math.hypot(d.x, d.z) || 1, ux = d.x / n, uz = d.z / n, u = (p.x - MONDE.x0) / G, v = (p.z - MONDE.z0) / G;
     for (let j = Math.max(0, Math.ceil(v - R / G)); j <= Math.min(LZ - 1, v + R / G); j++) for (let i = Math.max(0, Math.ceil(u - R / G)); i <= Math.min(LX - 1, u + R / G); i++) {
