@@ -40,7 +40,8 @@ void main(){
   float z = texture(tProf, vUv).r;
   vec4 w = uInv * vec4(vUv * 2. - 1., z * 2. - 1., 1.); vec3 p = w.xyz / w.w;
   vec3 rd = p - uCam; float d = length(rd); rd /= d;
-  if (rd.y > .002) d = min(d, -uCam.y / rd.y);
+  // Le regard s'arrête à la surface, d'où qu'il vienne.
+  if (abs(rd.y) > .002 && uCam.y * rd.y < 0.) d = min(d, -uCam.y / rd.y);
   d = min(d, 72.);
   float dt = d / float(${q.rayons});
   float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))) + uTour * .618);
@@ -50,9 +51,12 @@ void main(){
     vec2 u = versSurface(x);
     float a = textureLod(tEau, u / 34., 2.).g * textureLod(tEau, mat2(.8, .6, -.6, .8) * u / 83. + .21, 2.).g * 74.;
     float f = adouci(.55, 2.6, a) * 1.5;
+    // À l'air, un faisceau franc où flotte un peu de poussière.
+    if (uCam.y > 0.) { s += clair(x) * (.55 + .9 * texture(tDetail, x.xz * .021 + vec2(x.y * .017, uTemps * .004)).a) * dt; continue; }
     s += clair(x) * f * exp(-uSigma * t * .9) * exp(uKd * min(x.y, 0.) / uSoleil.y) * dt;
   }
   float mu = max(dot(rd, uSoleil), 0.);
+  if (uCam.y > 0.) { sortie = vec4(s * uLumiere * uForce * .00009 * (.5 + 1.6 * mu * mu * mu), 1.); return; }
   vec3 eau = teinteVers(rd.y); eau = mix(eau, vec3(dot(eau, vec3(.3333))), .35);
   sortie = vec4(s * eau * uLumiere * uForce * .0125 * (.35 + 1.5 * pow(mu, 3.)), 1.);
 }`, { ...eau, tProf: { value: this.scene.depthTexture }, uInv: { value: new THREE.Matrix4() }, uForce: { value: 1 }, uTour: { value: 0 } });
@@ -78,11 +82,20 @@ void main(){ vec3 c = texture(t, vUv).rgb * .25;
 
     this.pFin = new Passe(/* glsl */ `
 precision highp float; in vec2 vUv; out vec4 sortie;
-uniform sampler2D tScene, tRais, tEclat; uniform float uExpo, uNoir; uniform vec2 uTaille;
+uniform sampler2D tScene, tRais, tEclat; uniform float uExpo, uNoir, uGoutte, uAspect;
 ${BRUIT}
+float nappe(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x), mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1)), f.x), f.y); }
 void main(){
-  vec3 c = texture(tScene, vUv).rgb + texture(tRais, vUv).rgb;
-  c += texture(tEclat, vUv).rgb * .16;
+  vec2 uv = vUv;
+  // On sort de l'eau : un film ruisselle sur l'objectif, puis s'efface.
+  if (uGoutte > .004) {
+    vec2 q = vec2(vUv.x * uAspect * 7., vUv.y * 2.6 + (1. - uGoutte) * 3.4), e = vec2(.02, 0.);
+    float n = nappe(q);
+    uv += vec2(nappe(q + e.xy) - n, nappe(q + e.yx) - n) / e.x * .020 * uGoutte * uGoutte * adouci(-.15, .75, vUv.y + uGoutte * .9 - .35 * nappe(q * .4));
+    uv = clamp(uv, .001, .999);
+  }
+  vec3 c = texture(tScene, uv).rgb + texture(tRais, uv).rgb;
+  c += texture(tEclat, uv).rgb * .16;
   c *= uExpo;
   // Courbe : ombres tenues, hautes lumières qui se posent sans virer.
   vec3 x = max(c - .003, 0.);
@@ -92,13 +105,14 @@ void main(){
   c = mix(1.055 * pow(c, vec3(1. / 2.4)) - .055, c * 12.92, vec3(lessThan(c, vec3(.0031308))));
   c += (hash21(gl_FragCoord.xy) - .5) / 255.;
   sortie = vec4(c * (1. - uNoir), 1.);
-}`, { tScene: { value: this.scene.texture }, tRais: { value: null }, tEclat: { value: this.eclats[0].texture }, uExpo: { value: 1 }, uNoir: { value: 0 }, uTaille: { value: new THREE.Vector2() } });
+}`, { tScene: { value: this.scene.texture }, tRais: { value: null }, tEclat: { value: this.eclats[0].texture }, uExpo: { value: 1 }, uNoir: { value: 0 }, uGoutte: { value: 0 }, uAspect: { value: 1.78 } });
   }
 
   taille(l: number, h: number) {
     if (l === this.l && h === this.h) return;
     this.l = l; this.h = h;
     this.scene.setSize(l, h);
+    this.pFin.mat.uniforms.uAspect.value = l / h;
     const a = Math.max(2, Math.round(l / 3)), b = Math.max(2, Math.round(h / 3));
     this.rais.setSize(a, b);
     this.raisB.setSize(a, b);
@@ -106,6 +120,7 @@ void main(){
   }
 
   set exposition(v: number) { this.pFin.mat.uniforms.uExpo.value = v; }
+  set goutte(v: number) { this.pFin.mat.uniforms.uGoutte.value = v; }
   set noir(v: number) { this.pFin.mat.uniforms.uNoir.value = v; }
   set force(v: number) { this.pRais.mat.uniforms.uForce.value = v; }
 

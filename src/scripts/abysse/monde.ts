@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { terrain } from './fond';
-import { REPERE, auCoeur } from './grotte';
+import { REPERE, coque, surLeLac } from './grotte';
+import { Lac, MIROIR } from './lac';
 import { Image } from './image';
 import { poserLettres, type LettrePosee } from './lettres';
 import { creerFond, creerLettre, creerOmbre, creerPierre, uniformesEau, type Pierre } from './matieres';
@@ -60,6 +61,9 @@ export class Monde {
   private matOmbre = creerOmbre();
   private centreOmbre = new THREE.Vector3(1e9, 0, 0);
   private solide = new THREE.Group();
+  private lac: Lac;
+  private air = false;
+  private goutte = 0;
   private charge = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   private tour = 0;
 
@@ -81,7 +85,8 @@ export class Monde {
     e.uTexel.value = 1 / qualite.ombre;
     this.camOmbre.layers.set(SOLIDE);
     this.image = new Image(r, e, qualite);
-    this.scene.add(this.solide, creerFond(e));
+    this.lac = new Lac(e, qualite);
+    this.scene.add(this.solide, creerFond(e), this.lac.eau);
   }
 
   /** Sol entier, ou seulement les environs d'un site. */
@@ -139,6 +144,12 @@ export class Monde {
     const { groupe: gl, lettres } = poserLettres(donnees, matLettres);
     groupe.add(gl);
     this.ajouterSolide(groupe);
+    if (id === 'petra') {
+      groupe.traverse((o) => o.layers.enable(MIROIR));
+      const c = coque();
+      c.layers.set(SOLIDE);
+      groupe.add(c);
+    }
     groupe.updateMatrixWorld(true);
     const pose: SitePose = {
       site, donnees, groupe, lettres, matLettres, triangles, aligne: 0,
@@ -204,6 +215,7 @@ export class Monde {
     this.rendu.setPixelRatio(1);
     this.rendu.setSize(Math.max(2, Math.round(l * k)), Math.max(2, Math.round(h * k)), false);
     this.image.taille(this.rendu.domElement.width, this.rendu.domElement.height);
+    this.lac.taille(this.rendu.domElement.width, this.rendu.domElement.height);
     this.camera.aspect = l / h;
     this.camera.updateProjectionMatrix();
   }
@@ -229,13 +241,15 @@ export class Monde {
     pose('uLumiere', s.soleil);
     // Loin de la grotte, son calcul de lumière est sauté ; dedans, les faisceaux ressortent.
     this.eau.uAbri.value = THREE.MathUtils.smoothstep(-Math.hypot(c.x - REPERE.x, c.z - REPERE.z), -250, -190);
-    this.image.force = (s.rayons / t) * (1 + 4 * auCoeur(c.x, c.y, c.z));
+    this.image.force = (s.rayons / t) * (1 + 1.6 * THREE.MathUtils.smoothstep(-Math.hypot(c.x - REPERE.x, c.z - REPERE.z), -75, -50));
   }
 
   private ombres() {
     const c = this.camera.position;
     const avant = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).setY(0).normalize();
-    const vise = new THREE.Vector3(c.x + avant.x * 42, -30, c.z + avant.z * 42);
+    // Sur le lac, la carte se recentre sur la salle.
+    const lac = surLeLac(c.x, c.z);
+    const vise = lac ? new THREE.Vector3(REPERE.x + avant.x * 9, 4, REPERE.z + avant.z * 9).add(new THREE.Vector3(REPERE.s, 0, REPERE.c).multiplyScalar(24)) : new THREE.Vector3(c.x + avant.x * 42, -30, c.z + avant.z * 42);
     if (vise.distanceTo(this.centreOmbre) < 9) return;
     this.centreOmbre.copy(vise);
     const o = this.camOmbre;
@@ -283,11 +297,18 @@ export class Monde {
     this.camera.updateMatrixWorld();
     (this.eau.uCam.value as THREE.Vector3).copy(this.camera.position);
     this.eau.uTemps.value = this.temps;
+    // La tête sort de l'eau.
+    const air = this.camera.position.y > 0;
+    if (air && !this.air) this.goutte = 1;
+    this.air = air;
+    this.goutte = air ? this.goutte * Math.exp(-dt * 1.5) : 0;
+    this.image.goutte = this.goutte;
     this.surface.rendre(r, this.temps);
     this.ambiance();
     this.lettres(dt);
     this.vies.forEach((v) => v(this.temps, dt, this.camera));
     this.ombres();
+    this.lac.refleter(r, this.scene, this.camera);
     r.setRenderTarget(this.image.scene);
     r.clear();
     r.render(this.scene, this.camera);
@@ -301,6 +322,7 @@ export class Monde {
       [m.material].flat().forEach((x) => (x as THREE.Material | undefined)?.dispose());
     });
     this.image.detruire();
+    this.lac.detruire();
     this.eau.tDetail.value.dispose();
     this.surface.cible.dispose();
     this.carteOmbre.dispose();

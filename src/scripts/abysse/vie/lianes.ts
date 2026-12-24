@@ -71,6 +71,8 @@ void main(){
   vec3 alb = mix(vec3(.030, .080, .026), vec3(.085, .115, .030), k), passe = mix(vec3(.085, .24, .045), vec3(.27, .31, .05), k);
   // Quelques pieds rouges, comme des algues de profondeur.
   if (vI.x > .5) { alb = mix(vec3(.13, .028, .04), vec3(.18, .05, .035), k); passe = mix(vec3(.26, .035, .05), vec3(.34, .09, .04), k); }
+  // Et des bougainvillées : les bractées roses l'emportent vers le bout.
+  if (vI.x > 1.5) { float ro = step(hash21(vI.xy * 7. + floor(vL.zz * 72.) * .37), .15 + .75 * vL.z); alb = mix(mix(vec3(.030, .080, .026), vec3(.085, .115, .030), k), vec3(.50, .035, .22), ro); passe = mix(vec3(.12, .26, .04), vec3(.66, .06, .30), ro); }
   if (vI.z < .5) { alb *= .6; passe *= .3; }
   float nerv = 1. - adouci(.0, .14, abs(vL.x)); passe *= 1. - .4 * nerv; alb *= mix(.7, 1.15, vL.y);
   rendre(lame(alb, passe, n, V, vSol * maille(vP), mix(1., .75, vL.z)) * 1.1);

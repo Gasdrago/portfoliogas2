@@ -15,6 +15,10 @@ export class Son {
   private bulle = 3;
   private chant = 26;
   private note = 0;
+  private air!: { f: BiquadFilterNode; g: GainNode };
+  private dehors = 0;
+  private oiseau = 1;
+  private goutte = 2;
   actif = false;
 
   /** À appeler depuis un geste de la personne. */
@@ -81,6 +85,7 @@ export class Son {
     };
     this.eau = source(320, 'lowpass', 0.4, 0.17);
     this.nage = source(520, 'bandpass', 0.7, 0);
+    this.air = source(1500, 'bandpass', 0.35, 0);
 
     this.filtre = c.createBiquadFilter();
     this.filtre.type = 'lowpass';
@@ -147,6 +152,21 @@ export class Son {
     this.bulles(11, 0.06);
   }
 
+  /** Un appel d'oiseau : quelques notes sifflées, propres à chacun. */
+  private siffler() {
+    const t = this.c!.currentTime + 0.05, pan = Math.random() * 1.6 - 0.8, g = Math.random(), v = 0.010 + 0.016 * Math.random();
+    let q = t;
+    if (g < 0.4) for (let i = 0, n = 2 + Math.floor(Math.random() * 3), f = 2100 + Math.random() * 1500; i < n; i++) { this.sinus(f, f * (i % 2 ? 0.78 : 1.24), 0.11, v, pan, q, 0.5); q += 0.13 + Math.random() * 0.05; }
+    else if (g < 0.7) for (let i = 0, f = 3400 + Math.random() * 1300; i < 9; i++) { this.sinus(f * (1 - i * 0.012), f * 0.93, 0.035, v * 0.7, pan, q, 0.5); q += 0.055; }
+    else { const f = 1500 + Math.random() * 700; this.sinus(f, f * 1.42, 0.3, v, pan, q, 0.45); this.sinus(f * 1.5, f * 1.12, 0.42, v * 0.9, pan, q + 0.36, 0.45); }
+  }
+
+  /** Une goutte tombe de la voûte. */
+  private perler() {
+    const f = 700 + Math.random() * 900;
+    this.sinus(f, f * 1.9, 0.07, 0.02 + 0.02 * Math.random(), Math.random() * 1.6 - 0.8, this.c!.currentTime + 0.02, 0.1);
+  }
+
   /** Une baleine, très loin. */
   private baleine() {
     const c = this.c!, t = c.currentTime + 0.1, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
@@ -171,6 +191,20 @@ export class Son {
     if (!this.actif || !this.c) return;
     const t = this.c.currentTime, fond = Math.min(1, Math.max(0, -y / 46));
     this.eau.f.frequency.setTargetAtTime(620 - 430 * fond, t, 0.8);
+    // La tête hors de l'eau : le grondement s'éteint, la grotte s'ouvre.
+    const dehors = y > 0 ? 1 : 0;
+    if (dehors !== this.dehors) {
+      this.dehors = dehors;
+      this.eau.g.gain.setTargetAtTime(dehors ? 0.035 : 0.17, t, dehors ? 0.12 : 0.05);
+      this.air.g.gain.setTargetAtTime(dehors ? 0.05 : 0, t, 0.25);
+      this.bulles(dehors ? 5 : 14, 0.06);
+    }
+    if (dehors) {
+      if ((this.oiseau -= dt) < 0) { this.oiseau = 0.5 + Math.random() * 2.2; this.siffler(); }
+      if ((this.goutte -= dt) < 0) { this.goutte = 0.8 + Math.random() * 3; this.perler(); }
+      this.bulle = Math.max(this.bulle, 1);
+      this.chant = Math.max(this.chant, 4);
+    }
     this.filtre.frequency.setTargetAtTime(760 - 420 * fond + 900 * aligne, t, 0.9);
     this.nage.g.gain.setTargetAtTime(Math.min(0.3, allure * 0.016), t, 0.25);
     this.nage.f.frequency.setTargetAtTime(300 + allure * 34, t, 0.3);

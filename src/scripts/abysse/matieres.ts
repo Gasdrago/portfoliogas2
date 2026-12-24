@@ -147,17 +147,20 @@ void main(){
   }
   #endif
   {
+    // Hors de l'eau, plus rien de marin : de la mousse, et une frange mouillée au ras du lac.
+    float noye = 1. - adouci(-.22, .16, vP.y + (B.h - .5) * .5);
     // Ce que la mer dépose : algues sur le dessus, croûtes par taches, sable au pied.
     float haut = adouci(-.1, .75, n0.y);
     float tache = B.t * .55 + gros * .5;
     float algue = haut * adouci(.42, .62, tache) + .5 * adouci(.62, .72, tache);
-    alb = mix(alb, vec3(.045, .13, .06) * (.6 + .9 * C.h), clamp(algue, 0., 1.) * .72 * uVie);
+    alb = mix(alb, mix(vec3(.085, .15, .028), vec3(.045, .13, .06), noye) * (.6 + .9 * C.h), clamp(algue, 0., 1.) * mix(.5, .72, noye) * uVie);
     float croute = adouci(.6, .67, A.t * .5 + C.t * .35 + gros * .22) * adouci(14., 1., vP.y - uSol) ;
     vec3 cr = mix(vec3(.42, .10, .16), vec3(.52, .30, .08), adouci(.45, .6, gros + (B.t - .5) * .5));
-    alb = mix(alb, cr * (.55 + .8 * C.h), croute * .8 * uVie);
+    croute *= noye; alb = mix(alb, cr * (.55 + .8 * C.h), croute * .8 * uVie);
     float sab = adouci(.62, .93, n0.y + (B.h - .5) * .3) * mix(.35, 1., adouci(10., 0., vP.y - uSol));
     sab = max(sab, adouci(1.1, -.2, vP.y - uSol + (B.h - .5) * 1.6) * .85);
-    alb = mix(alb, vec3(.55, .50, .39) * (.8 + .3 * C.h), sab * .85 * uVie);
+    sab *= noye; alb = mix(alb, vec3(.55, .50, .39) * (.8 + .3 * C.h), sab * .85 * uVie);
+    if (vP.y > -.3) { float m = adouci(.85, .1, vP.y + (B.h - .5) * .7); alb *= 1. - .5 * m * (1. - noye * .6); poli = max(poli, m * .45 * (1. - noye)); }
     float couvert = clamp(algue * .8 + croute + sab, 0., 1.) * uVie;
     metal *= 1. - couvert; poli *= 1. - couvert;
   }
@@ -279,6 +282,27 @@ gl_Position = projectionMatrix * modelViewMatrix * p; }`,
     colorWrite: false,
   });
 
+/** Le ciel, vu à travers la surface puis à l'air. */
+export const AIR = /* glsl */ `
+vec3 cielVu(vec3 t){
+  vec3 ciel = uCiel * mix(vec3(1.), vec3(.42, .60, .80), adouci(.1, .95, t.y));
+  vec3 sol = normalize(vec3(uSoleil.x * 1.333, 0., uSoleil.z * 1.333) + vec3(0., sqrt(max(0., 1. - 1.777 * (1. - uSoleil.y * uSoleil.y))), 0.));
+  float g = max(dot(t, sol), 0.);
+  return ciel + uLumiere * (pow(g, 900.) * 26. + pow(g, 60.) * .7 + pow(g, 8.) * .16);
+}
+/* Un ciel d'été : bleu franc au-dessus, laiteux vers l'horizon, quelques cumulus qui passent. */
+vec3 cielA(vec3 rd){
+  float g = max(dot(rd, uSoleil), 0.);
+  vec3 c = uCiel * mix(vec3(1.05, 1.02, .98), vec3(.20, .42, .84), adouci(.0, .75, rd.y));
+  vec2 u = rd.xz / (rd.y + .35) * .16 + vec2(.0011, .0006) * uTemps;
+  float n = texture(tDetail, u).a * .62 + texture(tDetail, u * 2.7 + .31).a * .26 + texture(tDetail, u * 7.1 + .67).a * .12;
+  float e = texture(tDetail, u + uSoleil.xz * .012).a * .62 + texture(tDetail, (u + uSoleil.xz * .012) * 2.7 + .31).a * .38;
+  float nu = adouci(.52, .68, n);
+  c = mix(c, mix(vec3(.62, .68, .80), vec3(1.15, 1.08, 1.0), clamp(.6 + (n - e) * 6., 0., 1.)), nu * .9);
+  return c + uLumiere * (pow(g, 1400.) * 22. + pow(g, 60.) * .16 + pow(g, 9.) * .05);
+}
+`;
+
 /** Le fond : l'eau à perte de vue et la surface vue d'en dessous. */
 export const creerFond = (eau: Uniformes): THREE.Mesh => {
   const m = new THREE.Mesh(
@@ -292,9 +316,13 @@ export const creerFond = (eau: Uniformes): THREE.Mesh => {
 precision highp float; precision highp int; in vec3 vD; out vec4 sortie;
 ${BRUIT}
 ${EAU}
-uniform vec3 uCiel;
+${AIR}
 void main(){
   vec3 rd = normalize(vD); vec3 c = vec3(0.); float d = 400.;
+  if (uCam.y > 0.) {
+    // Hors de l'eau : le ciel par l'ouverture, le fond du lac sous le regard.
+    sortie = vec4(rd.y > 0. ? cielA(rd) : diffusion(uCam, rd, d), 1.); return;
+  }
   if (rd.y > .004) {
     d = -uCam.y / rd.y; vec3 p = uCam + rd * d;
     if (d < 400.) {
@@ -309,11 +337,7 @@ void main(){
       if (dot(t, t) < .01) c = dedans;
       else {
         float f = .02 + .98 * pow(1. - clamp(t.y, 0., 1.), 3.2);
-        vec3 ciel = uCiel * mix(vec3(1.), vec3(.42, .60, .80), adouci(.1, .95, t.y));
-        vec3 sol = normalize(vec3(uSoleil.x * 1.333, 0., uSoleil.z * 1.333) + vec3(0., sqrt(max(0., 1. - 1.777 * (1. - uSoleil.y * uSoleil.y))), 0.));
-        float g = max(dot(t, sol), 0.);
-        ciel += uLumiere * (pow(g, 900.) * 26. + pow(g, 60.) * .7 + pow(g, 8.) * .16);
-        c = mix(ciel, dedans, f);
+        c = mix(cielVu(t), dedans, f);
       }
     } else d = 400.;
   }
@@ -324,6 +348,7 @@ void main(){
     }),
   );
   m.frustumCulled = false;
+  m.layers.enable(2);
   m.renderOrder = 10;
   return m;
 };

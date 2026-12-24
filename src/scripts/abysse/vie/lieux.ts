@@ -1,6 +1,6 @@
 /** Où l'on peut pousser : distances aux merveilles, regard des affiches, relief local. */
 import * as THREE from 'three';
-import { roc } from '../grotte';
+import { large } from '../grotte';
 import { MERVEILLES } from '../merveilles';
 import { Parcours, SEUIL } from '../parcours';
 import { MONDE, SITES, adouci, fondDe, nappe } from '../plan';
@@ -48,7 +48,7 @@ export const LIEUX: Lieu[] = SITES.map((s) => {
   const c = Math.cos(s.cap), n = Math.sin(s.cap);
   const ox = s.x + lx * c + lz * n, oz = s.z - lx * n + lz * c;
   const vx = s.x + rx * c + rz * n - ox, vz = s.z - rx * n + rz * c - oz, d = Math.hypot(vx, vz);
-  return { id: s.id, x: s.x, z: s.z, y: s.y, cap: s.cap, e: m?.emprise ?? 30, tour: s.id === 'petra' ? 74 : m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180) };
+  return { id: s.id, x: s.x, z: s.z, y: s.fond ?? s.y, cap: s.cap, e: m?.emprise ?? 30, tour: s.id === 'petra' ? 92 : m?.emprise ?? 30, ox, oz, dx: vx / d, dz: vz / d, d, t: m ? ouverture(m.lettres, m.champ) : 0.44, m: Math.tan((((m?.champ ?? 48) / 2 + 7) * Math.PI) / 180) };
 });
 
 export const proche = (x: number, z: number): Lieu => {
@@ -100,18 +100,15 @@ export const ici = {
   axe: false,
   /** 0 à 1 : juste hors du champ d'une affiche, là où un bouquet encadre la vue. */
   cadre: 0,
-  /** Eau libre jusqu'à la paroi de la grotte : dedans, ou dehors. */
-  salle: 0, large: 99,
 };
 /** Les tiges penchent : les distances demandées au varech sont prises avec cette marge. */
 const PENCHE = 1.6;
 export const situer = (x: number, z: number) => {
   ici.bord = ici.loin = 1e9; ici.champ = false; ici.axe = false; ici.cadre = 0;
-  const { dedans, dehors } = roc(x, z);
-  ici.salle = dedans; ici.large = dehors;
-  // Rien ne pousse dans la roche ; dans la salle, le haut varech est planté à la main (jardin.ts).
-  if (dedans < 0.5 && dehors < 0.5) ici.axe = true;
-  if (dedans > 0 || dehors < 2) ici.champ = true;
+  // L'île de Pétra a son propre jardin, planté sur sa roche (jardin.ts).
+  const ile = large(x, z);
+  if (ile < 0.5) ici.axe = true;
+  if (ile < 2) ici.champ = true;
   for (const l of LIEUX) {
     const d = Math.hypot(x - l.x, z - l.z);
     if (d > 150) continue;
@@ -152,8 +149,7 @@ export const degage = (l: Lieu, angle: number, loin: number, rayon: number) => {
     let c = 0.05 * k;
     for (let q = 0; q < 5; q++) {
       const px = x + (q ? Math.cos(q * 1.571) * rayon : 0), pz = z + (q ? Math.sin(q * 1.571) * rayon : 0);
-      const { dedans, dehors } = roc(px, pz);
-      c += (dedans > 0 || dehors < 2 ? 1 : 0) + bois(px, pz) * 0.5 + Math.max(0, fondDe(px, pz) - l.y - 3) * 0.12;
+      c += (large(px, pz) < 2 ? 1 : 0) + bois(px, pz) * 0.5 + Math.max(0, fondDe(px, pz) - l.y - 3) * 0.12;
     }
     if (c < m) { m = c; mieux = a; }
   }

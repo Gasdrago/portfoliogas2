@@ -6,8 +6,10 @@ export interface Site {
   id: string;
   x: number;
   z: number;
-  /** Profondeur du sol. */
+  /** Hauteur du pied du monument : le sol, sauf pour Pétra, bâtie au niveau de la mer. */
   y: number;
+  /** Profondeur du fond autour de lui, si elle diffère. */
+  fond?: number;
   /** Rotation autour de la verticale : la façade (+z local) regarde la personne qui arrive. */
   cap: number;
   /** D'où l'on arrive, devant la façade ; 66 m sauf mention contraire. */
@@ -26,7 +28,7 @@ export const SITES: Site[] = [
   { id: 'taj', x: 250, z: 75, y: -29, cap: VERS_OUEST - 0.15 },
   { id: 'stonehenge', x: 72, z: 88, y: -29, cap: VERS_OUEST },
   { id: 'angkor', x: -110, z: 80, y: -31, cap: VERS_OUEST + 0.12 },
-  { id: 'petra', x: -290, z: 62, y: -33, cap: VERS_OUEST + 0.05, recul: 140 },
+  { id: 'petra', x: -290, z: 62, y: -0.7, fond: -33, cap: VERS_OUEST + 0.05, recul: 156 },
   { id: 'colisee', x: -250, z: -110, y: -35, cap: VERS_EST + 0.15 },
   { id: 'babylone', x: -70, z: -98, y: -37, cap: VERS_EST + 0.84 },
   { id: 'mausolee', x: 112, z: -104, y: -39, cap: VERS_EST - 0.12 },
@@ -106,7 +108,7 @@ export const hauteur = (x: number, z: number): number => {
     const [ax, az] = abord(s);
     const d = segment(x, z, s.x, s.z, ax, az);
     const w = 1 / (d * d + 60);
-    ps += w * s.y;
+    ps += w * (s.fond ?? s.y);
     pt += w;
     libre = Math.max(libre, 1 - adouci(46, 74, d));
     // Le passage vers la merveille suivante.

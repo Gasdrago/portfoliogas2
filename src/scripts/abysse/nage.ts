@@ -16,9 +16,13 @@ const borne = THREE.MathUtils.clamp;
 
 export class Nage {
   mode: 'courant' | 'libre' = 'courant';
-  /** Abscisse sur le courant, et vitesse. */
+  /** Abscisse sur le courant ; vitesse, en part de l'allure naturelle du lieu. */
   s = 0;
   v = 0;
+  /** Élan demandé : la vitesse le rejoint en douceur. */
+  private elan = 0;
+  /** Œil que l'on vient de quitter : il ne retient plus. */
+  private quitte = -1;
   /** Vitesse réelle de la caméra, en m/s : pour le son. */
   allure = 0;
   /** Coupe toute commande (menu ouvert, affiche affichée). */
@@ -100,7 +104,7 @@ export class Nage {
       if (axe === 'courant') {
         const pas = Math.max(8, performance.now() - t);
         t = performance.now();
-        this.pousser((-dy / innerHeight) * 34 * Math.min(2, 16 / pas + 0.6));
+        this.pousser((-dy / innerHeight) * 42 * Math.min(2, 16 / pas + 0.6));
       } else {
         const k = (this.camera.fov / innerHeight) * (Math.PI / 180) * 1.25;
         this.regarder(dx * k, dy * k);
@@ -117,21 +121,18 @@ export class Nage {
     el.addEventListener('pointercancel', lacher, o);
   }
 
-  /** Impulsion dans le courant, en m/s. */
+  /** Impulsion dans le courant. Les gestes s'ajoutent à l'élan, jamais directement à la vitesse : rien ne saute. */
   pousser(v: number) {
     if (this.mode === 'libre') this.rejoindre();
-    // Loin de toute merveille, le même geste porte plus loin.
-    const large = 1 + 0.9 * this.loin();
-    this.v = borne(this.v + v * large, -26 * large, 26 * large);
+    const k = v / 10;
+    // Repartir dans l'autre sens annule l'élan d'avant.
+    this.elan = borne(this.elan * k < 0 ? k : this.elan + k, -2.6, 2.6);
     this.sens = v >= 0 ? 1 : -1;
+    // Un seul cran suffit pour repartir vers la suite.
+    const o = this.parcours.rang(this.s);
+    if (Math.abs(this.elan) > 0.3 && Math.abs(this.parcours.oeils[o] - this.s) < 2.6) this.quitte = o;
     this.repos = 0;
     this.geste?.('courant');
-  }
-
-  /** 0 près d'un œil, 1 en pleine traversée. */
-  private loin(): number {
-    const p = this.parcours;
-    return adouci(Math.abs(p.oeils[p.rang(this.s)] - this.s), 22, 55);
   }
 
   private regarder(x: number, y: number) {
@@ -154,14 +155,15 @@ export class Nage {
     const d = this.camera.getWorldDirection(D);
     this.lacet = Math.atan2(-d.x, -d.z);
     this.tangage = Math.asin(borne(d.y, -1, 1));
-    this.vit.copy(this.avant).multiplyScalar(this.v * 0.6);
+    this.vit.copy(this.avant).multiplyScalar(this.v * this.parcours.allure(this.s) * 0.6);
+    this.elan = 0;
     this.dl = this.dt = 0;
   }
 
   private rejoindre() {
     this.mode = 'courant';
     this.s = this.parcours.proche(this.pos, this.s);
-    this.v = 0;
+    this.v = this.elan = 0;
     this.parcours.lire(this.s, P, D);
     this.depart.copy(this.pos);
     this.duree = borne(P.distanceTo(this.pos) / 16, 1.1, 5);
@@ -176,7 +178,7 @@ export class Nage {
   aller(s: number) {
     this.mode = 'courant';
     this.s = s;
-    this.v = 0;
+    this.v = this.elan = 0;
     this.retour = 1;
     this.dl = this.dt = this.leve = 0;
     this.repos = 9;
@@ -197,23 +199,28 @@ export class Nage {
 
   private suivre(dt: number) {
     const p = this.parcours;
-    const o = p.oeils[p.rang(this.s)];
+    const rang = p.rang(this.s), o = p.oeils[rang];
     const e = o - this.s;
+    if (Math.abs(e) > 6) this.quitte = -1;
     if (!this.fige) {
-      // Le courant porte doucement, et retient à l'endroit où l'affiche se recompose.
-      const retenu = Math.abs(e) < 4.5 && Math.abs(this.v) < 4;
-      if (retenu && this.repos > 0.12) {
-        this.v += (e * 5.2 - this.v * 4.2) * dt;
-      } else {
-        const derive = this.calme || this.repos < 1.2 ? 0 : (1.6 + 1.6 * this.loin()) * this.sens;
-        this.v += (derive - this.v) * (1 - Math.exp(-dt * (this.repos < 0.3 ? 1.1 : 1.9)));
+      const m = p.allure(this.s), geste = this.repos < 0.28, d = Math.abs(e);
+      // Sans geste, le courant porte de lui-même jusqu'à la merveille suivante.
+      const derive = this.calme ? 0 : 0.5 * this.sens;
+      this.elan += (derive - this.elan) * (1 - Math.exp(-dt * (geste ? 0.5 : 1.5)));
+      let but = this.elan;
+      const vers = e * this.sens > 0;
+      if (geste) {
+        // On passe devant sans s'arrêter : l'eau ralentit à peine.
+        const max = (7 + d * 0.9) / m;
+        if (d < 40) but = borne(but, -max, max);
+      } else if (this.quitte !== rang && (vers ? d < 60 : d < 2.6 && Math.abs(this.v * m) < 6)) {
+        // On laisse venir : l'élan s'éteint exactement là où l'affiche se recompose.
+        const max = Math.min(Math.sqrt(13 * d), 1.25 * d) / m;
+        but = vers ? borne(but, -max, max) : (1.25 * e) / m;
+        if (d < 2.6) this.elan = but;
       }
-      // À l'approche d'un œil, l'eau freine : un grand élan y mène, il ne le dépasse pas.
-      if (e * this.v > 0 && Math.abs(e) < 60) {
-        const max = 3.4 + Math.abs(e) * 0.8;
-        this.v = borne(this.v, -max, max);
-      }
-      this.s = borne(this.s + this.v * dt, 0, p.longueur);
+      this.v += (but - this.v) * (1 - Math.exp(-dt / 0.2));
+      this.s = borne(this.s + this.v * m * dt, 0, p.longueur);
     }
     if (!this.fige) this.leve *= Math.exp(-dt * 0.75);
     p.lire(this.s, P, D);
@@ -229,7 +236,7 @@ export class Nage {
     }
     // Le regard revient de lui-même quand on lâche.
     if (this.repos > 0.6) {
-      const f = Math.exp(-dt * (this.repos > 2.5 || Math.abs(this.v) > 3 ? 1.3 : 0.25));
+      const f = Math.exp(-dt * (this.repos > 2.5 || Math.abs(this.v) > 0.45 ? 1.3 : 0.25));
       this.dl *= f;
       this.dt *= f;
     }

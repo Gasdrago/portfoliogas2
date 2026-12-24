@@ -36,7 +36,7 @@ float ombreSimple(vec3 p){
 /* Ce que l'eau fait entre ce point et l'œil. */
 void baigner(vec3 p){
   vec3 v = p - uCam; float d = max(length(v), .01);
-  vPasse = exp(-uSigma * d); vVoile = diffusion(uCam, v / d, d);
+  vPasse = passage(uCam, v / d, d); vVoile = diffusion(uCam, v / d, d);
 }
 mat3 repere(vec3 n){ vec3 t = normalize(cross(n, vec3(.03, .02, 1.))); return mat3(t, n, cross(t, n)); }
 mat2 tourne(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
@@ -49,7 +49,7 @@ ${EAU}
 centroid in vec3 vP; centroid in vec3 vN; centroid in vec3 vSol; centroid in vec3 vPasse; centroid in vec3 vVoile;
 out vec4 sortie;
 /* Caustique à une seule lecture, assez pour une feuille ou une écaille. */
-float maille(vec3 p){ float c = texture(tEau, versSurface(p) / 7.1).g * 8.6; return min(.3 + c * .62 + c * c * .05, 3.2); }
+float maille(vec3 p){ float c = texture(tEau, versSurface(p) / 7.1).g * 8.6; return mix(1., min(.3 + c * .62 + c * c * .05, 3.2), adouci(0., 1.6, -p.y)); }
 /* Sortie commune : l'eau par-dessus, et rien d'aberrant pour l'éclat. */
 void rendre(vec3 c){ sortie = vec4(clamp(c, 0., 12.) * vPasse + vVoile, 1.); }
 /* Une lame mince : ce qu'elle renvoie, et ce qui la traverse à contre-jour. */

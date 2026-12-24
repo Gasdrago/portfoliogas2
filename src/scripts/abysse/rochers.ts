@@ -1,6 +1,6 @@
 /** Rochers, aiguilles et arches : le relief que le sol, simple nappe, ne peut pas donner. */
 import * as THREE from 'three';
-import { devantBouche, roc } from './grotte';
+import { devantBouche, large } from './grotte';
 import { creerPierre } from './matieres';
 import type { Monde } from './monde';
 import { MONDE, SITES, abord, adouci, devant, fondDe, nappe, sortie, type Site } from './plan';
@@ -167,8 +167,7 @@ export const semer = (monde: Monde, autour?: Site, rayon = 170): Bloc[] => {
     return { d: Math.hypot(x - ax - vx * t, z - az - vz * t), t };
   };
   const libre = (x: number, z: number, r: number) => {
-    const { dedans, dehors } = roc(x, z);
-    if (dedans > 0 || dehors < 0.4 || devantBouche(x, z, r)) return false;
+    if (large(x, z) < 0.4 || devantBouche(x, z, r)) return false;
     for (const s of SITES) {
       const [ax, az] = devant(s, 70);
       const e = ecart(x, z, s.x, s.z, ax, az);

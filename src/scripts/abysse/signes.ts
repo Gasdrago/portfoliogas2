@@ -7,6 +7,8 @@ import { fondDe } from './plan';
 const N = 90;
 
 export const signaler = (monde: Monde, oeils: THREE.Vector3[]) => {
+  // Seulement sous l'eau : à Pétra, l'œil est à l'air.
+  oeils = oeils.filter((o) => o.y < 0);
   const n = oeils.length * N;
   const pos = new Float32Array(n * 3), al = new Float32Array(n * 4);
   let s = 77;
@@ -23,11 +25,11 @@ export const signaler = (monde: Monde, oeils: THREE.Vector3[]) => {
   const hauteur = { value: 1 }, force = { value: 1 };
   const m = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    uniforms: { ...monde.eau, uHaut: hauteur, uForce: force },
+    uniforms: { ...monde.eau, uDemi: hauteur, uForce: force },
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
-in vec4 alea; uniform float uTemps, uHaut, uForce; out vec3 vP; out float vA;
+in vec4 alea; uniform float uTemps, uDemi, uForce; out vec3 vP; out float vA;
 void main(){
   float t = fract(alea.x + uTemps * (.034 + .02 * alea.y));
   float y = t * -position.y;
@@ -40,7 +42,7 @@ void main(){
   vec4 v = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * v;
   float d = (.035 + .11 * alea.y * alea.y) * (1. + t);
-  gl_PointSize = clamp(uHaut * projectionMatrix[1][1] * d / -v.z, 0., 90.);
+  gl_PointSize = clamp(uDemi * projectionMatrix[1][1] * d / -v.z, 0., 90.);
 }`,
     fragmentShader: /* glsl */ `
 precision highp float; precision highp int; in vec3 vP; in float vA; out vec4 sortie;

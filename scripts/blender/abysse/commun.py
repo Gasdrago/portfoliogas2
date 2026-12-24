@@ -216,7 +216,7 @@ def _occlusion(objs, rayons=40, portee=9., sol=True):
         a.data.foreach_set('color', c.ravel())
 
 
-def finir(ident, angle=38, rayons=40, portee=9., budget=60000, precision=14):
+def finir(ident, angle=38, rayons=40, portee=9., budget=60000, precision=14, sol=True):
     """Occlusion, normales, un maillage par matière, export et compression dans public/abysse/<ident>.glb."""
     t = time.time()
     bpy.context.view_layer.update()
@@ -236,7 +236,7 @@ def finir(ident, angle=38, rayons=40, portee=9., budget=60000, precision=14):
         # Les faces d'une arête vive ne doivent pas partager leur occlusion.
         m = o.modifiers.new('e', 'EDGE_SPLIT'); m.use_edge_angle = False; m.use_edge_sharp = True
         _appliquer(o)
-    _occlusion(objs, rayons, portee)
+    _occlusion(objs, rayons, portee, sol)
     tri = sum(len(o.data.polygons) for o in objs)
     brut = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'{ident}-brut.glb')
     bpy.ops.export_scene.gltf(filepath=brut, export_format='GLB', export_yup=True, export_normals=True, export_texcoords=True,

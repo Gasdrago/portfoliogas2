@@ -1,64 +1,93 @@
 /**
- * Le jardin de la grotte : tout ce qui pousse sur les parois, la voûte et les corniches de Pétra, dedans et dehors.
+ * Le jardin de Pétra. Sous la ligne d'eau, coraux et anémones de l'arche et du lac ; au-dessus, fougères, palmiers,
+ * bananiers et buissons en fleurs sur les rives, lianes au bord du ciel, nénuphars sur les hauts-fonds.
  * Les pieds sont tirés sur la roche elle-même, puis rangés dans les cellules de la flore.
  */
 import * as THREE from 'three';
-import { REPERE, jour, paroi, roc, versGrotte, versMonde } from '../grotte';
-import { adouci, fondDe, nappe } from '../plan';
+import { ILOTS, REPERE, SALLE, jour, versGrotte } from '../grotte';
+import { adouci, nappe } from '../plan';
 import type { Genre } from './coraux';
 import type { Flore } from './flore';
-import { auCourant, hasard, ici, situer } from './lieux';
+import { auCourant, hasard } from './lieux';
 
 const bruit = (x: number, y: number, z: number, f: number, o: number) => nappe((x + z * 0.61) * f + 40 + o, (y - z * 0.37) * f + 90 + o * 3, 2);
 /** Accords de couleurs par endroit : la gorge, la salle, le bord de la lumière. */
 const ACCORDS = [[0, 4, 3], [1, 5, 2], [3, 4, 0], [2, 1, 5]];
+/** Les palmiers : place et hauteur. Trois sur les îlots, les autres sur les rives, où la façade reste dégagée. */
+const PALMIERS = [[ILOTS[0][0] - 0.5, ILOTS[0][1] + 0.2, 7.5], [ILOTS[1][0] + 0.4, ILOTS[1][1], 8.5], [ILOTS[3][0] + 0.3, ILOTS[3][1], 6.5], [-35, 41, 10], [-31, 53, 8], [-20, 71, 9], [21, 72, 9.5], [36, 50, 10.5], [38, 36, 8], [-37, 27, 9]];
 
-/** Une suite de petites étapes : on en fait quelques-unes par image. */
-export function* planterJardin(flore: Flore, roche: THREE.Object3D): Generator<void> {
+/** Une suite de petites étapes : on en fait quelques-unes par image. `fleurs` recueille ce qui attire les colibris. */
+export function* planterJardin(flore: Flore, roche: THREE.Object3D, fleurs: THREE.Vector3[]): Generator<void> {
   const r = hasard(1507), part = Math.max(0.3, flore.part);
   const A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), n = new THREE.Vector3(), p = new THREE.Vector3(), m = new THREE.Matrix4();
-  const corail = (g: Genre, x: number, y: number, z: number, t: number, c: number, nx: number, ny: number, nz: number) => flore.planter(g, x, y, z, r() * 6.283, t, r() * 0.8, c, r(), nx, ny, nz);
+  const plante = (e: Parameters<Flore['planter']>[0], t: number, v = 0, enfonce = 0.05, rang = r() * 0.8) => flore.planter(e, p.x - n.x * enfonce, p.y - n.y * enfonce, p.z - n.z * enfonce, r() * 6.283, t, rang, v, r(), n.x, n.y, n.z);
+  /** Sous l'eau, rien ne dépasse : la taille s'arrête à la surface. */
+  const corail = (g: Genre, t: number, c: number, nx = n.x, ny = n.y, nz = n.z) => flore.planter(g, p.x - n.x * 0.05, p.y - n.y * 0.05, p.z - n.z * 0.05, r() * 6.283, Math.min(t, -p.y * 0.55), r() * 0.8, c, r(), nx, ny, nz);
+  const palmes = PALMIERS.map(([x, z, h]) => ({ x, z, h, d: 9, p: new THREE.Vector3() }));
 
-  /** Un pied sur la roche : ce qui y pousse dépend du jour, de la pente et du voisinage. */
-  const pied = () => {
-    const [lx, lz] = versGrotte(p.x, p.z), ly = p.y - REPERE.y, j = jour(lx, ly, lz), a = r(), b = r();
-    if (p.y > -1.2 || ly < 0.4) return;
-    // Le lettrage de l'affiche reste nu : rien entre l'œil et la façade ; au-dessus, les lianes s'arrêtent plus haut.
-    const devant = lz > -4 && lz < 30 && Math.abs(lx) < 4 + (30 - lz) * 0.62;
-    if (devant && ly < 24) return;
-    const pend = devant ? ly - 24 : ly * 0.6;
-    const gorge = lz > 50 && lz < 112 && Math.abs(lx - 5) < 15;
-    const tas = bruit(p.x, p.y, p.z, 0.16, 0) + (gorge ? 0.045 : 0), coin = bruit(p.x, p.y, p.z, 0.05, 7), pres = adouci(0.49, 0.57, tas);
-    // Dans la gorge, des teintes chaudes, qui tiennent dans l'ombre bleue.
-    const accord = gorge ? [2, 1, 4] : ACCORDS[Math.floor(coin * 3.99) % 4], coul = () => accord[Math.floor(r() ** 1.4 * 3)];
-    const lisiere = auCourant(p.x, p.z) < 6 && ly < 14 ? 0.6 : 1;
-    if (n.y < -0.25) {
-      // La voûte : des lianes, en rideaux au bord des puits, en gerbes ailleurs.
-      const rideau = j > 0.45 && ly > 15 ? 0.75 : 0.5 * adouci(0.54, 0.64, coin) * pres;
-      if (a < rideau && pend > 1) flore.planter('liane', p.x, p.y, p.z, r() * 6.283, Math.min(pend, (2.2 + 6.5 * b * b) * (j > 0.45 ? 1.25 : 0.9)), r() * 0.8, coin > 0.66 && j < 0.4 ? 1 : 0, r(), n.x, n.y, n.z);
-      else if (a > 0.9 && ly < 20) corail('gorgone', p.x, p.y, p.z, 0.8 + 0.9 * b, coul(), n.x, n.y, n.z);
+  /** Sous l'eau, dans l'arche et le lac : comme sur un tombant. */
+  const noye = (lx: number, lz: number) => {
+    const a = r(), b = r(), c = r(), j = jour(lx, p.y - REPERE.y, lz), gorge = lz > 58 && lz < 118 && Math.abs(lx - 5) < 17;
+    const tas = bruit(p.x, p.y, p.z, 0.16, 0) + (gorge ? 0.05 : 0), coin = bruit(p.x, p.y, p.z, 0.05, 7), pres = adouci(0.49, 0.57, tas);
+    // Des nénuphars là où le fond affleure.
+    if (p.y > -2.6 && p.y < -0.5 && n.y > 0.5 && lz > 14 && adouci(0.47, 0.53, bruit(p.x, 0, p.z, 0.11, 21)) > a && b < 0.34 && auCourant(p.x, p.z) > 3.2 && !(Math.abs(lx) < 9 && lz < 34)) {
+      const y = p.y; p.y = 0.01; plante('nenuphar', 1.1 + 0.9 * c, r() < 0.6 ? 1 : 3, 0); p.y = y;
       return;
     }
-    if (a > 0.02 + 0.98 * Math.max(pres, j * 0.8 * adouci(0.36, 0.52, tas))) return;
-    const c = r();
-    if (n.y > 0.45) {
-      // Corniches et replats : prairie au jour, coraux dans l'ombre.
-      if (c < 0.25 + 0.4 * j) for (let k = 0; k < 3; k++) flore.planter('algue', p.x + (r() - 0.5) * 0.7, p.y - 0.05, p.z + (r() - 0.5) * 0.7, r() * 6.283, (0.6 + 0.8 * r()) * lisiere, r() * 0.8, r() < 0.75 ? 3 : 4, r(), n.x, n.y, n.z);
-      else if (c < 0.55) corail('branchu', p.x, p.y - 0.05, p.z, (0.6 + 0.8 * b) * lisiere, coul(), n.x, n.y, n.z);
-      else if (c < 0.62) corail('tubes', p.x, p.y - 0.05, p.z, (0.7 + 0.8 * b) * lisiere, coul(), n.x * 0.4, 1, n.z * 0.4);
-      else if (c < 0.86) corail('anemone', p.x, p.y, p.z, 0.35 + 0.4 * b, 6 + Math.floor(coin * 2.99), n.x, n.y, n.z);
-      else corail('cerveau', p.x, p.y - 0.1, p.z, 0.3 + 0.5 * b, coul(), n.x, n.y, n.z);
+    if (a > 0.02 + 0.98 * Math.max(pres, 0.5 * j * adouci(0.4, 0.55, tas)) || (Math.abs(lx) < 15 && lz < 30 && p.y > -3.5)) return;
+    const accord = gorge ? [2, 1, 4] : ACCORDS[Math.floor(coin * 3.99) % 4], coul = () => accord[Math.floor(r() ** 1.4 * 3)], libre = auCourant(p.x, p.z) < 5 ? 0.6 : 1;
+    if (n.y < -0.25) { if (a < 0.4) corail('gorgone', 0.8 + 0.9 * b, coul()); return; }
+    if (n.y > 0.5) {
+      if (c < 0.4) for (let k = 0; k < 3; k++) flore.planter('algue', p.x + (r() - 0.5) * 0.7, p.y - 0.05, p.z + (r() - 0.5) * 0.7, r() * 6.283, Math.min(0.6 + 0.8 * r(), -p.y - 0.2) * libre, r() * 0.8, r() < 0.75 ? 3 : 4, r(), n.x, n.y, n.z);
+      else if (c < 0.62) corail('branchu', (0.6 + 0.8 * b) * libre, coul());
+      else if (c < 0.7) corail('tubes', (0.7 + 0.8 * b) * libre, coul(), n.x * 0.4, 1, n.z * 0.4);
+      else if (c < 0.88) corail('anemone', 0.35 + 0.4 * b, 6 + Math.floor(coin * 2.99));
+      else corail('cerveau', 0.3 + 0.5 * b, coul());
+    } else if (c < 0.4) corail('gorgone', (0.8 + 1.2 * b) * libre, coul(), n.x, n.y + 0.35, n.z);
+    else if (c < 0.6) corail('table', (0.6 + 0.8 * b) * libre, coul(), n.x * 0.25, 1, n.z * 0.25);
+    else if (c < 0.74) corail('branchu', (0.5 + 0.6 * b) * libre, coul(), n.x, n.y + 0.3, n.z);
+    else if (c < 0.95) corail('anemone', 0.3 + 0.35 * b, 6 + Math.floor(coin * 2.99));
+    else corail('tubes', 0.6 + 0.6 * b, coul(), n.x * 0.7, n.y + 0.8, n.z * 0.7);
+  };
+
+  const fleurit = (t: number) => {
+    plante('fleuri', t, Math.floor(bruit(p.x, p.y, p.z, 0.13, 33) * 9.99) % 4);
+    if (p.y < 14) fleurs.push(new THREE.Vector3(p.x + n.x * t * 0.62, p.y + n.y * t * 0.5 + 0.2, p.z + n.z * t * 0.62));
+  };
+  /** À l'air. */
+  const sec = (lx: number, lz: number) => {
+    // La façade reste nue ; au-dessus d'elle, les lianes s'arrêtent avant le fronton.
+    const devant = lz < 30 && Math.abs(lx) < 6 + (30 - lz) * 0.55;
+    if (devant && p.y < 24.5) return;
+    const voie = auCourant(p.x, p.z), a = r(), b = r(), c = r(), l = Math.hypot((lx - SALLE.x) / SALLE.rx, (lz - SALLE.z) / SALLE.rz);
+    const tas = bruit(p.x, p.y, p.z, 0.14, 0), pres = adouci(0.40, 0.55, tas), coin = bruit(p.x, p.y, p.z, 0.07, 7);
+    if (n.y > 0.5) {
+      for (const q of palmes) { const d = Math.hypot(lx - q.x, lz - q.z); if (d < q.d && p.y < 6) { q.d = d; q.p.copy(p); } }
+      if (voie < 2) return;
+      const bas = voie < 4.5 ? 0.6 : 1, rive = p.y < 7;
+      // Sur les rives, un fourré : grandes feuilles derrière, fougères et fleurs devant.
+      if (a > (rive ? 0.62 : 0.5) * (0.3 + 0.7 * pres)) return;
+      if (c < 0.3) plante('fougere', (0.75 + 0.9 * b) * bas);
+      else if (c < 0.5) fleurit((0.8 + 0.8 * b) * bas);
+      else if (c < 0.68) plante('monstera', (1 + 1 * b) * bas);
+      else if (c < 0.76 && bas === 1) plante('bananier', rive ? 2 + 1.7 * b : 1.4 + b);
+      else for (let k = 0; k < 2; k++) { const x = p.x, z = p.z; p.x += (r() - 0.5) * 0.9; p.z += (r() - 0.5) * 0.9; plante('herbe', 0.45 + 0.5 * r()); p.x = x; p.z = z; }
       return;
     }
-    // Parois : éventails en travers du courant, coraux en étagère, algues au bord de la lumière.
-    if (j > 0.35 && c < 0.5) {
-      if (c < 0.14 && ly > 7 && pend > 1) flore.planter('liane', p.x, p.y, p.z, r() * 6.283, Math.min(pend, 1.6 + 3.6 * b), r() * 0.8, 0, r(), n.x, n.y, n.z);
-      else flore.planter('algue', p.x, p.y, p.z, r() * 6.283, (0.7 + 0.8 * b) * lisiere, r() * 0.8, r() < 0.75 ? 3 : 0, r(), n.x, n.y + 0.4, n.z);
-    } else if (c < 0.36) corail('gorgone', p.x - n.x * 0.05, p.y, p.z - n.z * 0.05, (0.9 + 1.5 * b) * lisiere, coul(), n.x, n.y + 0.35, n.z);
-    else if (c < 0.62 && ly > 2) corail('table', p.x - n.x * 0.15, p.y - 0.2, p.z - n.z * 0.15, (0.6 + 0.9 * b) * lisiere, coul(), n.x * 0.25, 1, n.z * 0.25);
-    else if (c < 0.76) corail('branchu', p.x, p.y, p.z, (0.5 + 0.6 * b) * lisiere, coul(), n.x, n.y + 0.3, n.z);
-    else if (c < 0.97) corail('anemone', p.x, p.y, p.z, 0.3 + 0.35 * b, 6 + Math.floor(coin * 2.99), n.x, n.y, n.z);
-    else corail('tubes', p.x, p.y, p.z, 0.6 + 0.6 * b, coul(), n.x * 0.7, n.y + 0.8, n.z * 0.7);
+    const pend = devant ? p.y - 24 : p.y - (l > 0.8 ? 0.8 : 5.5);
+    if (n.y < -0.2) {
+      // Le bord du ciel : des rideaux de lianes, quelques bougainvillées ; ailleurs, la voûte reste minérale.
+      const bord = adouci(24, 29, p.y);
+      if (a < 0.05 * pres + 0.6 * bord * adouci(0.38, 0.5, coin) && pend > 1.5) plante('liane', Math.min(pend, 2.5 + (4 + 9 * bord) * b * b), coin > 0.56 ? 2 : 0);
+      return;
+    }
+    // Les parois : des touffes sur les corniches, qui retombent.
+    if (a > 0.32 * pres + 0.05) return;
+    if (c < 0.42) plante('fougere', 0.5 + 0.7 * b);
+    else if (c < 0.6 && pend > 1.5) plante('liane', Math.min(pend, 1.8 + 5 * b * b), coin > 0.56 ? 2 : 0);
+    else if (c < 0.78) fleurit(0.6 + 0.6 * b);
+    else if (c < 0.9) plante('monstera', 0.8 + 0.7 * b);
+    else plante('herbe', 0.4 + 0.4 * b);
   };
 
   roche.updateWorldMatrix(true, true);
@@ -76,50 +105,19 @@ export function* planterJardin(flore: Flore, roche: THREE.Object3D): Generator<v
       if (!aire) continue;
       n.multiplyScalar(0.5 / aire);
       // Les pieds se serrent par taches ; entre elles, la roche reste nue.
-      reste += aire * 1.15 * part;
+      reste += aire * part * (A.y > 0 ? (n.y > 0.5 ? 2.6 : 1.1) : 0.9);
       while (reste > r()) {
         reste -= 1;
         let u = r(), v = r();
         if (u + v > 1) { u = 1 - u; v = 1 - v; }
         p.copy(A).addScaledVector(B, u).addScaledVector(D, v);
-        pied();
+        const [lx, lz] = versGrotte(p.x, p.z);
+        if (p.y > 0.12) sec(lx, lz); else if (p.y < -0.5) noye(lx, lz);
       }
       if (reste < 0) reste = 0;
     }
   }
-
-  // Le fond : une forêt de varech dans chaque puits de lumière, un tapis au pied des parois.
-  const tige = (lx: number, lz: number, h: number) => {
-    const [x, z] = versMonde(lx, lz);
-    if (auCourant(x, z) < 2.6) return;
-    const k = 3 + Math.floor(r() * 3);
-    for (let s = 0; s < k; s++) {
-      const a = r() * 6.283, e = 0.5 * r(), px = x + Math.cos(a) * e, pz = z + Math.sin(a) * e;
-      flore.planter('varech', px, fondDe(px, pz) - 0.15, pz, r() * 6.283, h * (0.55 + 0.45 * r()), r() * 0.7, 1.2 + 0.5 * r(), r(), Math.cos(a) * (0.4 + r()), 1, Math.sin(a) * (0.4 + r()));
-    }
-  };
-  for (let k = 0; k < 15 * Math.max(part, 0.6); k++) { const a = k * 2.399, d = 2 + 7.5 * Math.sqrt((k + 0.5) / 15); tige(26 + Math.cos(a) * d, 31 + Math.sin(a) * d, 13 + 5 * r()); }
-  for (let k = 0; k < 6; k++) { const a = k * 2.399, d = 3.6 * Math.sqrt((k + 0.5) / 6); tige(-21 + Math.cos(a) * d, 37 + Math.sin(a) * d, 12 + 4 * r()); }
-  for (let k = 0; k < 16000 * part; k++) {
-    if (k % 256 === 0) yield;
-    const lx = -44 + 90 * r(), lz = 8 + 96 * r(), [x, z] = versMonde(lx, lz);
-    roc(x, z);
-    const d = paroi.dedans, a = r(), b = r();
-    if (d < 0.3) continue;
-    situer(x, z);
-    if (ici.axe) continue;
-    const j = jour(lx, 1, lz), pres = adouci(0.42, 0.6, nappe(x * 0.17 + 3, z * 0.17 + 61, 2)), bord = 1 - adouci(1.5, 5, d);
-    if (a > Math.max(bord * 0.9, j, 0.75 * pres) * (0.12 + 0.88 * pres)) continue;
-    const y = fondDe(x, z), route = adouci(1, 4, auCourant(x, z)), t = 0.6 + 0.4 * route;
-    // Rien de haut dans le champ de l'affiche ni autour de son œil.
-    const haut = Math.hypot(lx, lz - 30) > 7 && !(lz < 30 && Math.abs(lx) < 5 + (30 - lz) * 0.62) && route > 0.5;
-    if (b < 0.7) flore.planter('algue', x, y - 0.04, z, r() * 6.283, (haut ? 0.8 + 1.2 * r() : 0.35 + 0.3 * r()) * t, r() * 0.45, r() < 0.62 ? 3 : r() < 0.6 ? 4 : 1, r(), 0, 1, 0);
-    else if (b < 0.8) flore.planter('herbe', x, y - 0.04, z, r() * 6.283, 0.8 + 0.7 * r(), r(), 0, r(), 0, 1, 0);
-    else if (b < 0.85) corail('anemone', x, y, z, 0.35 + 0.35 * r(), 6 + Math.floor(r() * 3), 0, 1, 0);
-    else if (b < 0.9) corail('branchu', x, y - 0.05, z, (0.5 + 0.7 * r()) * t, 3 + Math.floor(r() * 3), 0, 1, 0);
-    else if (b < 0.95 && haut) corail('gorgone', x, y - 0.05, z, 1 + 1.3 * r(), Math.floor(r() * 5), 0, 1, 0);
-    else if (b < 0.975 && haut) corail('tubes', x, y - 0.05, z, 0.7 + 0.7 * r(), Math.floor(r() * 5), 0, 1, 0);
-    else if (b < 0.98 && haut) corail('tonneau', x, y - 0.1, z, 0.7 + 0.7 * r(), 6, 0, 1, 0);
-  }
+  n.set(0, 1, 0);
+  for (const q of palmes) if (q.d < 2.5) { p.copy(q.p); plante('palmier', q.h, 0, 0.1, 0); for (let k = 0; k < 3; k++) { const a = k * 2.1 + r(); p.set(q.p.x + Math.cos(a) * 0.7, q.p.y - 0.15, q.p.z + Math.sin(a) * 0.7); plante('fougere', 0.7 + 0.5 * r(), 0, 0.05, 0.1); } }
   flore.clore();
 }

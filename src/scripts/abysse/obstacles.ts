@@ -1,5 +1,6 @@
 /** On ne traverse ni la pierre ni le sable : les monuments sont réduits à une grille de cellules pleines. */
 import * as THREE from 'three';
+import { surLeLac } from './grotte';
 import type { SitePose } from './monde';
 import { MONDE, fondDe } from './plan';
 import type { Bloc } from './rochers';
@@ -43,7 +44,7 @@ export class Obstacles {
     const objets: { m: THREE.Mesh; l: THREE.Matrix4 }[] = [];
     p.groupe.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
+      if (!m.isMesh || !m.layers.isEnabled(0)) return;
       m.geometry.computeBoundingBox();
       const im = m as THREE.InstancedMesh;
       // Une pièce répétée compte à chaque place où elle est posée.
@@ -122,7 +123,8 @@ export class Obstacles {
     }
     const bas = fondDe(p.x, p.z) + 1.1;
     if (p.y < bas) { p.y = bas; touche = true; }
-    p.y = Math.min(p.y, -0.8);
+    // Sur le lac seulement, on sort la tête de l'eau.
+    p.y = Math.min(p.y, surLeLac(p.x, p.z, 1) ? 1.5 : -0.8);
     p.x = THREE.MathUtils.clamp(p.x, MONDE.x0 + 12, MONDE.x1 - 12);
     p.z = THREE.MathUtils.clamp(p.z, MONDE.z0 + 12, MONDE.z1 - 12);
     return touche;

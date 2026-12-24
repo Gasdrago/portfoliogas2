@@ -108,8 +108,8 @@ export class Bancs {
       const salle = l.id === 'petra';
       const D = l.tour + 13, a = l.cap + degage(l, i % 2 ? 1.75 : -1.75, D, 6);
       // Une boule serrée qui tourne sur elle-même, à côté du monument.
-      const [bx, bz] = salle ? versMonde(-15, 34) : [l.x + Math.sin(a) * D, l.z + Math.cos(a) * D];
-      this.rade(bx, l.y + (salle ? 13 : 9.5), bz, 0, 640, [4.2, 6, 7, 1], 1.7, 0.36);
+      const [bx, bz] = salle ? versMonde(-9, 60) : [l.x + Math.sin(a) * D, l.z + Math.cos(a) * D];
+      this.rade(bx, salle ? -6.4 : l.y + 9.5, bz, 0, salle ? 420 : 640, salle ? [2.6, 3.6, 4, 1] : [4.2, 6, 7, 1], 1.7, 0.36);
       // Un ruban qui file derrière lui.
       const E = l.tour + 17, b = l.cap + degage(l, Math.PI + (i % 2 ? -0.5 : 0.5), E, 14);
       this.rade(l.x + Math.sin(b) * E, l.y + 13, l.z + Math.cos(b) * E, 1, 360, [16, 5, 4, 0.42], 2.1, 0.44);
@@ -170,7 +170,7 @@ void main(){
   private part: number;
 
   private rade(x: number, y: number, z: number, genre: number, n: number, forme: [number, number, number, number], vitesse: number, taille: number) {
-    this.rades.push({ x, y: Math.min(y, -7), z, genre, n, forme, vitesse, taille, d: 0, pris: false });
+    this.rades.push({ x, y: Math.min(y, -6), z, genre, n, forme, vitesse, taille, d: 0, pris: false });
   }
 
   suivre(c: THREE.Vector3) {

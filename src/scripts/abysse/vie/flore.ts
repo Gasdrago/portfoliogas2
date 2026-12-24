@@ -8,6 +8,9 @@ import { Champ, F, type Lot } from './champ';
 import { GENRES, PORTEE_CORAUX, maillesCoraux, matiereCorail, type Genre } from './coraux';
 import { PORTEE_ALGUES, PORTEE_HERBES, maillesAlgues, maillesHerbes, matiereAlgues, matiereHerbes } from './herbes';
 import { auCourant, bois as foret, fourre, hasard, ici, poser, relever, situer, sol, sousArche } from './lieux';
+import { REPERE, surLeLac } from '../grotte';
+import { MIROIR } from '../lac';
+import { PLANTES, PORTEE_FEUILLAGES, maillesFeuillages, matiereFeuillage, type Plante } from './feuillages';
 import { PORTEE_LIANES, maillesLianes, matiereLianes } from './lianes';
 import { PORTEE_VARECH, maillesVarech, matiereVarech } from './varech';
 
@@ -56,6 +59,7 @@ export class Flore {
   /** Rang des champs qui suivent les coraux. */
   private fin: number;
   private dv: number;
+  private lianes: number;
   /** Part de la vie gardée sur cette machine. */
   readonly part: number;
   /** Pieds plantés hors semis (la grotte), par cellule. */
@@ -81,17 +85,22 @@ export class Flore {
     this.champs.push(new Champ(scene, maillesMeduses(), [14 * k], matiereMeduses(eau), PORTEE_MEDUSES, [m(14) + 4, m(40)], 5, 1));
     this.champs.push(new Champ(scene, [mailleBulles(46)], [], matiereBulles(eau), PORTEE_BULLES, [m(12) + 2], 14, 28));
     this.champs.push(new Champ(scene, maillesLianes(), [13 * k, 40 * k], matiereLianes(eau), PORTEE_LIANES, [m(60), m(420), m(1100)], 0.12, -1, dc));
+    this.lianes = this.champs.length - 1;
+    const np: Record<Plante, number[]> = { fougere: [40, 260, 1500], palmier: [5, 16], bananier: [16, 90], monstera: [20, 220], fleuri: [18, 320], nenuphar: [12, 90] };
+    for (const g of PLANTES) this.champs.push(new Champ(scene, maillesFeuillages[g](), g === 'palmier' ? [26 * k] : g === 'fougere' ? [9 * k, 26 * k] : [12 * k], matiereFeuillage(eau, g), PORTEE_FEUILLAGES, np[g].map((n, i) => (basse && !i ? 2 + (n >> 3) : m(n))), 1, 1, basse ? 0.55 : 1));
+    // Ce qui surplombe le lac s'y reflète.
+    if (!basse) for (const h of this.champs.slice(this.lianes)) for (const q of h.mailles) q.layers.enable(MIROIR);
     this.champs.forEach(() => this.semis.push(new Semis()));
     this.ombres = ombresVarech(m(1500));
     scene.add(this.ombres);
   }
 
   /** Plante un pied à un endroit choisi ; `clore` les range ensuite avec les autres. */
-  planter(e: Genre | 'varech' | 'herbe' | 'algue' | 'liane', x: number, y: number, z: number, rot: number, taille: number, rang: number, variante: number, phase: number, nx: number, ny: number, nz: number) {
+  planter(e: Genre | Plante | 'varech' | 'herbe' | 'algue' | 'liane', x: number, y: number, z: number, rot: number, taille: number, rang: number, variante: number, phase: number, nx: number, ny: number, nz: number) {
     const k = Math.floor((z - MONDE.z0) / COTE) * NX + Math.floor((x - MONDE.x0) / COTE);
     let s = this.plus.get(k);
     if (!s) this.plus.set(k, s = this.champs.map(() => new Semis(32)));
-    const c = { varech: 0, herbe: 1, algue: 2, liane: this.champs.length - 1 }[e as string] ?? 3 + GENRES.indexOf(e as Genre);
+    const c = { varech: 0, herbe: 1, algue: 2, liane: this.lianes }[e as string] ?? (PLANTES.includes(e as Plante) ? this.lianes + 1 + PLANTES.indexOf(e as Plante) : 3 + GENRES.indexOf(e as Genre));
     s[c].plus(x, y, z, rot, taille, rang, variante, phase, nx, ny, nz);
   }
   clore() {
@@ -293,13 +302,15 @@ export class Flore {
     this.vu.copy(c); this.vuQ.copy(cam.quaternion); this.vuFov = cam.fov;
     this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.tronc.setFromProjectionMatrix(this.pv);
+    // La tête hors de l'eau, rien ne se voit au-delà des parois de la salle.
+    const lac = c.y > 0 && surLeLac(c.x, c.z), sx = REPERE.x + REPERE.s * 30, sz = REPERE.z + REPERE.c * 30;
     const v = this.vues;
     let n = 0;
     for (let k = 0; k < this.cellules.length; k++) {
       const q = this.cellules[k];
       if (!q) continue;
       q.d = Math.hypot(q.x - c.x, q.z - c.z);
-      if (q.d > RAYON) continue;
+      if (q.d > RAYON || (lac && Math.hypot(q.x - sx, q.z - sz) > 74)) continue;
       // Rangées de la plus proche à la plus lointaine.
       let a = n++;
       while (a > 0 && v[a - 1].d > q.d) { v[a] = v[a - 1]; a--; }
