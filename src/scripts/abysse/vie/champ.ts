@@ -30,8 +30,9 @@ export class Champ {
   private tampons: THREE.InstancedInterleavedBuffer[] = [];
   private n: number[] = [];
 
-  /** `jusque` : distance où chaque niveau de détail laisse la place au suivant. */
-  constructor(scene: THREE.Scene, geos: THREE.BufferGeometry[], private jusque: number[], mat: THREE.Material, private portee: Portee, private max: number[], private rayon: number, private haut: number) {
+  /** `jusque` : distance où chaque niveau de détail laisse la place au suivant. `dense` : part gardée partout, selon la machine. */
+  constructor(scene: THREE.Scene, geos: THREE.BufferGeometry[], private jusque: number[], mat: THREE.ShaderMaterial, private portee: Portee, private max: number[], private rayon: number, private haut: number, private dense = 1) {
+    mat.uniforms.uPart.value = dense;
     geos.forEach((geo, i) => {
       const g = new THREE.InstancedBufferGeometry();
       g.index = geo.index;
@@ -55,11 +56,11 @@ export class Champ {
 
   /** Ajoute les plants d'une cellule que la caméra peut voir. */
   ajouter(l: Lot, c: THREE.Vector3, plans: THREE.Plane[], marge: number) {
-    const { t, n } = l, { jusque, max, portee } = this, dernier = jusque.length;
+    const { t, n } = l, { jusque, max, portee, dense } = this, dernier = jusque.length;
     for (let k = 0, o = 0; k < n; k++, o += F) {
       const x = t[o], y = t[o + 1], z = t[o + 2], e = t[o + 4];
       const d = Math.hypot(x - c.x, z - c.z);
-      if (t[o + 5] >= part(portee, d - marge)) continue;
+      if (t[o + 5] >= part(portee, d - marge) * dense) continue;
       const cy = y + this.haut * e * 0.5, r = this.rayon * e + this.haut * e * 0.5 + marge;
       let vu = true;
       for (let q = 0; q < 4 && vu; q++) {
@@ -69,7 +70,8 @@ export class Champ {
       if (!vu) continue;
       const reel = Math.hypot(d, Math.max(0, c.y - y - this.haut * e));
       let i = 0;
-      while (i < dernier && reel > jusque[i]) i++;
+      // Niveau trop loin, ou déjà plein : le suivant prend le relais, rien ne disparaît au premier plan.
+      while (i < dernier && (reel > jusque[i] || this.n[i] >= max[i])) i++;
       if (this.n[i] >= max[i]) continue;
       const a = this.tampons[i].array as Float32Array;
       let w = this.n[i]++ * F;

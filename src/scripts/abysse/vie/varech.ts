@@ -50,9 +50,9 @@ const maille = (lames: number, pas: number, travers: number, flotteurs: boolean,
   return g;
 };
 
-export const maillesVarech = () => [maille(84, 7, 2, true, 22, 2), maille(50, 4, 1, false, 14, 1), maille(27, 2, 1, false, 7, 1)];
+export const maillesVarech = () => [maille(84, 5, 2, true, 20, 2), maille(50, 3, 1, false, 13, 1), maille(27, 2, 1, false, 6, 1)];
 
-export const matiereVarech = (eau: Uniformes) => matiere(eau, /* glsl */ `
+export const matiereVarech = (eau: Uniformes, jusque: number[]) => matiere(eau, /* glsl */ `
 in vec4 aL; in vec4 iA; in vec4 iB; in vec4 iC;
 centroid out vec3 vL; centroid out vec3 vS; flat out vec4 vI;
 uniform vec3 uJusque;
@@ -78,7 +78,7 @@ void main(){
   if (position.z < .5) {
     // Un ruban tourné vers l'œil, jamais plus fin qu'un pixel.
     vec3 s = normalize(cross(T, versCam));
-    float e = mix(.021, .009, t) + d * .00042;
+    float e = mix(.016, .008, t) + d * .00042;
     p = c + s * u * e + versCam * (1. - u * u) * e * .6;
     n = normalize(s * u + versCam * .7);
   } else {
@@ -147,4 +147,4 @@ void main(){
   vec3 h = normalize(uSoleil + V); float sp = pow(abs(dot(n, h)), 38.);
   c += vSol * sp * .05 * maille(vP);
   rendre(c);
-}`, PORTEE_VARECH, { uJusque: { value: new THREE.Vector3(13, 40, 0) } });
+}`, PORTEE_VARECH, { uJusque: { value: new THREE.Vector3(jusque[0], jusque[1], 0) } });

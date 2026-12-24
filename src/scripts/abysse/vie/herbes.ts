@@ -6,7 +6,7 @@ import { hasard } from './lieux';
 import { matiere } from './lumiere';
 
 export const PORTEE_HERBES: Portee = { plein: 8, fin: 62, reste: 0.1 };
-export const PORTEE_ALGUES: Portee = { plein: 9, fin: 46, reste: 0.16 };
+export const PORTEE_ALGUES: Portee = { plein: 13, fin: 46, reste: 0.16 };
 
 const assembler = (p: number[], a: number[], idx: number[]) => {
   const g = new THREE.BufferGeometry();
@@ -50,7 +50,7 @@ const fronde = (axes: number, folioles: number) => {
   }
   return assembler(p, a, idx);
 };
-export const maillesAlgues = () => [fronde(9, 22), fronde(5, 9)];
+export const maillesAlgues = () => [fronde(8, 18), fronde(4, 7)];
 
 export const matiereAlgues = (eau: Uniformes) => matiere(eau, /* glsl */ `
 in vec4 aL; in vec4 iA; in vec4 iB; in vec4 iC;

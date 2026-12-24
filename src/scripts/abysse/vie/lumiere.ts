@@ -11,16 +11,16 @@ export const SOMMET = /* glsl */ `
 precision highp float; precision highp int;
 ${BRUIT}
 ${EAU_SOMMET}
-uniform vec3 uPortee;
+uniform vec3 uPortee; uniform float uPart;
 // centroid : sinon, au bord des lames très fines, l'anticrénelage extrapole et fait des points blancs.
 centroid out vec3 vP; centroid out vec3 vN; centroid out vec3 vSol; centroid out vec3 vPasse; centroid out vec3 vVoile;
 
 /* Part des plants gardée à cette distance (voir champ.ts), puis taille de celui-ci. */
 float part(float d){
   float a = clamp((d - uPortee.x) / (uPortee.y * .8 - uPortee.x), 0., 1.), b = clamp((d - uPortee.y * .8) / (uPortee.y * .2), 0., 1.);
-  return (1. + (uPortee.z - 1.) * sqrt(a)) * (1. - b);
+  return (1. + (uPortee.z - 1.) * sqrt(a)) * (1. - b) * uPart;
 }
-float garde(vec3 pied, float rang){ return adouci(0., .1, part(distance(pied.xz, uCam.xz)) - rang); }
+float garde(vec3 pied, float rang){ return adouci(0., .1 * uPart, part(distance(pied.xz, uCam.xz)) - rang); }
 
 /* Le courant : une houle lente qui traverse tout le monde, la même pour chaque plante. */
 vec3 courant(vec2 q){
@@ -68,6 +68,6 @@ export const matiere = (eau: Uniformes, sommet: string, pixel: string, p: Portee
     vertexShader: SOMMET + sommet,
     fragmentShader: PIXEL + pixel,
     side: THREE.DoubleSide,
-    uniforms: { ...eau, uPortee: { value: p ? new THREE.Vector3(p.plein, p.fin, p.reste) : new THREE.Vector3(1e6, 1e7, 1) }, ...plus },
+    uniforms: { ...eau, uPortee: { value: p ? new THREE.Vector3(p.plein, p.fin, p.reste) : new THREE.Vector3(1e6, 1e7, 1) }, uPart: { value: 1 }, ...plus },
     ...options,
   });
