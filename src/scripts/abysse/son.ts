@@ -62,7 +62,7 @@ export class Son {
     this.salle = c.createConvolver();
     this.salle.buffer = ir;
     const rs = c.createGain();
-    rs.gain.value = 0.9;
+    rs.gain.value = 2.1;
     this.salle.connect(rs).connect(this.sortie);
 
     const source = (freq: number, type: BiquadFilterType, q: number, gain: number) => {
@@ -73,11 +73,13 @@ export class Son {
       f.type = type; f.frequency.value = freq; f.Q.value = q;
       const g = c.createGain();
       g.gain.value = gain;
-      s.connect(f).connect(g).connect(this.sortie);
+      const h = c.createBiquadFilter();
+      h.type = 'highpass'; h.frequency.value = 70; h.Q.value = 0.3;
+      s.connect(h).connect(f).connect(g).connect(this.sortie);
       s.start(0, Math.random() * 5);
       return { f, g };
     };
-    this.eau = source(320, 'lowpass', 0.4, 0.34);
+    this.eau = source(320, 'lowpass', 0.4, 0.17);
     this.nage = source(520, 'bandpass', 0.7, 0);
 
     this.filtre = c.createBiquadFilter();
@@ -114,7 +116,8 @@ export class Son {
     o.frequency.exponentialRampToValueAtTime(f1, quand + dur);
     g.gain.setValueAtTime(0, quand);
     g.gain.linearRampToValueAtTime(vol, quand + Math.min(0.012, dur * 0.2));
-    g.gain.exponentialRampToValueAtTime(0.0001, quand + dur);
+    // Une cloche s'éteint lentement ; une bulle claque.
+    g.gain.setTargetAtTime(0, quand + 0.02, dur * 0.24);
     p.pan.value = pan;
     o.connect(g).connect(p);
     p.connect(this.salle);
@@ -122,7 +125,7 @@ export class Son {
     s.gain.value = sec;
     p.connect(s).connect(this.sortie);
     o.start(quand);
-    o.stop(quand + dur + 0.05);
+    o.stop(quand + dur * 1.5 + 0.05);
   }
 
   bulles(n = 7, vol = 0.05) {
@@ -140,8 +143,8 @@ export class Son {
   reveler(rang: number) {
     if (!this.actif || !this.c) return;
     const t = this.c.currentTime, f = NOTES[rang % NOTES.length] * 2;
-    [[1, 0.13, 6], [1.5, 0.08, 5.2], [2, 0.09, 4.4], [2.76, 0.035, 3], [3, 0.05, 3.6], [4.02, 0.03, 2.4], [5.4, 0.012, 1.4]].forEach(([k, v, d], i) => this.sinus(f * k, f * k * 0.9995, d, v, (i % 3 - 1) * 0.3, t + i * 0.035, 0.35));
-    this.bulles(9, 0.03);
+    [[1, 0.16, 9], [1.5, 0.1, 8], [2, 0.11, 7], [2.76, 0.04, 4], [3, 0.075, 6], [4.02, 0.045, 4], [5.4, 0.016, 2.2]].forEach(([k, v, d], i) => this.sinus(f * k, f * k * 0.9995, d, v, (i % 3 - 1) * 0.3, t + i * 0.035, 0.35));
+    this.bulles(11, 0.06);
   }
 
   /** Une baleine, très loin. */
@@ -169,13 +172,13 @@ export class Son {
     const t = this.c.currentTime, fond = Math.min(1, Math.max(0, -y / 46));
     this.eau.f.frequency.setTargetAtTime(620 - 430 * fond, t, 0.8);
     this.filtre.frequency.setTargetAtTime(760 - 420 * fond + 900 * aligne, t, 0.9);
-    this.nage.g.gain.setTargetAtTime(Math.min(0.5, allure * 0.022), t, 0.25);
+    this.nage.g.gain.setTargetAtTime(Math.min(0.3, allure * 0.016), t, 0.25);
     this.nage.f.frequency.setTargetAtTime(300 + allure * 34, t, 0.3);
     if (rang !== this.note) {
       this.note = rang;
       this.nappe.forEach((n) => n.o.frequency.setTargetAtTime(NOTES[rang % NOTES.length] * n.k, t, 2.4));
     }
-    if ((this.bulle -= dt * (1 + allure * 0.12)) < 0) { this.bulle = 3 + Math.random() * 9; this.bulles(3 + Math.floor(Math.random() * 8), 0.035); }
+    if ((this.bulle -= dt * (1 + allure * 0.12)) < 0) { this.bulle = 3 + Math.random() * 9; this.bulles(3 + Math.floor(Math.random() * 8), 0.07); }
     if ((this.chant -= dt) < 0) { this.chant = 38 + Math.random() * 50; this.baleine(); }
   }
 

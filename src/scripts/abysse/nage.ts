@@ -208,6 +208,11 @@ export class Nage {
         const derive = this.calme || this.repos < 1.2 ? 0 : (1.6 + 1.6 * this.loin()) * this.sens;
         this.v += (derive - this.v) * (1 - Math.exp(-dt * (this.repos < 0.3 ? 1.1 : 1.9)));
       }
+      // À l'approche d'un œil, l'eau freine : un grand élan y mène, il ne le dépasse pas.
+      if (e * this.v > 0 && Math.abs(e) < 60) {
+        const max = 3.4 + Math.abs(e) * 0.8;
+        this.v = borne(this.v, -max, max);
+      }
       this.s = borne(this.s + this.v * dt, 0, p.longueur);
     }
     if (!this.fige) this.leve *= Math.exp(-dt * 0.75);
