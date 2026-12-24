@@ -3,6 +3,8 @@
  * Le dessin est neutralisé : seuls la nage, les collisions, les alignements et l'interface sont vérifiés.
  */
 const { chromium } = require('playwright');
+const fs = require('fs');
+const SRC = `${__dirname}/../../src/scripts/abysse`;
 const URL = process.env.SITE || 'http://localhost:4399/lab/merveilles/';
 let ratés = 0;
 const dit = (ok, quoi, detail = '') => { if (!ok) ratés++; console.log(`${ok ? 'ok ' : 'RATÉ'} ${quoi}${detail ? ' : ' + detail : ''}`); };
@@ -78,6 +80,16 @@ const dit = (ok, quoi, detail = '') => { if (!ok) ratés++; console.log(`${ok ? 
   await p.waitForTimeout(120);
   dit(await p.evaluate(() => !document.querySelector('.treize').open && !visite.nage.fige), 'Échap referme et rend la nage');
   dit(!err.length, 'aucune erreur', err.slice(0, 3).join(' | '));
+
+  // Direct3D (Windows) refuse textureLod sur la carte d'ombre à l'étage des sommets : la page y reste blanche.
+  const fautes = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.ts') && /textureLod\(tOmbre/.test(fs.readFileSync(`${SRC}/${f}`, 'utf8')));
+  dit(!fautes.length, 'ombres lisibles sous Windows', fautes.join(', '));
+
+  // Carte graphique perdue en route : la galerie des affiches prend le relais.
+  await p.evaluate(() => { visite.monde.rendu.getContext().getExtension('WEBGL_lose_context').loseContext(); });
+  await p.waitForTimeout(400);
+  dit(await p.evaluate(() => document.body.dataset.etat === 'repli' && document.querySelector('.treize').open && document.querySelector('.treize img').getBoundingClientRect().width > 200), 'carte graphique perdue : les treize affiches');
+  if (process.env.IMAGE) await p.screenshot({ path: process.env.IMAGE });
   await b.close();
   console.log(ratés ? `${ratés} essai(s) raté(s)` : 'tout passe');
   process.exit(ratés ? 1 : 0);

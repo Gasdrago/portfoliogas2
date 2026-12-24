@@ -30,7 +30,8 @@ vec3 courant(vec2 q){
 float ombreSimple(vec3 p){
   vec4 s = uOmbre * vec4(p, 1.); vec3 c = s.xyz * .5 + .5;
   if (any(lessThan(c.xy, vec2(.01))) || any(greaterThan(c.xy, vec2(.99))) || c.z > 1.) return 1.;
-  return .5 * textureLod(tOmbre, vec3(c.xy, c.z - .004), 0.) + .5 * textureLod(tOmbre, vec3(c.xy + uTexel * 5., c.z - .004), 0.);
+  // texture() et non textureLod() : sous Windows, Direct3D refuse la seconde à l'étage des sommets.
+  return .5 * texture(tOmbre, vec3(c.xy, c.z - .004)) + .5 * texture(tOmbre, vec3(c.xy + uTexel * 5., c.z - .004));
 }
 /* Ce que l'eau fait entre ce point et l'œil. */
 void baigner(vec3 p){

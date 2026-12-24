@@ -159,10 +159,14 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       let courante = -1;
       let finie = false;
 
-      /** Sans WebGL 2, la page reste la galerie des treize affiches. */
+      /** Sans WebGL 2, ou si la carte graphique lâche, la page reste la galerie des treize affiches. */
       const repli = () => {
+        if (corps.dataset.etat === 'repli') return;
         etat('repli');
+        corps.classList.remove('noir', 'aider', 'surface');
+        treize.close();
         treize.show();
+        treize.scrollTop = 0;
         cases.forEach((b) => b.addEventListener('click', () => { location.href = b.dataset.src!; }));
       };
 
@@ -279,6 +283,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
           visite = new Visite(canvas, Visite.qualite(), calme);
           (window as unknown as { visite: TVisite }).visite = visite;
           visite.quandAligne = aligner;
+          canvas.addEventListener('webglcontextlost', () => {
+            const v = visite;
+            visite = undefined;
+            v?.detruire();
+            repli();
+          }, { once: true });
           let tour = 0, prevue = -1;
           visite.quandImage = () => {
             if (tour++ % 6 || !visite) return;
@@ -294,6 +304,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
             if (!finie && s > longueur - 1 && corps.dataset.etat === 'nage') { finie = true; ouvrirTreize(); }
           };
           await visite.ouvrir(Math.max(0, ancre));
+          if (corps.dataset.etat === 'repli') return;
           plonger.disabled = false;
           etat('pret');
           plonger.addEventListener('click', () => nager(9));
