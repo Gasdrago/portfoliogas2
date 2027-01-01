@@ -111,7 +111,7 @@ export function formeCables(finesse: number): THREE.BufferGeometry {
   for (const s of [1, -1]) {
     const base = pos.length / 3;
     for (let i = 0; i <= nu; i++) for (let k = 0; k <= na; k++) pos.push(i / nu, (k / na) * Math.PI * 2, s);
-    for (let i = 0; i < nu; i++) for (let k = 0; k < na; k++) { const a = base + i * (na + 1) + k, b = a + na + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    for (let i = 0; i < nu; i++) for (let k = 0; k < na; k++) { const a = base + i * (na + 1) + k, b = a + na + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

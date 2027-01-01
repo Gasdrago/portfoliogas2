@@ -443,7 +443,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
         .atelier__reglages { justify-items: stretch; }
         .choix { grid-template-columns: 4.9rem 1fr 1fr; min-width: 0; }
         .choix button { padding: 0 0.5rem; font-size: 0.95rem; }
-        .atelier__suite > * { flex: 1; justify-content: center; padding: 0 0.8rem; min-height: 3.5rem; white-space: nowrap; }
+        .atelier__suite :is(.grand, .pastille) { flex: 1; justify-content: center; padding: 0 0.8rem; min-height: 3.5rem; white-space: nowrap; }
         .bas { right: var(--gutter); }
         .bas .pastille { flex: 1; justify-content: center; padding: 0 0.8rem; white-space: nowrap; }
       }
