@@ -30,9 +30,11 @@ export function chercher(r: Reseau, x: Float32Array, hasard: () => number = Math
       let autre = -1e9;
       for (let j = 0; j < 10; j++) if (j !== vers && r.z[j] > autre) autre = r.z[j];
       const marge = r.z[vers] - autre, long = longueur(a);
+      // Un geste franc : ni crochet, ni pli.
+      const pli = Math.hypot(a[2] - (a[0] + a[4]) / 2, a[3] - (a[1] + a[5]) / 2) / Math.max(1, Math.hypot(a[4] - a[0], a[5] - a[1]));
       // Un trait qui prolonge le dessin se comprend mieux qu'une tache à côté.
       // Il faut franchir la bascule, nettement, avec le moins d'encre possible.
-      return { a, gomme, marge, long, note: Math.min(marge, 0.9) * 3 - (marge > 0.9 ? 0 : 1) - long * 0.16 - Math.max(0, 3.4 - long) * 0.9 - (gomme ? 1.2 : 0) - (touche < 1.5 ? 1.6 : 0) };
+      return { a, gomme, marge, long, note: Math.min(marge, 0.9) * 3 - (marge > 0.9 ? 0 : 1) - long * 0.16 - Math.max(0, 3.4 - long) * 0.9 - (gomme ? 1.2 : 0) - (touche < 1.5 ? 1.6 : 0) - Math.max(0, pli - 0.3) * 2.5 };
     };
     const E: Essai[] = [];
     for (let n = 0; n < 260; n++) {

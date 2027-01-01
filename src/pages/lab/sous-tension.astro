@@ -7,12 +7,15 @@ import '@/styles/tokens.css';
 import '@/styles/base.css';
 import { getImage } from 'astro:assets';
 import vue from '@/assets/lab/tension-large.jpg';
+import vueHaute from '@/assets/lab/tension-haut.jpg';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
 
 const titre = 'Sous tension';
 const description = 'Des lettres de verre qu’on pince et qu’on tire : les couleurs montrent où elles forcent. Un vrai calcul de structure, en direct. Une expérience de Gaspard Bayle.';
 const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'contain', background: '#f3f4f2', format: 'jpg', quality: 82 });
+const repli = await getImage({ src: vue, width: 1920, format: 'webp', quality: 82 });
+const repliHaut = await getImage({ src: vueHaute, width: 1000, format: 'webp', quality: 82 });
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
@@ -35,7 +38,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body data-etat="attente" data-filtre="clair">
+  <body data-etat="attente" data-filtre="clair" style={`--repli: url(${repli.src}); --repli-haut: url(${repliHaut.src})`}>
     <h1 class="titre">Sous tension</h1>
     <canvas class="verre" aria-hidden="true"></canvas>
     <div class="touches" data-touches role="group" aria-label="Les lettres. Les flèches les tirent."></div>
@@ -316,7 +319,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 
       .panne { position: fixed; bottom: max(var(--space-m), env(safe-area-inset-bottom)); left: var(--gutter); margin: 0; font-weight: 500; }
       [data-etat='panne'] :is(.verre, .bas, .barre__droite, .touches) { display: none; }
-      [data-etat='panne'] .titre { position: fixed; inset: 50% var(--gutter) auto; width: auto; height: auto; overflow: visible; clip-path: none; translate: 0 -50%; font: 800 min(24vw, 40svh) / 0.85 'Archivo Variable', var(--font-sans); letter-spacing: -0.03em; text-transform: uppercase; white-space: normal; }
+      body[data-etat='panne'] { background: #f3f4f2 var(--repli) 50% 50% / min(100vw - 2 * var(--gutter), (100svh - 11rem) * 2.15) auto no-repeat; }
+      @media (orientation: portrait) { body[data-etat='panne'] { background-image: var(--repli-haut); background-size: min(100vw - 2 * var(--gutter), 100svh - 11rem) auto; } }
 
       @media (max-width: 699px) {
         .bas { flex-direction: column-reverse; align-items: stretch; }

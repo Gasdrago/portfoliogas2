@@ -223,6 +223,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       .debout:has(.aide:global(.la)) h1 { opacity: 0; }
       .debout .pastille--forte { flex: 1; padding-inline: 0.75rem; }
       .debout .outils { width: 100%; }
+      .debout .aide { left: 48.5%; font-size: min(1rem, 3.9vw); }
+      @media (max-width: 1023px) and (orientation: landscape) {
+        .bas { gap: var(--space-2xs); }
+        h1 { font-size: 1.25rem; }
+        .pastille--forte { padding-inline: 0.9rem; font-size: 0.8125rem; }
+      }
 
       @media (prefers-reduced-motion: reduce) { .aide, .pastille { transition-duration: 1ms; } }
     </style>

@@ -7,12 +7,15 @@ import '@/styles/tokens.css';
 import '@/styles/base.css';
 import { getImage } from 'astro:assets';
 import vue from '@/assets/lab/foule-large.jpg';
+import vueHaute from '@/assets/lab/foule-haut.jpg';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
 
 const titre = 'La foule';
 const description = 'Un plan vu du ciel, des murs à tracer, des portes à pousser, et des centaines de personnes simulées qui cherchent leur chemin. Une expérience de Gaspard Bayle.';
 const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const repli = await getImage({ src: vue, width: 1920, format: 'webp', quality: 82 });
+const repliHaut = await getImage({ src: vueHaute, width: 1000, format: 'webp', quality: 82 });
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
@@ -35,7 +38,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body data-etat="attente">
+  <body data-etat="attente" style={`--repli: url(${repli.src}); --repli-haut: url(${repliHaut.src})`}>
     <canvas class="plan" aria-hidden="true"></canvas>
     <div class="touches" data-touches role="group" aria-label="Le plan. Les flèches déplacent, plus et moins élargissent une porte, Suppr abat un mur."></div>
 
@@ -283,9 +286,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       }
       .aide.la { opacity: 1; transform: translate(-50%, 0); }
 
-      .panne { position: fixed; top: 50%; left: clamp(0.75rem, 2.4vw, 2.25rem); margin: 0; font-weight: 500; }
+      .panne { position: fixed; right: clamp(0.75rem, 2.4vw, 2.25rem); bottom: max(var(--space-s), env(safe-area-inset-bottom)); width: min(50vw, 24rem); margin: 0; font-weight: 500; text-align: right; }
       [data-etat='panne'] :is(.plan, .touches, .barre__droite, .monde, .outils) { display: none; }
-      [data-etat='panne'] h1 { font-size: min(30vw, 50svh); }
+      body[data-etat='panne'] { --g: clamp(0.75rem, 2.4vw, 2.25rem); background: var(--fond) var(--repli) 50% 4.75rem / min(100vw - 2 * var(--g), (100svh - 10.5rem) * 2.13) auto no-repeat; }
+      @media (orientation: portrait) { body[data-etat='panne'] { background-image: var(--repli-haut); background-size: min(100vw - 2 * var(--g), (100svh - 10.5rem) * 0.859) auto; } }
 
       @media (max-width: 699px) {
         .bas { display: grid; grid-template-columns: auto minmax(0, 1fr); }
