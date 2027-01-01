@@ -257,6 +257,7 @@ const decisions = [
 
   .classe {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xl) clamp(2rem, 6vw, 7rem);
     padding-block: var(--space-xl) var(--space-2xl);
   }
@@ -274,8 +275,8 @@ const decisions = [
 
   .appel li {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 var(--space-m);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-s);
     align-items: baseline;
     padding-block: var(--space-s);
     border-bottom: 1px solid var(--ligne);
@@ -296,7 +297,7 @@ const decisions = [
     align-self: center;
     font-family: var(--cursive);
     font-style: normal;
-    font-size: var(--step-1);
+    font-size: clamp(1rem, 4.6vw, 1.45rem);
     line-height: 1.8;
     color: var(--rouge-texte);
   }

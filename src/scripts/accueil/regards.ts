@@ -26,10 +26,23 @@ void main(){
 
 const doux = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 
-/** « Deux regards » : la sculpture tourne seule, au clic, au glissé ou au clavier. */
+/** « Deux regards » (accueil et pied de page) : chaque sculpture se prépare en approchant de l'écran. */
 export const initRegards = (): void => {
-  const racine = document.querySelector<HTMLElement>('[data-regards]');
-  if (!racine) return;
+  const guet = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        guet.unobserve(e.target);
+        animer(e.target as HTMLElement);
+      }
+    },
+    { rootMargin: '50%' },
+  );
+  document.querySelectorAll('[data-regards]').forEach((el) => guet.observe(el));
+};
+
+/** La sculpture tourne seule, au clic, au glissé ou au clavier. */
+const animer = (racine: HTMLElement): void => {
   const canvas = racine.querySelector('canvas')!;
   const imageFixe = () => {
     canvas.remove();
@@ -57,7 +70,9 @@ export const initRegards = (): void => {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const u = (nom: string) => gl.getUniformLocation(prog, nom);
   const [uA, uK, uE, uT, uO] = ['a', 'k', 'e', 't', 'orange'].map(u);
-  gl.uniform3f(u('encre'), 0.063, 0.063, 0.055);
+  // L'encre suit la couleur du texte : sombre sur papier, claire sur la nuit.
+  const [r, v, b] = (getComputedStyle(canvas).color.match(/[\d.]+/g) ?? []).map((c) => +c / 255);
+  gl.uniform3f(u('encre'), r, v, b);
   gl.uniform3f(u('accent'), 1, 0.302, 0.071);
 
   const calme = reducedMotion();

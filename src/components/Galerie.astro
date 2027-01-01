@@ -1,0 +1,774 @@
+---
+/**
+ * Galerie de l'accueil : les six projets, un écran chacun, dans leurs couleurs et leur écriture.
+ * Le panneau reste en place pendant que le suivant glisse dessus (position: sticky).
+ */
+import '@fontsource-variable/red-hat-display';
+import '@fontsource-variable/funnel-display';
+import '@fontsource-variable/playwrite-fr-moderne/wght.css';
+import '@fontsource-variable/archivo/standard.css';
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import { getProject } from '@/data/projects';
+import { href } from '@/lib/url';
+import Gribouillis from '@/components/idf/Gribouillis.astro';
+import { compagnons } from '@/components/idf/compagnons';
+import grain from '@/assets/idf/grain.webp';
+import tableau from '@/assets/renault/tableau.webp';
+import tableauLeve from '@/assets/renault/couverture.jpg';
+import siegeHaut from '@/assets/renault/siege-haut.webp';
+import centre from '@/assets/projects/la-poste/visuels/centre-de-tri.webp';
+import immeuble from '@/assets/galerie/evobim-large.webp';
+import immeubleHaut from '@/assets/galerie/evobim-haut.webp';
+import bouee from '@/assets/galerie/bouee.webp';
+import champ from '@/assets/projects/inrae/visuels/vignette.jpg';
+
+const pan = (slug: string, phrase: string, surface: 'light' | 'dark') => ({ ...getProject(slug), phrase, surface });
+const P = {
+  renault: pan('renault-center-view', 'Un copilote qui propose. Le dernier mot reste au volant.', 'dark'),
+  pli: pan('la-poste', 'Une phrase suffit. L’IA la déplie en démarche complète, et peut même envoyer un postier.', 'light'),
+  evobim: pan('earth-to-earth', 'Un bâtiment qui change d’usage, au lieu d’être démoli.', 'light'),
+  sunscan: pan('mobotix-sun-scan', 'Une caméra au bénéfice des usagers.', 'light'),
+  idf: pan('manuels-scolaires-numeriques', 'Quatre compagnons IA et une manette sensorielle, pour réviser avec moins de stress.', 'light'),
+  inrae: pan('inrae', 'Une plateforme qui aide les agriculteurs à comprendre, comparer et choisir une technologie.', 'dark'),
+};
+const grainUrl = (await getImage({ src: grain })).src;
+const plein = { widths: [1280, 1920, 2560], sizes: '100vw', format: 'webp' as const, quality: 82 };
+const haut = (src: ImageMetadata) => ({ src, widths: [640, 960, 1200], sizes: '100vw', format: 'webp' as const, quality: 82 });
+---
+
+<section id="projets" class="galerie" data-galerie aria-labelledby="galerie-titre" style={`--grain: url("${grainUrl}")`}>
+  <h2 id="galerie-titre" class="sr-only">Les six projets</h2>
+
+  <article class="pan renault" id="projet-renault" data-pan data-surface={P.renault.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <Image class="large" src={tableau} alt="" {...plein} loading="lazy" />
+      <Image class="large renault__leve" src={tableauLeve} alt="" {...plein} loading="lazy" />
+      <Image class="haut renault__siege" {...haut(siegeHaut)} alt="" loading="lazy" />
+    </div>
+    <div class="pan__texte">
+      <h3>{P.renault.title}</h3>
+      <div>
+        <p class="pan__phrase">{P.renault.phrase}</p>
+        <p class="pan__client">{P.renault.client}, {P.renault.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.renault.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.renault.title}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pan pli" id="projet-pli" data-pan data-surface={P.pli.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <Image class="pli__lettre" src={centre} alt="" widths={[900, 1400, 1985]} sizes="(min-width: 900px) 88vw, 150vw" format="webp" quality={84} loading="lazy" />
+    </div>
+    <div class="pan__texte">
+      <h3>{P.pli.title}</h3>
+      <div>
+        <p class="pan__phrase">{P.pli.phrase}</p>
+        <p class="pan__client">{P.pli.client}, {P.pli.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.pli.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.pli.title}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pan evobim" id="projet-evobim" data-pan data-surface={P.evobim.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <i class="evobim__soleil"></i>
+      <Image class="large evobim__bati" src={immeuble} alt="" widths={[1400, 2100, 3000]} sizes="100vw" format="webp" quality={90} loading="lazy" />
+      <Image class="haut evobim__bati" src={immeubleHaut} alt="" widths={[860, 1290, 1720]} sizes="100vw" format="webp" quality={90} loading="lazy" />
+    </div>
+    <div class="pan__texte">
+      <h3>{P.evobim.title}</h3>
+      <div>
+        <p class="pan__phrase">{P.evobim.phrase}</p>
+        <p class="pan__client">{P.evobim.client}, {P.evobim.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.evobim.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.evobim.title}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pan sunscan" id="projet-sun-scan" data-pan data-surface={P.sunscan.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <i class="sunscan__soleil"></i>
+      <Image class="sunscan__bouee" src={bouee} alt="" widths={[331, 662]} sizes="(min-width: 900px) 33svh, 24svh" format="webp" quality={88} loading="lazy" />
+    </div>
+    <div class="pan__texte">
+      <h3><span>Sun</span> <span>Scan</span></h3>
+      <div>
+        <p class="pan__phrase">{P.sunscan.phrase}</p>
+        <p class="pan__client">{P.sunscan.client}, {P.sunscan.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.sunscan.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.sunscan.title}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pan idf" id="projet-comp-ai-gnons" data-pan data-surface={P.idf.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <ul role="list" class="idf__troupe">
+        {
+          compagnons.map((c, i) => (
+            <li style={`--n: ${i}`}>
+              <span class="idf__aplat"><Gribouillis couleur={c.crayon} graine={i + 2} /></span>
+              <Image class="idf__perso" src={c.rendu} alt="" widths={[380, 760]} sizes="(min-width: 900px) 22vw, 46vw" format="webp" quality={86} loading="lazy" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="pan__texte">
+      <h3>{P.idf.title}</h3>
+      <div>
+        <p class="pan__phrase">{P.idf.phrase}</p>
+        <p class="pan__client">{P.idf.client}, {P.idf.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.idf.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.idf.title}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="pan inrae" id="projet-inrae" data-pan data-surface={P.inrae.surface} data-entete-nu>
+    <div class="pan__scene" aria-hidden="true">
+      <div class="inrae__champ">
+        <Image src={champ} alt="" widths={[720, 1080, 1440]} sizes="(min-width: 900px) 54vw, 100vw" format="webp" quality={84} loading="lazy" />
+      </div>
+    </div>
+    <div class="pan__texte">
+      <h3>{P.inrae.title}</h3>
+      <div>
+        <p class="pan__phrase">{P.inrae.phrase}</p>
+        <p class="pan__client">{P.inrae.client}, {P.inrae.year}</p>
+        <a class="pan__lien" href={href(`projets/${P.inrae.slug}/`)} data-astro-prefetch>Voir le projet<span class="sr-only"> {P.inrae.title}</span></a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+  import { initGalerie } from '@/scripts/accueil/galerie';
+  initGalerie();
+</script>
+
+<style>
+  /* ---- Cadre commun : un écran, le suivant glisse dessus ---------------- */
+  .pan {
+    --e: 1;
+    --s: 0;
+    --vif: cubic-bezier(0.2, 0.9, 0.25, 1);
+    position: sticky;
+    top: 0;
+    /* Une ancre amène le panneau en plein écran : l'en-tête se pose dessus. */
+    scroll-margin-top: calc(-1 * (var(--header-h) + var(--space-s)));
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    background: var(--fond);
+    color: var(--encre);
+  }
+
+  .est-animee .pan.est-couvert {
+    visibility: hidden;
+  }
+
+  .pan__scene {
+    position: absolute;
+    inset: 0;
+    /* Le panneau recouvert part un peu moins vite que celui qui arrive. */
+    transform: translate3d(0, calc(var(--s) * -9%), 0);
+  }
+
+  .pan__scene > :global(img) {
+    position: absolute;
+    max-width: none;
+  }
+
+  .pan__scene > :global(img.haut) {
+    display: none;
+  }
+
+  .pan__scene > :global(:is(img.large, img.haut)) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pan__texte {
+    position: absolute;
+    inset: 0;
+    padding: clamp(5.5rem, 13svh, 8.5rem) var(--gutter) clamp(1.5rem, 5svh, 3.25rem);
+  }
+
+  h3 {
+    margin: 0;
+    line-height: 0.92;
+    text-wrap: nowrap;
+  }
+
+  .pan__phrase {
+    max-width: 22em;
+    font-size: clamp(1.15rem, 0.95rem + 0.85vw, 1.9rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .pan__client {
+    margin-top: 0.7em;
+    font-size: var(--step-0);
+    opacity: 0.86;
+  }
+
+  .pan__lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    margin-top: clamp(1rem, 2.6svh, 1.75rem);
+    padding: 0 1.5rem;
+    border-radius: var(--rayon, var(--radius-pill));
+    background: var(--bouton, var(--encre));
+    color: var(--sur-bouton, var(--fond));
+    font-size: var(--step-0);
+    font-weight: 600;
+    transition:
+      background-color var(--dur-2) var(--ease-out),
+      color var(--dur-2) var(--ease-out);
+  }
+
+  /* Tout l'écran ouvre le projet. */
+  .pan__lien::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .pan__lien:focus-visible {
+    outline: 3px solid var(--encre);
+    outline-offset: 4px;
+  }
+
+  .pan:hover .pan__lien {
+    background: var(--bouton-vif, var(--encre));
+    color: var(--sur-vif, var(--fond));
+  }
+
+  /* ---- Renault : noir, blanc, le losange se lève ------------------------ */
+  .renault {
+    --fond: #000;
+    --encre: #fff;
+    --bouton-vif: #cfcfd2;
+    --sur-vif: #000;
+    font-family: 'Red Hat Display Variable', var(--font-sans);
+  }
+
+  .renault .pan__scene > :global(img) {
+    object-position: 50% 100%;
+  }
+
+  .renault h3 {
+    margin-left: -0.05em;
+    font-size: min(clamp(4rem, 1.2rem + 12vw, 13rem), 24svh);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+  }
+
+  .renault .pan__texte > div {
+    margin-top: 2.2svh;
+  }
+
+  .renault .pan__phrase {
+    max-width: none;
+  }
+
+  /* ---- La Poste : jaune et bleu, la lettre se déplie --------------------- */
+  .pli {
+    --fond: #ffcc00;
+    --encre: #0c2f8f;
+    --bouton-vif: #10131c;
+    --sur-vif: #fff;
+    --rayon: 4px;
+    font-family: 'Archivo Variable', var(--font-sans);
+  }
+
+  .pan__scene > :global(img.pli__lettre) {
+    right: -3%;
+    bottom: 0;
+    width: auto;
+    height: 100%;
+  }
+
+  .pli .pan__texte {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .pli h3 {
+    margin: 0 0 0.1em -0.07em;
+    font-size: min(18.6vw, 42svh);
+    font-weight: 850;
+    font-stretch: 125%;
+    line-height: 0.74;
+    letter-spacing: -0.04em;
+  }
+
+  .pli .pan__phrase {
+    max-width: 17em;
+    font-weight: 650;
+  }
+
+  /* ---- EvoBIM : encre, papier, soleil noir ------------------------------ */
+  .evobim {
+    --fond: #fff;
+    --encre: #fff;
+    --bouton: #fff;
+    --sur-bouton: #0b0b0b;
+    --bouton-vif: #d9300f;
+    --sur-vif: #fff;
+    --rayon: 0;
+    --sol: 31svh;
+    font-family: 'Funnel Display Variable', var(--font-sans);
+  }
+
+  .evobim__soleil {
+    --d: min(50svh, 38vw);
+    position: absolute;
+    left: calc(6vw - var(--d) * 0.1);
+    bottom: calc(var(--sol) + 12svh);
+    width: var(--d);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #0b0b0b;
+    transform: translate3d(0, calc((1 - var(--e)) * 75svh + var(--s) * -12svh), 0);
+  }
+
+  .pan__scene > :global(img.evobim__bati) {
+    inset: auto 0 var(--sol);
+    height: auto;
+    max-height: calc(100svh - var(--sol) - 2svh);
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+
+  .evobim .pan__texte {
+    top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    height: var(--sol);
+    padding-block: 0;
+    background: #0b0b0b;
+  }
+
+  .evobim h3 {
+    margin-left: -0.055em;
+    font-size: min(24svh, 17vw);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+  }
+
+  .evobim .pan__phrase {
+    max-width: 17em;
+  }
+
+  /* ---- Mobotix : ciel, mer, soleil, bouée ------------------------------- */
+  .sunscan {
+    --fond: #a9d3f5;
+    --encre: #14234b;
+    --bouton: #fff;
+    --sur-bouton: #14234b;
+    --bouton-vif: #ffc21a;
+    --sur-vif: #14234b;
+    --mer: 26svh;
+  }
+
+  .sunscan__soleil {
+    --d: min(66svh, 46vw);
+    position: absolute;
+    left: 68vw;
+    bottom: calc(var(--mer) - var(--d) * 0.28);
+    width: var(--d);
+    aspect-ratio: 1;
+    margin-left: calc(var(--d) / -2);
+    border-radius: 50%;
+    background: #ffc21a;
+    transform: translate3d(0, calc((1 - var(--e)) * 62svh), 0);
+  }
+
+  .pan__scene > :global(img.sunscan__bouee) {
+    left: 68vw;
+    bottom: calc(var(--mer) - 25svh);
+    width: auto;
+    height: 88svh;
+    transform: translate3d(-50%, calc((1 - var(--e)) * 130svh), 0);
+  }
+
+  .sunscan .pan__scene::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -12%;
+    height: calc(var(--mer) + 12%);
+    background: #3d5ce6;
+  }
+
+  .sunscan h3 {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--mer);
+    margin: 0 0 -0.035em -0.035em;
+    font-size: min(34svh, 23vw);
+    font-weight: 700;
+    font-stretch: 82%;
+    line-height: 0.79;
+    letter-spacing: -0.055em;
+  }
+
+  .sunscan h3 span {
+    display: block;
+  }
+
+  .sunscan .pan__texte > div {
+    position: absolute;
+    inset: auto var(--gutter) 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    align-items: center;
+    height: var(--mer);
+    color: #fff;
+  }
+
+  .sunscan .pan__phrase {
+    font-weight: 600;
+  }
+
+  .sunscan .pan__lien {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  /* ---- Comp-AI-gnons : une page de cahier, quatre compagnons ------------ */
+  .idf {
+    --fond: #fdfdff;
+    --encre: #26309b;
+    --bouton-vif: #e3263f;
+    --sur-vif: #fff;
+    --u: clamp(1.45rem, min(4vw, (100svh - 7rem) / 15.4), 5.5rem);
+    --b: calc(var(--u) * 4);
+  }
+
+  .idf .pan__scene {
+    /* Réglure Seyès vue à la loupe, comme sur la couverture du projet. */
+    background:
+      linear-gradient(#f08ca0, #f08ca0) calc(var(--gutter) * 0.55) 0 / 2px 100% no-repeat,
+      linear-gradient(to top, #c9c3ec 2px, transparent 2px) 0 calc(100% - var(--u)) / 100% var(--b),
+      linear-gradient(to right, #c9c3ec 1.5px, transparent 1.5px) calc(var(--gutter) * 0.55) 0 / var(--b) 100%,
+      linear-gradient(to top, #e6e9f8 1px, transparent 1px) 0 calc(100% - var(--u)) / 100% var(--u),
+      var(--fond);
+  }
+
+  .idf__troupe {
+    position: absolute;
+    inset: auto calc(var(--gutter) * 1.4) var(--u);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 1vw;
+  }
+
+  .idf__troupe li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  .idf__aplat {
+    position: absolute;
+    inset: -14% -4% 4%;
+  }
+
+  .idf__troupe :global(path) {
+    transition: stroke-dashoffset 1.1s cubic-bezier(0.5, 0.1, 0.3, 1) calc(var(--n) * 130ms);
+  }
+
+  .idf__troupe :global(.idf__perso) {
+    position: relative;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(var(--b) * 2.05);
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) calc(150ms + var(--n) * 130ms),
+      opacity 0.2s linear calc(150ms + var(--n) * 130ms);
+  }
+
+  .idf .pan__texte {
+    display: grid;
+    grid-template-columns: auto minmax(0, 26rem);
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-l);
+    padding-inline: calc(var(--gutter) * 1.4);
+  }
+
+  .idf h3 {
+    font-family: 'Playwrite FR Moderne Variable', cursive;
+    font-size: calc(var(--u) * 1.9);
+    font-weight: 400;
+    font-stretch: normal;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .idf .pan__texte > div {
+    color: #1b1f4a;
+  }
+
+  .idf .pan__lien {
+    background: var(--encre);
+  }
+
+  /* ---- INRAE : la terre et le champ vu du ciel --------------------------- */
+  .inrae {
+    --fond: #0f2b2c;
+    --encre: #f1f6f2;
+    --bouton: #ffc629;
+    --sur-bouton: #0f2b2c;
+    --bouton-vif: #fff;
+    --sur-vif: #0f2b2c;
+    --rayon: 12px;
+  }
+
+  .inrae__champ {
+    position: absolute;
+    inset: 0 0 0 46%;
+    overflow: hidden;
+  }
+
+  .inrae__champ :global(img) {
+    position: absolute;
+    top: -12%;
+    width: 100%;
+    height: 124%;
+    object-fit: cover;
+    object-position: 46% 50%;
+    transform: translate3d(0, calc((0.5 - var(--e) / 2) * 18%), 0);
+  }
+
+  .inrae .pan__texte {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.25rem, 4svh, 2.5rem);
+    right: 54%;
+  }
+
+  .inrae h3 {
+    max-width: 8em;
+    font-size: min(8.4vw, 17svh);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .inrae .pan__lien::after {
+    right: -117.4%;
+  }
+
+  /* ---- Avant l'arrivée du panneau ---------------------------------------- */
+  .est-animee :global(img.renault__leve) {
+    transition: opacity 0.45s ease-out 0.15s;
+  }
+
+  .est-animee .pan:not(.est-la) :global(img.renault__leve) {
+    opacity: 0;
+  }
+
+  .est-animee :global(img.pli__lettre) {
+    clip-path: inset(0);
+    transition: clip-path 1.3s cubic-bezier(0.5, 0.05, 0.2, 1);
+  }
+
+  .est-animee .pan:not(.est-la) :global(img.pli__lettre) {
+    clip-path: inset(0 0 100%);
+  }
+
+  .est-animee .pan:not(.est-la) .idf__troupe li {
+    --g: 0;
+  }
+
+  .est-animee .pan:not(.est-la) :global(.idf__perso) {
+    opacity: 0;
+    transform: translate3d(0, 12%, 0) scale(0.9);
+  }
+
+  /* ---- Téléphone et tablette debout -------------------------------------- */
+  @media (max-width: 899px) and (orientation: portrait) {
+    .pan__scene > :global(img.haut) {
+      display: block;
+    }
+
+    .pan__scene > :global(img.large) {
+      display: none;
+    }
+
+    .pan__texte {
+      padding-top: calc(var(--header-h) + 2svh);
+    }
+
+    .pan__phrase {
+      font-size: clamp(1.15rem, 2.9vw, 1.9rem);
+    }
+
+    .renault .pan__texte {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .renault h3 {
+      font-size: 19.5vw;
+    }
+
+    .renault .pan__scene > :global(img.renault__siege) {
+      object-position: 42% 0;
+    }
+
+    .renault .pan__phrase {
+      max-width: 15em;
+    }
+
+    .pan__scene > :global(img.pli__lettre) {
+      inset: max(56svh, 24rem) auto auto -27%;
+      width: 130%;
+      height: auto;
+    }
+
+    .pli .pan__texte {
+      justify-content: flex-start;
+    }
+
+    .pli h3 {
+      font-size: min(36vw, 24svh);
+      margin-bottom: 0.14em;
+    }
+
+    .evobim {
+      --sol: 42svh;
+    }
+
+    .evobim__soleil {
+      --d: 62vw;
+      left: -16vw;
+      bottom: calc(var(--sol) + 16svh);
+    }
+
+    .pan__scene > :global(img.haut.evobim__bati) {
+      object-position: 100% 100%;
+    }
+
+    .evobim .pan__texte {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .evobim h3 {
+      font-size: 25vw;
+    }
+
+    .sunscan {
+      --mer: 33svh;
+    }
+
+    .sunscan h3 {
+      top: calc(var(--header-h) + 1svh);
+      bottom: auto;
+      font-size: min(29vw, 18svh);
+    }
+
+    .sunscan__soleil {
+      --d: 92vw;
+      left: 62vw;
+      bottom: calc(var(--mer) - var(--d) * 0.34);
+    }
+
+    .pan__scene > :global(img.sunscan__bouee) {
+      left: 70vw;
+      height: 62svh;
+      bottom: calc(var(--mer) - 17svh);
+    }
+
+    .sunscan .pan__texte > div {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+
+    .sunscan .pan__lien {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: 1rem;
+    }
+
+    .idf {
+      --u: clamp(1.3rem, 6.1vw, 3.4rem);
+    }
+
+    .idf .pan__texte {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 1.1rem;
+      padding-top: var(--header-h);
+    }
+
+    .idf h3 {
+      margin-bottom: 0.22em;
+      font-size: min(10.6vw, 7svh);
+    }
+
+    .idf__troupe {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2svh 2vw;
+    }
+
+    .idf__troupe :global(.idf__perso) {
+      max-height: 21svh;
+    }
+
+    .inrae__champ {
+      inset: 57% 0 0;
+    }
+
+    .inrae__champ :global(img) {
+      object-position: 46% 28%;
+    }
+
+    .inrae .pan__texte {
+      right: 0;
+      bottom: 43%;
+      justify-content: flex-start;
+      gap: 1rem;
+      padding-bottom: 0;
+    }
+
+    .inrae h3 {
+      margin-bottom: 0.14em;
+      font-size: min(14vw, 8.4svh);
+    }
+
+    .inrae .pan__lien::after {
+      right: 0;
+      bottom: -76%;
+    }
+  }
+
+  /* Écran trop bas pour tenir un projet : les panneaux défilent normalement. */
+  @media (max-height: 543px) {
+    .pan {
+      position: relative;
+    }
+  }
+</style>

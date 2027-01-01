@@ -1,27 +1,23 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import SectionHead from '@/components/SectionHead.astro';
+import Galerie from '@/components/Galerie.astro';
 import Demarche from '@/components/Demarche.astro';
-import DoubleDiamond from '@/components/DoubleDiamond.astro';
 import DeuxRegards from '@/components/DeuxRegards.astro';
 import LabStrip from '@/components/LabStrip.astro';
-import { projects, selections, getProject } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
 
-// Les quatre temps de la démarche, annoncés dès le premier écran.
-const heroSteps = [
-  { id: 'observer', verb: 'Observer', project: getProject('inrae') },
-  { id: 'definir', verb: 'Définir', project: getProject('renault-center-view') },
-  { id: 'explorer', verb: 'Explorer', project: getProject('mobotix-sun-scan') },
-  { id: 'eprouver', verb: 'Éprouver', project: getProject('manuels-scolaires-numeriques') },
-];
-
-const lectures = selections.map((sel) => ({
-  ...sel,
-  projects: projects.filter((p) => p.selection === sel.name),
-}));
+// Les six projets, avec l'ancre de leur écran dans la galerie.
+const ancres: Record<string, string> = {
+  'renault-center-view': 'renault',
+  'la-poste': 'pli',
+  'earth-to-earth': 'evobim',
+  'mobotix-sun-scan': 'sun-scan',
+  'manuels-scolaires-numeriques': 'comp-ai-gnons',
+  inrae: 'inrae',
+};
 
 const personLd = {
   '@context': 'https://schema.org',
@@ -69,32 +65,27 @@ const personLd = {
       </p>
       <ul role="list" class="hero__cta" data-reveal="load" style="--i: 5">
         <li>
-          <a class="btn" href="#demarche">La démarche <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="#projets">Voir les projets <span class="arrow" aria-hidden="true">↓</span></a>
         </li>
         <li>
-          <a class="btn btn--ghost" href={href('projets/')}>Tous les projets <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="#demarche">Ma démarche <span class="arrow" aria-hidden="true">↓</span></a>
         </li>
       </ul>
     </div>
 
-    <nav class="hero__steps" aria-label="Les quatre temps de la démarche" data-reveal="load" style="--i: 2">
-      <p class="hero__steps-head t-meta">
-        <DoubleDiamond />
-        <span>Ma démarche</span>
-      </p>
-      <ol role="list">
+    <nav class="hero__projets" aria-label="Les six projets" data-reveal="load" style="--i: 2">
+      <ul role="list">
         {
-          heroSteps.map((st, i) => (
+          projects.map((p) => (
             <li>
-              <a href={`#${st.id}`}>
-                <span class="t-index">0{i + 1}</span>
-                <span class="hero__steps-verb">{st.verb}</span>
-                <span class="hero__steps-client t-serif">{st.project.client.replace('Région ', '')}</span>
+              <a href={`#projet-${ancres[p.slug]}`}>
+                <span class="hero__projet">{p.title}</span>
+                <span class="hero__client t-serif">{p.client.replace('Région ', '')}</span>
               </a>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </nav>
 
     <div class="hero__bottom t-meta">
@@ -103,59 +94,16 @@ const personLd = {
     </div>
   </section>
 
+  <!-- ============================================================== PROJETS -->
+  <Galerie />
+
   <!-- ============================================================= DÉMARCHE -->
   <Demarche />
-
-  <!-- ============================================================== PROJETS -->
-  <section id="projets" class="section container" aria-labelledby="lectures-title">
-    <SectionHead index="02" label="Projets" id="lectures-title">
-      <Fragment slot="title">
-        <span class="line"><span>Six projets,</span></span>
-        <span class="line"><span><em class="t-serif">deux façons de les lire.</em></span></span>
-      </Fragment>
-      <p slot="aside">
-        Selon ce que vous cherchez : une démarche de cadrage et de recommandation, ou un objet conçu,
-        modélisé et démontré.
-        <br /><a class="link" href={href('projets/')}>Voir tous les projets <span class="arrow" aria-hidden="true">→</span></a>
-      </p>
-    </SectionHead>
-
-    <div class="lectures">
-      {
-        lectures.map((l) => (
-          <section class="lecture" id={`lecture-${l.id}`} aria-labelledby={`lecture-${l.id}-title`}>
-            <header class="lecture__head" data-reveal>
-              <h3 class="lecture__name" id={`lecture-${l.id}-title`}>
-                {l.name}
-              </h3>
-              <p class="lecture__verbs t-serif">{l.verbs}</p>
-            </header>
-            <ol role="list" class="lecture__list">
-              {l.projects.map((p, i) => (
-                <li data-reveal style={`--i: ${i + 1}`}>
-                  <a class="lecture__row" href={href(`projets/${p.slug}/`)} data-astro-prefetch>
-                    <span class="t-index">{p.index}</span>
-                    <span class="lecture__project">
-                      <span class="lecture__title">
-                        {p.client} <span class="t-serif">— {p.title}</span>
-                      </span>
-                      <span class="lecture__proof">{p.proof}</span>
-                    </span>
-                    <span class="arrow" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))
-      }
-    </div>
-  </section>
 
   <!-- ==================================================================== LAB -->
   <section class="section lab-teaser" aria-labelledby="lab-title">
     <div class="container">
-      <SectionHead index="03" label="Lab" id="lab-title">
+      <SectionHead label="Lab" id="lab-title">
         <Fragment slot="title">
           <span class="line"><span>Typographie, 3D,</span></span>
           <span class="line"><span><em class="t-serif">image.</em></span></span>
@@ -286,52 +234,43 @@ const personLd = {
     font-size: 1.1em;
   }
 
-  .hero__domains .tag {
-    color: var(--fg);
-  }
-
-  /* Les quatre temps, annoncés à droite du premier écran */
-  .hero__steps {
+  /* Les six projets, à droite du premier écran */
+  .hero__projets {
     grid-column: 1 / -1;
   }
 
-  .hero__steps-head {
+  .hero__projets a {
     display: flex;
-    gap: var(--space-xs);
-    align-items: center;
-    padding-bottom: var(--space-xs);
-  }
-
-  .hero__steps a {
-    display: grid;
-    grid-template-columns: 2.25rem auto 1fr;
-    gap: var(--space-xs);
+    justify-content: space-between;
+    gap: var(--space-s);
     align-items: baseline;
-    padding-block: 0.55rem;
+    padding-block: 0.5rem;
     border-top: 1px solid var(--border);
     color: inherit;
     text-decoration: none;
   }
 
-  .hero__steps li:last-child a {
+  .hero__projets li:last-child a {
     border-bottom: 1px solid var(--border);
   }
 
-  .hero__steps-verb {
+  .hero__projet {
     font-size: var(--step-1);
     font-weight: 600;
+    font-stretch: 92%;
+    line-height: 1.2;
     letter-spacing: var(--tracking-title);
     transition: color var(--dur-2);
   }
 
-  .hero__steps-client {
-    justify-self: end;
+  .hero__client {
+    flex: none;
     color: var(--fg-muted);
     font-size: var(--step-0);
   }
 
-  .hero__steps a:hover .hero__steps-verb,
-  .hero__steps a:focus-visible .hero__steps-verb {
+  .hero__projets a:hover .hero__projet,
+  .hero__projets a:focus-visible .hero__projet {
     color: var(--accent-text);
   }
 
@@ -369,7 +308,7 @@ const personLd = {
       align-self: end;
     }
 
-    .hero__steps {
+    .hero__projets {
       grid-column: 8 / -1;
       grid-row: 3;
       align-self: end;
@@ -395,7 +334,7 @@ const personLd = {
       pointer-events: none;
     }
 
-    .hero__steps {
+    .hero__projets {
       grid-column: 9 / -1;
       grid-row: 3;
       align-self: end;
@@ -425,82 +364,6 @@ const personLd = {
     from {
       opacity: 0;
     }
-  }
-
-  /* ---- Lectures --------------------------------------------------------- */
-  .section--tight {
-    padding-block: var(--space-2xl) var(--space-xl);
-  }
-
-  .lectures {
-    display: grid;
-    gap: var(--space-xl) var(--col-gap);
-  }
-
-  @media (min-width: 1024px) {
-    .lectures {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: calc(var(--col-gap) * 3);
-    }
-  }
-
-  .lecture {
-    scroll-margin-top: calc(var(--header-h) + var(--space-m));
-  }
-
-  .lecture__head {
-    display: grid;
-    gap: var(--space-3xs);
-    padding-bottom: var(--space-s);
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  .lecture__name {
-    font-size: var(--step-3);
-    font-stretch: 84%;
-    letter-spacing: var(--tracking-display);
-    line-height: 1;
-  }
-
-  .lecture__verbs {
-    font-size: var(--step-1);
-    color: var(--fg-muted);
-  }
-
-  .lecture__row {
-    display: grid;
-    grid-template-columns: 2.25rem 1fr auto;
-    gap: var(--space-xs);
-    align-items: baseline;
-    padding-block: var(--space-s);
-    border-bottom: 1px solid var(--border);
-    transition: padding var(--dur-2) var(--ease-out);
-  }
-
-  .lecture__row:hover {
-    padding-left: var(--space-xs);
-  }
-
-  .lecture__project {
-    display: grid;
-    gap: var(--space-3xs);
-  }
-
-  .lecture__title {
-    font-size: var(--step-1);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-  }
-
-  .lecture__title .t-serif {
-    font-weight: 400;
-    font-size: 1.06em;
-  }
-
-  .lecture__proof {
-    font-size: var(--step--1);
-    color: var(--fg-muted);
   }
 
   /* ---- Lab -------------------------------------------------------------- */

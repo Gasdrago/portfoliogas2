@@ -2,6 +2,12 @@
 import { nav, site } from '@/data/site';
 import { href, isCurrent } from '@/lib/url';
 
+interface Props {
+  /** Lien « Contact » : la section de la page, ou celle de l'accueil quand la page n'en a pas. */
+  contact?: string;
+}
+
+const { contact = '#contact' } = Astro.props;
 const path = Astro.url.pathname;
 ---
 
@@ -28,7 +34,7 @@ const path = Astro.url.pathname;
           ))
         }
         <li>
-          <a class="nav__cta" href="#contact">
+          <a class="nav__cta" href={contact}>
             <span class="nav__dot" aria-hidden="true"></span>Contact
           </a>
         </li>
@@ -64,7 +70,7 @@ const path = Astro.url.pathname;
           ))
         }
         <li style={`--i: ${nav.length + 1}`}>
-          <a class="menu__link" href="#contact" data-menu-close>
+          <a class="menu__link" href={contact} data-menu-close>
             <span class="t-index">0{nav.length + 1}</span>Contact
           </a>
         </li>

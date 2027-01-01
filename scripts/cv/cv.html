@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CV Gaspard Bayle - Ingénieur informatique et designer global</title>
+<style>
+  /* Graisses fixes tirées d'Inter 4 : une police variable serait enregistrée en Type 3 dans le PDF. */
+  @font-face { font-family: Inter; src: url(inter-400.woff2); font-weight: 400; }
+  @font-face { font-family: Inter; src: url(inter-600.woff2); font-weight: 600; }
+  @font-face { font-family: Display; src: url(display-700.woff2); font-weight: 700; }
+  @font-face { font-family: Display; src: url(display-800.woff2); font-weight: 800; }
+  @page { size: A4; margin: 0; }
+  :root { --encre: #14162b; --bleu: #2340e8; --rose: #d6187c; --gris: #565a72; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { position: relative; width: 794px; height: 1122px; overflow: hidden; color: var(--encre); font: 400 11.46px/15.3px Inter; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  .b { color: var(--bleu); } .r { color: var(--rose); }
+  h1, h2, h3, h4, .d { font-family: Display; font-weight: 800; }
+  h1 { position: absolute; left: 45px; top: 30px; font-size: 57.33px; line-height: 72px; letter-spacing: -.022em; }
+  h2 { font-size: 17.33px; line-height: 21px; letter-spacing: -.005em; }
+  .photo { position: absolute; right: 0; top: 0; width: 189px; height: 242px; object-fit: cover; }
+  .tete { position: absolute; left: 45.3px; top: 102.5px; }
+  .tete .titre { font: 700 16.66px/20px Display; }
+  .tete .liens { font: 600 11.06px/17px Inter; display: flex; gap: 19px; }
+  .tete .liens:first-of-type { margin-top: 0; }
+  .tete .intro { font-size: 12px; line-height: 16.6px; width: 500px; margin-top: 7px; }
+
+  /* Frise */
+  .frise { position: absolute; left: 0; top: 0; }
+  .f { position: absolute; white-space: nowrap; line-height: 1; }
+  .frise h3 { display: inline; font-size: 13.73px; }
+
+  /* Colonne principale */
+  .gauche { position: absolute; left: 45.3px; top: 397px; width: 468.5px; }
+  .gauche h2 { margin: 9px 0 3.5px; }
+  .gauche h2:first-child { margin-top: 0; }
+  .e { margin-bottom: 6px; }
+  .e header { display: flex; align-items: baseline; gap: 7px; line-height: 18px; }
+  .e h3 { font-size: 14.66px; }
+  .e header span { font: 600 11.73px/18px Inter; }
+  .e header time { margin-left: auto; font: 700 11.73px/18px Display; }
+  .trois { display: grid; grid-template-columns: repeat(3, 149px); gap: 11px; font-size: 10.93px; line-height: 14px; margin-top: 1.5px; }
+  .trois li { border-top: 1px solid var(--encre); padding-top: 3px; }
+  .trois h4 { font-size: 11.73px; font-weight: 700; line-height: 13.6px; margin-bottom: 2px; }
+
+  /* Compétences */
+  .droite { position: absolute; left: 540px; top: 397px; width: 220px; height: 538px; border-left: 1px solid #d9dbe6; padding-left: 19.4px; font-size: 11.73px; line-height: 17.3px; }
+  .droite h3 { font-size: 13.6px; line-height: 18px; margin-top: 10.5px; }
+  .droite h2 + h3 { margin-top: 9px; }
+  .droite h2:not(:first-child) { margin: 15px 0 1px; }
+
+  /* Ingénierie */
+  .bas { position: absolute; left: 45.3px; top: 971px; width: 703px; }
+  .bas ul { display: grid; grid-template-columns: repeat(4, 164.5px); gap: 15px; margin-top: 4px; }
+  .bas li { border-top: 1px solid var(--bleu); padding-top: 5px; }
+  .bas h3 { font-size: 12.8px; line-height: 15px; }
+  .bas i { display: block; font: 400 11.06px/14px Inter; color: var(--gris); }
+</style>
+</head>
+<body>
+  <img class="photo" src="photo.jpg" alt="Portrait de Gaspard Bayle">
+  <h1>Gaspard Bayle</h1>
+  <div class="tete">
+    <p class="titre"><span class="b">Élève ingénieur informatique</span> et <span class="r">designer global</span></p>
+    <p class="titre">Double diplôme CY Tech × CY École de design</p>
+    <p class="liens" style="margin-top:6.5px"><a href="tel:{{lien-tel}}">{{tel}}</a><a href="mailto:gaspard.bayle.pro@gmail.com">gaspard.bayle.pro@gmail.com</a></p>
+    <p class="liens"><a class="r" href="https://gasdrago.github.io/portfoliogas2/">Portfolio : gasdrago.github.io/portfoliogas2</a><a href="https://www.linkedin.com/in/gaspard-bayle-67171a301">linkedin.com/in/gaspard-bayle-67171a301</a></p>
+    <p class="intro">Je relie recherche utilisateur, conception et prototypage technique, du terrain au POC. Après un stage de développement, 16 projets en entreprise et un semestre à Monash University Malaysia, je cherche mon stage de fin d’études de 6 mois dès mai 2027.</p>
+    <h2 style="margin-top:8px">Formation : un double diplôme</h2>
+  </div>
+
+  <div class="frise">
+    <svg width="794" height="390" fill="none" stroke-width="2.55" stroke-linecap="butt">
+      <path d="M75.2 315.4H612" stroke="#2340e8" /><path d="M75.2 345.6H612" stroke="#d6187c" />
+      <path d="M612 315.4C648 315.4 644 330.5 678 330.5" stroke="#2340e8" stroke-dasharray="9 7" stroke-dashoffset="-9" stroke-linecap="round" stroke-width="3" />
+      <path d="M612 345.6C648 345.6 644 330.5 678 330.5" stroke="#d6187c" stroke-dasharray="9 7" stroke-dashoffset="-9" stroke-linecap="round" stroke-width="3" />
+      <circle cx="75.2" cy="315.4" r="4.7" fill="#2340e8" /><circle cx="75.2" cy="345.6" r="4.7" fill="#d6187c" /><circle cx="680" cy="330.5" r="8" fill="#14162b" />
+      <path d="M75.2 364.5H680" stroke="#14162b" stroke-width=".62" />
+      <path d="M75.2 361v7M164 361v7M252.8 361v7M341.6 361v7M430.5 361v7M519.3 361v7M608.1 361v7M519.3 315.4V361" stroke="#14162b" stroke-width=".85" />
+      <rect x="420" y="302" width="200" height="41" rx="4" fill="#14162b" />
+    </svg>
+    <p class="f" style="left:75.6px;top:296px;font-size:11.73px"><strong class="d b" style="font-size:13.73px">CY Tech</strong>&ensp;Diplôme d’ingénieur en informatique</p>
+    <p class="f" style="left:75.6px;top:327px;font-size:11.73px"><strong class="d r" style="font-size:13.73px">CY École de design</strong>&ensp;Master Designer global</p>
+    <p class="f d" style="left:431px;top:308.5px;font-size:13.33px;color:#fff">Monash University Malaysia</p>
+    <p class="f" style="left:435.5px;top:324.5px;font-size:10.66px;color:#fff">Semestre d’échange international</p>
+    <p class="f d" style="right:45.5px;left:auto;top:284.5px;font-size:13.33px;position:absolute">Fin d’études</p>
+    <p class="f" style="right:45.5px;top:301.5px;font-size:10.66px;color:var(--gris)">en 2027</p>
+    {{annees}}
+  </div>
+
+  <main class="gauche">
+    <h2>Expérience</h2>
+    <section class="e"><header><h3 class="r">Stage, CY École de design</h3><span>auprès de Dominique Sciamma</span><time>Avril-juillet 2024</time></header>
+      <p>Développé l’application qui gère les présences des étudiants de l’école.</p></section>
+    <section class="e"><header><h3>La Poste, Clamart</h3><span>Postier, emploi étudiant</span><time>2023-2024</time></header></section>
+
+    <h2>Échange international</h2>
+    <section class="e"><header><h3>Monash University Malaysia</h3><span>Semestre d’échange, Malaisie</span><time>2026</time></header>
+      <ul class="trois">
+        <li><h4>FIT5057 Project management</h4><p>Planification, ressources et gestion des risques</p></li>
+        <li><h4>FIT9138 Information systems analysis, design and systems thinking</h4><p>Besoins utilisateurs et pensée systémique</p></li>
+        <li><h4>FIT5122 Professional practice</h4><p>Communication, travail en équipe et éthique</p></li>
+      </ul></section>
+
+    <h2>16 projets réalisés avec des entreprises</h2>
+    <section class="e"><header><h3>Région Île-de-France</h3><span>Manuels scolaires numériques</span><time>2025</time></header>
+      <p>Comment rendre le manuel scolaire moins stressant ? Terrain avec des lycéens, compagnons IA, manette 3D et prototype web testé ; POC : 55 scans en 3 lieux.</p></section>
+    <section class="e"><header><h3>La Poste</h3><span>Pli, assistant IA pour laposte.fr</span><time>2025</time></header>
+      <p>Comment guider l’usager perdu sur laposte.fr ? 15 entretiens ont mené à Pli : l’IA déplie une simple phrase en démarche complète et peut envoyer un postier.</p></section>
+    <section class="e"><header><h3>INRAE</h3><span>Technologies à portée de main, UX/UI</span><time>2025</time></header>
+      <p>Pourquoi les agriculteurs se méfient-ils du numérique ? 4 entretiens révèlent 3 freins (réticence, outils méconnus, endettement) qui guident la refonte du site.</p></section>
+    <section class="e"><header><h3>Earth to Earth</h3><span>EvoBIM, bâtiment évolutif</span><time>2025</time></header>
+      <p>Comment changer l’usage d’un bâtiment sans le démolir ? 4 entretiens, 6 familles d’acteurs, une structure qui reste et des modules que l’on remplace.</p></section>
+    <section class="e"><header><h3>Renault</h3><span>Main levée, IA copilote</span><time>2024</time></header>
+      <p>Comment une IA peut-elle proposer sans s’imposer au volant ? Un losange relevable sur la planche de bord, deux touches pour répondre, maquettés en 3D sous Blender.</p></section>
+    <section class="e"><header><h3>Mobotix</h3><span>Sun Scan, design produit</span><time>2023</time></header>
+      <p>Une caméra-bouée et son appli mobile, validées par un POC testé en piscine.</p></section>
+  </main>
+
+  <aside class="droite">
+    <h2>Compétences</h2>
+    <h3 class="r">Design</h3>
+    <ul><li>Figma, prototypage UX/UI</li><li>Sketch</li><li>3D : Blender, 3ds Max</li><li>Photoshop, Illustrator, InDesign</li><li>After Effects, Premiere Pro</li></ul>
+    <h3 class="b">Informatique</h3>
+    <ul><li>Python, C, JavaScript</li><li>HTML/CSS, MySQL</li><li>Robotique : ROS2, Webots</li><li>Raspberry Pi, OpenCV</li><li>Android, Firebase</li><li>A*, réseaux de neurones</li></ul>
+    <h3>Méthodes</h3>
+    <ul><li>Recherche utilisateur, entretiens</li><li>Design thinking, double diamant</li><li>POC, tests utilisateurs</li><li>Agile : Scrum, Kanban</li><li>Gestion de projet et leadership</li></ul>
+    <h2>Langue</h2>
+    <p><strong style="font-weight:600">Anglais B2</strong>, niveau professionnel</p>
+  </aside>
+
+  <section class="bas">
+    <h2>Projets d’ingénierie</h2>
+    <ul>
+      <li><h3>Tournoi de robots</h3><i>Webots, Python, ROS2</i><p>Robot codé en Python : parcours d’obstacles, combat en 1 contre 1, pilotage ROS2.</p></li>
+      <li><h3>Système d’alarme et de surveillance</h3><i>projet d’équipe</i><p>Détection de mouvement par caméra et alertes Android via Firebase.</p></li>
+      <li><h3>Intelligence artificielle</h3><i>A* et réseau de neurones</i><p>Plus court chemin avec A*&nbsp;et création d’un réseau de neurones.</p></li>
+      <li><h3>Robot suiveur de lumière</h3><i>robotique</i><p>Robot autonome qui repère une source lumineuse et&nbsp;la&nbsp;suit.</p></li>
+    </ul>
+  </section>
+</body>
+</html>

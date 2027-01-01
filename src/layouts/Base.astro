@@ -66,7 +66,7 @@ const ogUrl = Astro.site ? new URL(og.src, Astro.site).href : og.src;
   </head>
   <body data-theme={theme}>
     <a class="skip-link" href="#main">Aller au contenu</a>
-    <SiteHeader />
+    <SiteHeader contact={bareFooter ? `${href('')}#contact` : undefined} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

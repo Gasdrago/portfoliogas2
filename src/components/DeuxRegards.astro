@@ -1,6 +1,6 @@
 ---
 /**
- * « Deux regards », le visuel de l'accueil : un même objet, vu d'un côté, est une
+ * « Deux regards », le visuel de l'accueil, repris en pied de page : un même objet, vu d'un côté, est une
  * personne ; vu de l'autre, du code. Aucune légende : au visiteur de le comprendre.
  * Sans WebGL ou sans script, une image fixe le remplace.
  */
@@ -33,7 +33,14 @@ import fixe from '@/assets/accueil/deux-regards.webp';
     object-fit: contain;
   }
 
+  /* L'image fixe est à l'encre sombre : inversée sur fond de nuit, en gardant l'orange. */
+  :global([data-theme='night']) .regards > :global(img),
+  :global([data-theme='night']) .regards :global(noscript img) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
   .regards canvas {
+    color: var(--fg);
     cursor: grab;
     touch-action: pan-y;
   }
