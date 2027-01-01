@@ -43,7 +43,7 @@ GitHub Actions*.
 src/
   assets/
     projects/{renault,mobotix,inrae}/   planches originales (numérotées)
-    lab/                                vues du monde sous-marin, affiches typographiques
+    lab/                                vues des expériences du Lab, affiches typographiques
     crops/                              recadrages générés (scripts/crops.mjs)
     brand/                              portrait, logos
   data/
@@ -59,6 +59,8 @@ src/
   layouts/         Base (SEO, en-tête, pied de page), CaseStudy
   pages/           accueil, projets, études de cas, lab, à propos, 404
   scripts/         interactions (révélations, en-tête, curseur, visionneuse…)
+  scripts/abysse/       Les merveilles englouties : le monde sous-marin du Lab (Three.js)
+  scripts/noctambules/  Noctambules : robots à deux capteurs, lampe, ombres calculées dans le nuanceur (Three.js)
 public/
   cv/              CV PDF
   media/           vidéo d'ambiance compressée

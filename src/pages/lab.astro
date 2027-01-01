@@ -1,13 +1,15 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Plongee from '@/components/Plongee.astro';
+import Veillee from '@/components/Veillee.astro';
 import apercu from '@/assets/lab/colisee-large.jpg';
 ---
 
 <Base
   title="Lab"
-  description="Le Lab de Gaspard Bayle : Les merveilles englouties, un monde sous-marin en 3D à explorer dans le navigateur."
+  description="Le Lab de Gaspard Bayle : Les merveilles englouties, un monde sous-marin à explorer, et Noctambules, de petits robots qui suivent votre lampe dans le noir."
   image={apercu}
 >
   <Plongee vue="colisee" ouverture />
+  <Veillee />
 </Base>

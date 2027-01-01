@@ -1,0 +1,110 @@
+---
+/** Noctambules, un écran entier dans le Lab : on entre en allumant la lampe. */
+import { Image, getImage } from 'astro:assets';
+import { href } from '@/lib/url';
+import large from '@/assets/lab/noctambules-large.jpg';
+import vueHaute from '@/assets/lab/noctambules-haut.jpg';
+
+const haut = await getImage({ src: vueHaute, widths: [480, 800, 1100], format: 'webp', quality: 84 });
+---
+
+<section id="noctambules" class="veillee" data-surface="dark" data-entete-nu aria-labelledby="veillee-titre">
+  <picture>
+    <source media="(max-width: 899px) and (orientation: portrait)" type="image/webp" srcset={haut.srcSet.attribute} sizes="100vw" width="1100" height="1480" />
+    <Image
+      src={large}
+      alt="Dans le noir, de petits robots ronds entourent une lampe ; leurs ombres partent en étoile, l’un d’eux s’éloigne."
+      widths={[1280, 1920, 2560]}
+      sizes="100vw"
+      format="webp"
+      quality={84}
+      loading="lazy"
+    />
+  </picture>
+  <div class="veillee__texte">
+    <h2 id="veillee-titre" class="veillee__titre">Noctambules</h2>
+    <p class="veillee__phrase">Croisez deux câbles,<br />le robot change de caractère.</p>
+    <a class="veillee__bouton" href={href('lab/noctambules/')}>Allumer</a>
+  </div>
+</section>
+
+<style>
+  .veillee {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    background: #04071a;
+    color: var(--c-snow);
+  }
+
+  .veillee :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .veillee__texte {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(5.5rem, 13svh, 8.5rem) var(--gutter) clamp(1.5rem, 5svh, 3.25rem);
+  }
+
+  .veillee__titre {
+    margin: 0 0 auto -0.035em;
+    font-size: min(15vw, 25svh);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.8;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .veillee__phrase {
+    font-size: clamp(1.15rem, 0.95rem + 0.85vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .veillee__bouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.75rem;
+    margin-top: clamp(1.1rem, 3svh, 2rem);
+    padding: 0 2.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-snow);
+    color: #0a0d1a;
+    font-size: var(--step-1);
+    font-weight: 600;
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+
+  /* Tout l'écran allume. */
+  .veillee__bouton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .veillee__bouton:focus-visible {
+    outline: 3px solid var(--c-snow);
+    outline-offset: 4px;
+  }
+
+  .veillee:hover .veillee__bouton {
+    background: #ffd9a0;
+  }
+
+  @media (max-width: 899px) and (orientation: portrait) {
+    .veillee__titre {
+      font-size: 19.2vw;
+    }
+  }
+</style>

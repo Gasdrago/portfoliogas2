@@ -1,0 +1,459 @@
+---
+import '@fontsource-variable/instrument-sans/standard.css';
+import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { getImage } from 'astro:assets';
+import vue from '@/assets/lab/noctambules-large.jpg';
+import { site } from '@/data/site';
+import { href } from '@/lib/url';
+
+const titre = 'Noctambules';
+const description = 'De petits robots, deux capteurs, deux moteurs et deux câbles. Promenez la lampe, croisez les câbles, éteignez : une expérience interactive de Gaspard Bayle.';
+const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const repli = await getImage({ src: vue, width: 1920, widths: [960, 1920], format: 'webp', quality: 82 });
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${titre} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#04060f" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-etat="attente">
+    <canvas class="nuit" tabindex="0" aria-label="Des robots dans le noir, autour d’une lampe. Les flèches déplacent la lampe."></canvas>
+    <ul class="visually-hidden" data-liste aria-label="Les robots"></ul>
+
+    <div class="barre">
+      <a class="pastille" href={href('lab/')}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        Lab
+      </a>
+      <button class="pastille pastille--ronde" type="button" data-son aria-pressed="false" aria-label="Son">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h2.8L10 15.2V4.8L6.3 8z" /><path class="ondes" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" /><path class="muet" d="m13 8 4 4m0-4-4 4" /></svg>
+      </button>
+    </div>
+
+    <main class="seuil">
+      <h1 class="seuil__titre">Noctambules</h1>
+      <div class="seuil__bas">
+        <p class="seuil__texte">Deux capteurs, deux moteurs, deux câbles.</p>
+        <button class="grand" type="button" data-allumer disabled>Allumer</button>
+        <p class="seuil__panne" hidden>Ce navigateur ne peut pas afficher la 3D.</p>
+      </div>
+    </main>
+
+    <p class="nom-bulle" aria-hidden="true" data-bulle></p>
+
+    <section class="atelier" aria-labelledby="atelier-nom">
+      <h2 class="atelier__nom" id="atelier-nom" aria-live="polite" data-nom></h2>
+      <div class="atelier__reglages">
+        <div class="choix" role="group" aria-label="Câbles">
+          <span aria-hidden="true">Câbles</span>
+          <button type="button" data-croise="0"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M8 2v16M16 2v16" /></svg>Droits</button>
+          <button type="button" data-croise="1"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M7 2c0 8 10 8 10 16M17 2c0 8-10 8-10 16" /></svg>Croisés</button>
+        </div>
+        <div class="choix" role="group" aria-label="Lumière">
+          <span aria-hidden="true">Lumière</span>
+          <button type="button" data-freine="1">Frein</button>
+          <button type="button" data-freine="0">Accélérateur</button>
+        </div>
+      </div>
+      <div class="atelier__suite">
+        <button class="grand" type="button" data-reposer>Reposer</button>
+        <button class="pastille" type="button" data-tous>Tous comme lui</button>
+      </div>
+    </section>
+
+    <div class="bas">
+      <button class="pastille" type="button" data-eteindre>Éteindre la lampe</button>
+      <button class="pastille" type="button" data-rallumer>Rallumer la lampe</button>
+      <button class="pastille" type="button" data-photo>Garder la photo</button>
+    </div>
+
+    <p class="aide" aria-live="polite" data-aide></p>
+    <noscript><style>.seuil__bas .grand { display: none; }</style></noscript>
+
+    <script>
+      import type { Nuit as TNuit } from '@/scripts/noctambules/nuit';
+      import type { Caractere } from '@/scripts/noctambules/robots';
+
+      const un = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const corps = document.body;
+      const canvas = un<HTMLCanvasElement>('.nuit');
+      const bson = un<HTMLButtonElement>('[data-son]');
+      const ballumer = un<HTMLButtonElement>('[data-allumer]');
+      const nom = un<HTMLElement>('[data-nom]');
+      const bulle = un<HTMLElement>('[data-bulle]');
+      const aide = un<HTMLElement>('[data-aide]');
+      const liste = un<HTMLElement>('[data-liste]');
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doigt = matchMedia('(pointer: coarse)').matches;
+      const etat = (e: string) => { corps.dataset.etat = e; };
+
+      const NOMS: Record<Caractere, string> = { fidele: 'Fidèle', curieux: 'Curieux', fonceur: 'Fonceur', peureux: 'Peureux' };
+
+      const panne = () => {
+        etat('panne');
+        ballumer.hidden = true;
+        un<HTMLElement>('.seuil__panne').hidden = false;
+      };
+
+      const demarrer = async () => {
+        if (!document.createElement('canvas').getContext('webgl2')) return panne();
+        let nuit: TNuit | undefined;
+        try {
+          const { Nuit, caractere } = await import('@/scripts/noctambules/nuit');
+          nuit = new Nuit(canvas, calme);
+          const n = nuit;
+          (window as unknown as { nuit: TNuit }).nuit = n;
+          canvas.addEventListener('webglcontextlost', () => { n.detruire(); panne(); }, { once: true });
+
+          // Les mots arrivent quand on en a besoin, et s'en vont dès que le geste est fait.
+          const faits = new Set<string>();
+          let minuteur = 0;
+          const dire = (t = '') => { if (t) aide.textContent = t; aide.classList.toggle('la', !!t); };
+          const guider = () => {
+            clearTimeout(minuteur);
+            dire();
+            if (corps.dataset.etat !== 'lampe' || faits.has('prise')) return;
+            if (!faits.has('lampe')) minuteur = window.setTimeout(() => dire(doigt ? 'Glissez pour promener la lampe' : 'Promenez la lampe'), 2200);
+            else minuteur = window.setTimeout(() => dire(doigt ? 'Touchez un robot' : 'Cliquez sur un robot'), 5200);
+          };
+          n.quandGeste = (g) => { if (!faits.has(g)) { faits.add(g); guider(); } };
+
+          const lire = () => {
+            const r = n.troupe.robots[n.tenu];
+            if (!r) return;
+            const c = caractere(r);
+            if (nom.textContent !== NOMS[c]) {
+              nom.textContent = NOMS[c];
+              nom.dataset.c = c;
+              if (!calme) nom.animate([{ transform: 'translateY(0.18em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+            }
+            document.querySelectorAll<HTMLButtonElement>('[data-croise]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.croise === '1') === r.croise)));
+            document.querySelectorAll<HTMLButtonElement>('[data-freine]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.freine === '1') === r.freine)));
+          };
+          n.quandTenu = lire;
+          n.quandMode = (m) => { etat(m); guider(); lister(); };
+
+          const lister = () => {
+            liste.replaceChildren(...n.troupe.robots.map((r, i) => {
+              const li = document.createElement('li'), b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = `Prendre un robot ${NOMS[caractere(r)].toLowerCase()}`;
+              b.addEventListener('focus', () => n.montrer(i));
+              b.addEventListener('blur', () => n.montrer(-1));
+              b.addEventListener('click', () => { n.prendre(i); un<HTMLButtonElement>('[data-croise="1"]').focus({ preventScroll: true }); });
+              li.append(b);
+              return li;
+            }));
+            liste.hidden = !['lampe', 'eteinte'].includes(corps.dataset.etat ?? '');
+          };
+
+          n.quandVise = (i) => {
+            const r = n.troupe.robots[i];
+            bulle.classList.toggle('la', !!r);
+            if (r) { const c = caractere(r); bulle.textContent = NOMS[c]; bulle.dataset.c = c; }
+          };
+          n.quandImage = () => {
+            if (n.vise < 0) return;
+            const p = n.etiquette(n.vise);
+            bulle.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -190%)`;
+          };
+
+          const sonner = (oui: boolean) => { if (oui) n.son.allumer(); else n.son.couper(); bson.setAttribute('aria-pressed', String(oui)); };
+          bson.addEventListener('click', () => sonner(bson.getAttribute('aria-pressed') !== 'true'));
+          ballumer.addEventListener('click', () => { sonner(true); n.allumer(); canvas.focus({ preventScroll: true }); });
+          un('[data-eteindre]').addEventListener('click', () => { n.eteindre(); un<HTMLButtonElement>('[data-rallumer]').focus({ preventScroll: true }); });
+          un('[data-rallumer]').addEventListener('click', () => { n.allumer(); un<HTMLButtonElement>('[data-eteindre]').focus({ preventScroll: true }); });
+          const poser = () => { n.relacher(); canvas.focus({ preventScroll: true }); };
+          un('[data-reposer]').addEventListener('click', poser);
+          un('[data-tous]').addEventListener('click', () => { n.propager(); canvas.focus({ preventScroll: true }); });
+          addEventListener('keydown', (e) => { if (e.key === 'Escape' && corps.dataset.etat === 'atelier') poser(); });
+          document.querySelectorAll<HTMLButtonElement>('[data-croise]').forEach((b) => b.addEventListener('click', () => n.croiser(b.dataset.croise === '1')));
+          document.querySelectorAll<HTMLButtonElement>('[data-freine]').forEach((b) => b.addEventListener('click', () => n.freiner(b.dataset.freine === '1')));
+
+          const bphoto = un<HTMLButtonElement>('[data-photo]');
+          bphoto.addEventListener('click', async () => {
+            bphoto.disabled = true;
+            const b = await n.photo();
+            bphoto.disabled = false;
+            if (!b) return;
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'noctambules.png' });
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          });
+
+          n.image(0);
+          ballumer.disabled = false;
+          etat('seuil');
+          lister();
+          n.jouer();
+        } catch (e) {
+          console.error(e);
+          nuit?.detruire();
+          panne();
+        }
+      };
+      void demarrer();
+    </script>
+
+    <style define:vars={{ repli: `url(${repli.src})` }}>
+      :global(html),
+      body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      body {
+        --noir: #0a0d1a;
+        --pastille: #1d2440;
+        --focus: #ffffff;
+        margin: 0;
+        background: #04060f;
+        color: var(--c-snow);
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .nuit {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        opacity: 0;
+        transition: opacity 1.4s var(--ease-soft);
+      }
+
+      .nuit:focus-visible { outline-offset: -3px; }
+      body:not([data-etat='attente'], [data-etat='panne']) .nuit { opacity: 1; }
+      [data-etat='panne'] :is(.nuit, [data-son]) { display: none; }
+      body[data-etat='panne'] { background: #04060f var(--repli) 50% 60% / cover; }
+
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: var(--radius-pill);
+        background: var(--pastille);
+        color: var(--c-snow);
+        font-size: var(--step--1);
+        font-weight: 500;
+        transition: background var(--dur-1), color var(--dur-1);
+      }
+
+      .pastille:hover { background: var(--c-snow); color: var(--noir); }
+      .pastille svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .pastille--ronde { width: 2.75rem; padding: 0; justify-content: center; }
+      [data-son] .ondes,
+      [data-son][aria-pressed='true'] .muet { display: none; }
+      [data-son][aria-pressed='true'] .ondes { display: inline; }
+
+      .barre {
+        position: fixed;
+        inset: max(var(--space-s), env(safe-area-inset-top)) var(--gutter) auto;
+        z-index: 4;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .barre > * { pointer-events: auto; }
+
+      .seuil {
+        position: fixed;
+        inset: calc(max(var(--space-s), env(safe-area-inset-top)) + 2.75rem + var(--space-m)) var(--gutter) max(var(--space-l), env(safe-area-inset-bottom));
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: opacity 0.7s, transform 1.1s var(--ease-in-out), visibility 0s 1.1s;
+      }
+
+      .seuil__titre {
+        margin: 0 0 0 -0.035em;
+        font-size: min(19.4vw, 34svh);
+        font-weight: 600;
+        font-stretch: 78%;
+        letter-spacing: var(--tracking-display);
+        line-height: 0.8;
+      }
+
+      .seuil__bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s) var(--space-l); }
+      .seuil__texte { max-width: 15ch; margin: 0; font-size: max(1.5rem, var(--step-1)); font-weight: 600; line-height: 1.2; }
+      .seuil__panne { margin: 0; padding: 0.9rem 1.4rem; border-radius: var(--radius-pill); background: var(--noir); font-size: var(--step-0); font-weight: 500; }
+
+      .grand {
+        min-height: 4rem;
+        padding: 0 2.6rem;
+        border-radius: var(--radius-pill);
+        background: var(--c-snow);
+        color: var(--noir);
+        font-size: var(--step-1);
+        font-weight: 600;
+        transition: background var(--dur-2), transform var(--dur-1);
+      }
+
+      .grand:hover { background: #ffd9a0; }
+      .grand:active { transform: scale(0.98); }
+      .grand:disabled { background: var(--noir); color: var(--c-snow); cursor: progress; }
+
+      body:not([data-etat='attente'], [data-etat='seuil'], [data-etat='panne']) .seuil { opacity: 0; transform: translateY(-12vh); visibility: hidden; }
+
+      [data-c='fidele'] { --encre: #ffd29a; }
+      [data-c='curieux'] { --encre: #7fe3ae; }
+      [data-c='fonceur'] { --encre: #ff8067; }
+      [data-c='peureux'] { --encre: #9db8ff; }
+
+      .nom-bulle {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        margin: 0;
+        padding: 0.35rem 0.85rem;
+        border-radius: var(--radius-pill);
+        background: var(--noir);
+        color: var(--encre);
+        font-size: var(--step--1);
+        font-weight: 600;
+        opacity: 0;
+        transition: opacity var(--dur-1);
+        pointer-events: none;
+      }
+      .nom-bulle.la { opacity: 1; }
+
+      .bas {
+        position: fixed;
+        bottom: max(var(--space-m), env(safe-area-inset-bottom));
+        left: var(--gutter);
+        z-index: 3;
+        display: flex;
+        gap: var(--space-2xs);
+      }
+
+      .bas .pastille { min-height: 3.25rem; padding: 0 1.5rem; font-size: var(--step-0); display: none; }
+      [data-etat='lampe'] [data-eteindre],
+      [data-etat='eteinte'] :is([data-rallumer], [data-photo]) { display: inline-flex; }
+      .bas .pastille { animation: venir 0.5s 0.7s var(--ease-out) backwards; }
+      @keyframes venir { from { opacity: 0; transform: translateY(0.8rem); } }
+      .bas .pastille:disabled { opacity: 0.6; }
+
+      .atelier {
+        position: fixed;
+        bottom: max(var(--space-m), env(safe-area-inset-bottom));
+        left: var(--gutter);
+        z-index: 3;
+        display: grid;
+        gap: var(--space-s);
+        justify-items: start;
+        max-width: calc(100vw - 2 * var(--gutter));
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(1.2rem);
+        transition: opacity 0.3s, transform 0.5s var(--ease-out), visibility 0s 0.3s;
+        pointer-events: none;
+      }
+
+      [data-etat='atelier'] .atelier { opacity: 1; visibility: visible; transform: none; transition: opacity 0.6s 0.55s, transform 0.9s 0.55s var(--ease-out), visibility 0s; }
+      [data-etat='atelier'] .atelier button { pointer-events: auto; }
+
+      .atelier__nom {
+        margin: 0 0 0.08em -0.03em;
+        color: var(--encre);
+        font-size: min(11.5vw, 24svh);
+        font-weight: 600;
+        font-stretch: 78%;
+        letter-spacing: var(--tracking-display);
+        line-height: 0.82;
+        transition: color var(--dur-3);
+      }
+
+      .atelier__reglages { display: grid; gap: var(--space-2xs); justify-items: start; }
+      .atelier__suite { display: flex; align-items: center; gap: var(--space-2xs); }
+      .atelier__suite .pastille { min-height: 4rem; padding: 0 1.6rem; font-size: var(--step-0); }
+
+      .choix { display: grid; grid-template-columns: 5.6rem 1fr 1fr; align-items: center; min-width: 23rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--pastille); }
+      .choix span { padding-left: 1.1rem; font-size: var(--step--1); font-weight: 600; }
+      .choix button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: var(--radius-pill);
+        color: #c9cede;
+        font-size: var(--step-0);
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background var(--dur-2), color var(--dur-2);
+      }
+      .choix button:hover { color: #ffffff; }
+      .choix button[aria-pressed='true'] { background: var(--c-snow); color: var(--noir); }
+      .choix svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+      .aide {
+        position: fixed;
+        bottom: calc(max(var(--space-m), env(safe-area-inset-bottom)) + 0.55rem);
+        left: 50%;
+        z-index: 3;
+        width: max-content;
+        max-width: calc(100vw - 2rem);
+        margin: 0;
+        padding: 0.35rem 0.95rem;
+        border-radius: var(--radius-pill);
+        background: var(--noir);
+        color: var(--c-snow);
+        font-weight: 500;
+        opacity: 0;
+        transform: translate(-50%, 0.6rem);
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out);
+        pointer-events: none;
+      }
+      .aide.la { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (max-width: 699px) {
+        .seuil__bas { flex-direction: column; align-items: start; }
+        .aide { bottom: calc(max(var(--space-m), env(safe-area-inset-bottom)) + 4rem); }
+        .atelier { right: var(--gutter); justify-items: stretch; gap: 0.7rem; }
+        .atelier__nom { font-size: min(21vw, 13svh); }
+        .atelier__reglages { justify-items: stretch; }
+        .choix { grid-template-columns: 4.9rem 1fr 1fr; min-width: 0; }
+        .choix button { padding: 0 0.5rem; font-size: 0.95rem; }
+        .atelier__suite > * { flex: 1; justify-content: center; padding: 0 0.8rem; min-height: 3.5rem; white-space: nowrap; }
+        .bas { right: var(--gutter); }
+        .bas .pastille { flex: 1; justify-content: center; padding: 0 0.8rem; white-space: nowrap; }
+      }
+
+      @media (max-height: 520px) and (min-width: 700px) {
+        .atelier { gap: 0.5rem; }
+        .atelier__nom { font-size: 19svh; }
+        .atelier__suite :is(.grand, .pastille) { min-height: 3rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .nuit, .seuil, .atelier, .aide { transition-duration: 1ms !important; transition-delay: 0s !important; }
+      }
+    </style>
+  </body>
+</html>
