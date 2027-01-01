@@ -43,13 +43,13 @@ GitHub Actions*.
 src/
   assets/
     projects/{renault,mobotix,inrae}/   planches originales (numérotées)
-    lab/{typographie,3d,illustration}/  productions du Lab
+    lab/                                vues du monde sous-marin, affiches typographiques
     crops/                              recadrages générés (scripts/crops.mjs)
     brand/                              portrait, logos
   data/
     site.ts        identité, contact, formation (source : CV)
     projects.ts    projets (Renault, INRAE, Mobotix, La Poste, Earth to Earth) + autres (IDF)
-    lab.ts         séries du Lab
+    merveilles.ts  les treize merveilles du monde sous-marin (Lab)
   styles/
     tokens.css     design tokens : couleurs, thèmes projet, typo, espacements, motion
     base.css       reset, primitives (grille, liens, boutons, tags), révélations, transitions

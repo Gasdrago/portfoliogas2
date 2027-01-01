@@ -1,0 +1,162 @@
+---
+/** Les merveilles englouties, un écran entier : on y plonge depuis le Lab et depuis l'accueil. */
+import { Image, getImage } from 'astro:assets';
+import { href } from '@/lib/url';
+import colisee from '@/assets/lab/colisee-large.jpg';
+import coliseeHaut from '@/assets/lab/colisee-haut.jpg';
+import mausolee from '@/assets/lab/mausolee-large.jpg';
+import mausoleeHaut from '@/assets/lab/mausolee-haut.jpg';
+
+interface Props {
+  vue: 'colisee' | 'mausolee';
+  /** La page s'ouvre dessus : titre de niveau 1, image prioritaire. */
+  ouverture?: boolean;
+}
+
+const { vue, ouverture = false } = Astro.props;
+const V = {
+  colisee: { large: colisee, haut: coliseeHaut, fond: '#04304f', alt: 'Sous l’eau, le Colisée ; de grandes lettres corail flottent entre ses arcades et écrivent son nom, des requins-marteaux passent au-dessus.' },
+  mausolee: { large: mausolee, haut: mausoleeHaut, fond: '#0f1d55', alt: 'Sous l’eau, le mausolée d’Halicarnasse, son nom en lettres rouges sur la pierre ; une baleine et un banc de poissons passent.' },
+}[vue];
+const haut = await getImage({ src: V.haut, widths: [480, 800, 1100], format: 'webp', quality: 82 });
+const Titre = ouverture ? 'h1' : 'h2';
+---
+
+<section id="plongee" class:list={['plongee', vue]} data-surface="dark" data-entete-nu aria-labelledby="plongee-titre" style={`--fond: ${V.fond}`}>
+  <picture class="plongee__vue">
+    <source media="(max-width: 899px) and (orientation: portrait)" type="image/webp" srcset={haut.srcSet.attribute} sizes="100vw" width="1100" height="1480" />
+    <Image
+      src={V.large}
+      alt={V.alt}
+      widths={[1280, 1920, 2560]}
+      sizes="100vw"
+      format="webp"
+      quality={82}
+      loading={ouverture ? 'eager' : 'lazy'}
+      fetchpriority={ouverture ? 'high' : 'auto'}
+    />
+  </picture>
+  <div class="plongee__texte">
+    <Titre id="plongee-titre" class="plongee__titre">Les merveilles englouties</Titre>
+    <p class="plongee__phrase">Mes treize affiches typographiques se visitent à la nage.</p>
+    <a class="plongee__bouton" href={href('lab/merveilles/')}>Plonger</a>
+  </div>
+</section>
+
+<style>
+  .plongee {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    background: var(--fond);
+    color: var(--c-snow);
+  }
+
+  .plongee__vue :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 20%;
+  }
+
+  .plongee__texte {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(5.5rem, 13svh, 8.5rem) var(--gutter) clamp(1.5rem, 5svh, 3.25rem);
+  }
+
+  .plongee__titre {
+    max-width: 8em;
+    margin: 0 0 0 -0.03em;
+    font-size: min(7.6vw, 15.5svh);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* Au-dessus du Colisée, l'eau est libre d'un bord à l'autre. */
+  @media (orientation: landscape), (min-width: 900px) {
+    .colisee .plongee__titre {
+      max-width: none;
+      white-space: nowrap;
+    }
+  }
+
+  .plongee__phrase {
+    max-width: min(17em, 36vw);
+    margin-top: 0.9em;
+    font-size: clamp(1.15rem, 0.95rem + 0.85vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .plongee__bouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.75rem;
+    margin-top: clamp(1.1rem, 3svh, 2rem);
+    padding: 0 2.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-snow);
+    color: #04304f;
+    font-size: var(--step-1);
+    font-weight: 600;
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+
+  /* Tout l'écran plonge. */
+  .plongee__bouton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .plongee__bouton:focus-visible {
+    outline: 3px solid var(--c-snow);
+    outline-offset: 4px;
+  }
+
+  .plongee:hover .plongee__bouton {
+    background: #ffd9a0;
+  }
+
+  @media (max-width: 899px) and (orientation: portrait) {
+    .plongee {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plongee__vue {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .plongee__vue :global(img) {
+      object-position: 50% 58%;
+    }
+
+    .plongee__texte {
+      position: static;
+      padding-block: 1.4rem clamp(1.5rem, 4svh, 2.5rem);
+    }
+
+    .plongee__titre {
+      font-size: min(14.6vw, 9svh);
+    }
+
+    .plongee__phrase {
+      max-width: 17em;
+      margin-top: 0.7em;
+    }
+  }
+</style>

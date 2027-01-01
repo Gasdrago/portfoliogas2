@@ -1,10 +1,9 @@
 ---
 import Base from '@/layouts/Base.astro';
-import SectionHead from '@/components/SectionHead.astro';
 import Galerie from '@/components/Galerie.astro';
 import Demarche from '@/components/Demarche.astro';
 import DeuxRegards from '@/components/DeuxRegards.astro';
-import LabStrip from '@/components/LabStrip.astro';
+import Plongee from '@/components/Plongee.astro';
 import { projects } from '@/data/projects';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
@@ -101,21 +100,7 @@ const personLd = {
   <Demarche />
 
   <!-- ==================================================================== LAB -->
-  <section class="section lab-teaser" aria-labelledby="lab-title">
-    <div class="container">
-      <SectionHead label="Lab" id="lab-title">
-        <Fragment slot="title">
-          <span class="line"><span>Typographie, 3D,</span></span>
-          <span class="line"><span><em class="t-serif">image.</em></span></span>
-        </Fragment>
-        <p slot="aside">
-          Les exercices où la main précède la méthode : lettrage, modélisation, lumière et composition.
-          <br /><a class="link" href={href('lab/')}>Ouvrir le Lab <span class="arrow" aria-hidden="true">→</span></a>
-        </p>
-      </SectionHead>
-    </div>
-    <LabStrip />
-  </section>
+  <Plongee vue="mausolee" />
 
 </Base>
 
@@ -364,10 +349,5 @@ const personLd = {
     from {
       opacity: 0;
     }
-  }
-
-  /* ---- Lab -------------------------------------------------------------- */
-  .lab-teaser {
-    overflow: hidden;
   }
 </style>
