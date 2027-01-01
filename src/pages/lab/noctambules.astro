@@ -35,7 +35,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
   </head>
   <body data-etat="attente" style={`--repli: url(${repli.src})`}>
     <canvas class="nuit" tabindex="0" aria-label="Des robots dans le noir, autour d’une lampe. Les flèches déplacent la lampe."></canvas>
-    <ul class="visually-hidden" data-liste aria-label="Les robots"></ul>
+    <ul class="sr-only" data-liste aria-label="Les robots"></ul>
 
     <div class="barre">
       <a class="pastille" href={href('lab/')}>

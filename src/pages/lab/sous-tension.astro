@@ -1,0 +1,330 @@
+---
+import '@fontsource-variable/instrument-sans/standard.css';
+import '@fontsource-variable/archivo/standard.css';
+import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
+import fontTitre from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { site } from '@/data/site';
+import { href } from '@/lib/url';
+
+const titre = 'Sous tension';
+const description = 'Des lettres de verre qu’on pince et qu’on tire : les couleurs montrent où elles forcent. Un vrai calcul de structure, en direct. Une expérience de Gaspard Bayle.';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${titre} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#f3f4f2" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontTitre} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-etat="attente" data-filtre="clair">
+    <h1 class="titre">Sous tension</h1>
+    <canvas class="verre" aria-hidden="true"></canvas>
+    <div class="touches" data-touches role="group" aria-label="Les lettres. Les flèches les tirent."></div>
+
+    <div class="barre">
+      <a class="pastille" href={href('lab/')}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        Lab
+      </a>
+      <div class="barre__droite">
+        <button class="pastille pastille--ronde" type="button" data-photo aria-label="Garder l’image" title="Garder l’image">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9m-3.8-3.6L10 12.7l3.8-3.8M4 16.5h12" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-son aria-pressed="false" aria-label="Son" title="Son">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h2.8L10 15.2V4.8L6.3 8z" /><path class="ondes" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" /><path class="muet" d="m13 8 4 4m0-4-4 4" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bas">
+      <form class="mot" data-forme>
+        <label class="sr-only" for="mot">Votre mot</label>
+        <input id="mot" name="mot" type="text" maxlength="14" placeholder="Votre mot" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
+        <button type="submit" aria-label="Couler en verre"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11.5M10.5 4.8l5.2 5.2-5.2 5.2" /></svg></button>
+      </form>
+      <div class="outils">
+        <output class="masse" data-masse aria-live="polite"></output>
+        <button class="pastille pastille--ronde filtre" type="button" data-filtrer aria-label="Tourner le filtre" title="Tourner le filtre">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" /><path d="M10 2.8v14.4M6.4 3.8v12.4M13.6 3.8v12.4" /></svg>
+        </button>
+        <button class="pastille pastille--forte" type="button" data-alleger disabled>Alléger</button>
+      </div>
+    </div>
+
+    <p class="aide" aria-hidden="true" data-aide></p>
+    <p class="panne" hidden>Ce navigateur ne peut pas afficher la 3D.</p>
+
+    <script>
+      import type { Tension as TTension } from '@/scripts/tension/tension';
+
+      const un = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const corps = document.body, canvas = un<HTMLCanvasElement>('.verre'), touches = un<HTMLElement>('[data-touches]');
+      const bson = un<HTMLButtonElement>('[data-son]'), ballege = un<HTMLButtonElement>('[data-alleger]'), masse = un<HTMLElement>('[data-masse]');
+      const aide = un<HTMLElement>('[data-aide]'), champ = un<HTMLInputElement>('#mot');
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, doigt = matchMedia('(pointer: coarse)').matches;
+      const etat = (e: string) => { corps.dataset.etat = e; };
+      const panne = () => { etat('panne'); un<HTMLElement>('.panne').hidden = false; };
+
+      const demarrer = async () => {
+        let t: TTension | undefined;
+        try {
+          const { Tension } = await import('@/scripts/tension/tension');
+          t = new Tension(canvas, calme, Math.min(innerWidth, innerHeight) < 600);
+          const n = t;
+          (window as unknown as { tension: TTension }).tension = n;
+          canvas.addEventListener('webglcontextlost', () => { n.detruire(); panne(); }, { once: true });
+
+          const placer = () => {
+            const r = getComputedStyle(corps), px = (v: string) => parseFloat(r.getPropertyValue(v)) || 0;
+            n.marges = { haut: un('.barre').getBoundingClientRect().bottom + 20, bas: innerHeight - un('.bas').getBoundingClientRect().top + 28, cote: Math.max(20, px('padding-left')) };
+          };
+          placer();
+
+          // Une touche par lettre : le clavier les tire aussi.
+          const lister = () => {
+            touches.replaceChildren(...n.lettres.map((L, i) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = L.signe;
+              const q = n.cadreDe(L);
+              b.style.cssText = `left:${q.x}px;top:${q.y}px;width:${q.l}px;height:${q.h}px`;
+              let p: ReturnType<typeof n.prendre> | null = null, x = 0, y = 0;
+              const lacher = () => { if (p) n.relacher(p); p = null; x = y = 0; };
+              b.addEventListener('keydown', (e) => {
+                const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
+                if (!d || !L.facteur) return;
+                e.preventDefault();
+                n.arreterDemo();
+                if (!p) { const s = n.sommet(L); p = n.prendre(L, s.x, s.y, 1000 + i); n.son.appui(i, n.lettres.length); }
+                x += d[0] * 4; y += d[1] * 4;
+                n.tirer(L, p, x, y);
+              });
+              b.addEventListener('keyup', lacher);
+              b.addEventListener('blur', lacher);
+              return b;
+            }));
+          };
+
+          // L'aide arrive si rien ne se passe, et s'en va dès que le geste est fait.
+          let minuteur = 0, tire = false;
+          const dire = (m = '') => { if (m) aide.textContent = m; aide.classList.toggle('la', !!m); };
+          minuteur = window.setTimeout(() => { if (!tire) dire(doigt ? 'Touchez une lettre et tirez' : 'Prenez une lettre et tirez'); }, 3400);
+          n.quandGeste = () => { tire = true; clearTimeout(minuteur); dire(); };
+
+          const libelle = () => { ballege.textContent = n.allegee ? 'Remplir' : 'Alléger'; ballege.toggleAttribute('aria-busy', n.enTravail > 0); };
+          n.quandMasse = (m, fini) => {
+            masse.textContent = m < 0.995 ? `−${Math.round((1 - m) * 100)} % de matière` : '';
+            if (fini) libelle();
+          };
+          ballege.addEventListener('click', () => { if (n.allegee) n.remplir(); else n.alleger(); libelle(); });
+
+          const ecrire = async (mot: string) => {
+            ballege.disabled = true; masse.textContent = '';
+            const fait = n.ecrire(mot);
+            libelle();
+            touches.replaceChildren();
+            await fait;
+            lister();
+            ballege.disabled = false;
+          };
+          un<HTMLFormElement>('[data-forme]').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const mot = champ.value.toLocaleUpperCase('fr').replace(/[^\p{L}\p{N}&!?.,'’ -]/gu, '').trim();
+            champ.blur();
+            if (mot) void ecrire(mot);
+          });
+
+          un('[data-filtrer]').addEventListener('click', () => {
+            n.filtreBut = n.filtreBut ? 0 : 1;
+            corps.dataset.filtre = n.filtreBut ? 'clair' : 'noir';
+            document.querySelector('meta[name=theme-color]')!.setAttribute('content', n.filtreBut ? '#f3f4f2' : '#101115');
+          });
+          bson.addEventListener('click', () => { const oui = bson.getAttribute('aria-pressed') !== 'true'; if (oui) n.son.allumer(); else n.son.couper(); bson.setAttribute('aria-pressed', String(oui)); });
+          un<HTMLButtonElement>('[data-photo]').addEventListener('click', async () => {
+            const b = await n.photo();
+            if (!b) return;
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: `${n.mot.toLowerCase().replace(/\s+/g, '-')}.png` });
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          });
+          // Le clavier du téléphone ne doit pas recomposer le mot ; une rotation, si.
+          let large = innerWidth, attente = 0;
+          addEventListener('resize', () => {
+            if (innerWidth === large) return;
+            large = innerWidth;
+            clearTimeout(attente);
+            attente = window.setTimeout(() => { placer(); void ecrire(n.mot); }, 250);
+          });
+
+          await n.verre.pret();
+          if (corps.dataset.etat === 'panne') return;
+          etat('pret');
+          n.jouer();
+          await ecrire('SOUS TENSION');
+          corps.dataset.complet = '';
+        } catch (e) {
+          console.error(e);
+          t?.detruire();
+          panne();
+        }
+      };
+      void demarrer();
+    </script>
+
+    <style>
+      :global(html), body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+      body {
+        --encre: #14161a;
+        --fond: #f3f4f2;
+        --plein: #14161a;
+        --sur-plein: #ffffff;
+        --doux: #dfe2e0;
+        --focus: var(--encre);
+        margin: 0;
+        padding: 0 var(--gutter);
+        background: var(--fond);
+        color: var(--encre);
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: background-color 0.7s;
+      }
+
+      body[data-filtre='noir'] { --encre: #f4f5f7; --fond: #101115; --plein: #f4f5f7; --sur-plein: #101115; --doux: #2a2d35; }
+
+      /* Le titre est écrit en verre ; celui-ci sert aux lecteurs d'écran, et de repli sans 3D. */
+      .titre { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+      .verre { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 0.6s; }
+      [data-etat='pret'] .verre { opacity: 1; }
+
+      .touches { position: fixed; inset: 0; pointer-events: none; }
+      .touches :global(button) { position: absolute; border-radius: 1rem; color: transparent; font-size: 1px; pointer-events: none; }
+      .touches :global(button:focus-visible) { outline: 3px solid var(--encre); outline-offset: 2px; }
+
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: var(--radius-pill);
+        background: var(--doux);
+        color: var(--encre);
+        font-size: var(--step--1);
+        font-weight: 500;
+        transition: background-color var(--dur-2), color var(--dur-2);
+      }
+      @media (hover: hover) { .pastille:hover { background: var(--plein); color: var(--sur-plein); } }
+      .pastille svg, .mot svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .pastille--ronde { width: 2.75rem; padding: 0; }
+      [data-son] .ondes, [data-son][aria-pressed='true'] .muet { display: none; }
+      [data-son][aria-pressed='true'] .ondes { display: inline; }
+
+      .barre { position: fixed; inset: max(var(--space-s), env(safe-area-inset-top)) var(--gutter) auto; z-index: 3; display: flex; justify-content: space-between; pointer-events: none; }
+      .barre > * { pointer-events: auto; }
+      .barre__droite { display: flex; gap: var(--space-2xs); }
+
+      .bas {
+        position: fixed;
+        inset: auto var(--gutter) max(var(--space-m), env(safe-area-inset-bottom));
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-s) var(--space-l);
+        pointer-events: none;
+      }
+      .bas > * { pointer-events: auto; }
+
+      .mot { position: relative; display: flex; width: min(24rem, 42vw); }
+      .mot input {
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0 3.6rem 0 0;
+        border: 0;
+        border-bottom: 2px solid var(--encre);
+        border-radius: 0;
+        background: none;
+        color: var(--encre);
+        font: 700 1.6rem / 1 'Archivo Variable', var(--font-sans);
+        font-stretch: 88%;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      .mot input::placeholder { color: var(--encre); opacity: 0.62; text-transform: none; }
+      .mot input:focus { outline: none; }
+      .mot:has(input:focus-visible) { outline: 3px solid var(--encre); outline-offset: 6px; border-radius: 2px; }
+      .mot button { position: absolute; right: 0; bottom: 0.4rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--encre); transition: background-color var(--dur-2), color var(--dur-2); }
+      .mot button:hover { background: var(--plein); color: var(--sur-plein); }
+
+      .outils { display: flex; align-items: center; gap: var(--space-2xs); }
+      .masse { margin-right: var(--space-s); font-size: var(--step-1); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .outils .pastille { min-height: 3.5rem; }
+      .outils .pastille--ronde { width: 3.5rem; }
+      .outils .pastille--ronde svg { width: 1.6rem; transition: rotate 0.9s var(--ease-in-out); }
+      [data-filtre='noir'] .filtre svg { rotate: 90deg; }
+      .pastille--forte { min-width: 9.5rem; background: var(--plein); color: var(--sur-plein); font-size: var(--step-1); font-weight: 600; }
+      @media (hover: hover) {
+        .pastille--forte:hover { background: #0b5bd3; color: #fff; }
+        [data-filtre='noir'] .pastille--forte:hover { background: #ffc93c; color: #101115; }
+      }
+      .pastille--forte:disabled { opacity: 0.45; }
+
+      .aide {
+        position: fixed;
+        top: calc(max(var(--space-s), env(safe-area-inset-top)) + 0.15rem);
+        left: 50%;
+        z-index: 2;
+        width: max-content;
+        margin: 0;
+        padding: 0.55rem 1.1rem;
+        border-radius: var(--radius-pill);
+        background: var(--plein);
+        color: var(--sur-plein);
+        font-weight: 500;
+        opacity: 0;
+        transform: translate(-50%, -0.6rem);
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out);
+        pointer-events: none;
+      }
+      .aide.la { opacity: 1; transform: translate(-50%, 0); }
+
+      .panne { position: fixed; bottom: max(var(--space-m), env(safe-area-inset-bottom)); left: var(--gutter); margin: 0; font-weight: 500; }
+      [data-etat='panne'] :is(.verre, .bas, .barre__droite, .touches) { display: none; }
+      [data-etat='panne'] .titre { position: fixed; inset: 50% var(--gutter) auto; width: auto; height: auto; overflow: visible; clip-path: none; translate: 0 -50%; font: 800 min(24vw, 40svh) / 0.85 'Archivo Variable', var(--font-sans); letter-spacing: -0.03em; text-transform: uppercase; white-space: normal; }
+
+      @media (max-width: 699px) {
+        .bas { flex-direction: column-reverse; align-items: stretch; }
+        .mot { width: 100%; }
+        .outils { justify-content: flex-end; }
+        .masse { margin-right: auto; font-size: var(--step-0); }
+        .outils .pastille { min-height: 3.25rem; }
+        .outils .pastille--ronde { width: 3.25rem; }
+        .aide { top: auto; bottom: 11.5rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) { body, .verre, .aide, .outils .pastille--ronde svg { transition-duration: 1ms; } }
+    </style>
+  </body>
+</html>
