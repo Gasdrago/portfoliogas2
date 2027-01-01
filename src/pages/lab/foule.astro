@@ -1,0 +1,302 @@
+---
+import '@fontsource-variable/instrument-sans/standard.css';
+import '@fontsource-variable/big-shoulders-stencil/wght.css';
+import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
+import fontTitre from '@fontsource-variable/big-shoulders-stencil/files/big-shoulders-stencil-latin-wght-normal.woff2?url';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { site } from '@/data/site';
+import { href } from '@/lib/url';
+
+const titre = 'La foule';
+const description = 'Un plan vu du ciel, des murs à tracer, des portes à pousser, et des centaines de personnes simulées qui cherchent leur chemin. Une expérience de Gaspard Bayle.';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${titre} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#fff8ee" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontTitre} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-etat="attente">
+    <canvas class="plan" aria-hidden="true"></canvas>
+    <div class="touches" data-touches role="group" aria-label="Le plan. Les flèches déplacent, plus et moins élargissent une porte, Suppr abat un mur."></div>
+
+    <div class="barre">
+      <a class="pastille" href={href('lab/')}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        Lab
+      </a>
+      <div class="barre__droite">
+        <button class="pastille pastille--ronde" type="button" data-pause aria-pressed="false" aria-label="Pause" title="Pause">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="deux" d="M7.2 4.5v11M12.8 4.5v11" /><path class="un" d="M7 4.6v10.8l8.4-5.4z" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-photo aria-label="Garder l’image" title="Garder l’image">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9m-3.8-3.6L10 12.7l3.8-3.8M4 16.5h12" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-son aria-pressed="false" aria-label="Son" title="Son">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h2.8L10 15.2V4.8L6.3 8z" /><path class="ondes" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" /><path class="muet" d="m13 8 4 4m0-4-4 4" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bas">
+      <h1>La foule</h1>
+      <label class="monde">
+        <span class="sr-only">Affluence</span>
+        <svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="6" cy="4.4" r="2.9" /><path d="M1.6 18.4V13a4.4 4.4 0 0 1 8.8 0v5.4z" /></svg>
+        <input type="range" min="0" max="100" value="50" data-affluence />
+        <svg class="trois" viewBox="0 0 30 20" aria-hidden="true"><circle cx="5" cy="5.4" r="2.6" /><path d="M1 18.4V14a4 4 0 0 1 8 0v4.4z" /><circle cx="25" cy="5.4" r="2.6" /><path d="M21 18.4V14a4 4 0 0 1 8 0v4.4z" /><circle cx="15" cy="4.4" r="2.9" /><path d="M10.6 18.4V13a4.4 4.4 0 0 1 8.8 0v5.4z" /></svg>
+      </label>
+      <div class="outils">
+        <button class="pastille" type="button" data-suivre>Suivre quelqu’un</button>
+        <button class="pastille pastille--forte" type="button" data-neuf aria-label="Recommencer" title="Recommencer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10a5.9 5.9 0 1 0 1.9-4.3M6.3 2.6v3.5h3.5" /></svg><span>Recommencer</span></button>
+      </div>
+    </div>
+
+    <p class="aide" aria-hidden="true" data-aide></p>
+    <output class="sr-only" data-debit aria-live="off"></output>
+    <p class="panne" hidden>Ce navigateur ne peut pas afficher l’animation.</p>
+
+    <script>
+      import type { Foule as TFoule } from '@/scripts/foule/foule';
+
+      const un = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const corps = document.body, canvas = un<HTMLCanvasElement>('.plan'), touches = un<HTMLElement>('[data-touches]'), aide = un<HTMLElement>('[data-aide]');
+      const bson = un<HTMLButtonElement>('[data-son]'), bpause = un<HTMLButtonElement>('[data-pause]'), glisse = un<HTMLInputElement>('[data-affluence]');
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const etat = (e: string) => { corps.dataset.etat = e; };
+      const panne = () => { etat('panne'); un<HTMLElement>('.panne').hidden = false; };
+
+      const demarrer = async () => {
+        let f: TFoule | undefined;
+        try {
+          const police = '"Big Shoulders Stencil Variable"';
+          const [{ Foule }] = await Promise.all([import('@/scripts/foule/foule'), document.fonts.load(`800 100px ${police}`, '0123456789 personnes par minute').catch(() => [])]);
+          f = new Foule(canvas, calme, `${police}, "Arial Narrow", sans-serif`);
+          const n = f;
+          (window as unknown as { foule: TFoule }).foule = n;
+          canvas.addEventListener('webglcontextlost', () => { n.detruire(); panne(); }, { once: true });
+
+          const placer = () => {
+            n.marges = { haut: un('.barre').getBoundingClientRect().bottom + (innerWidth < 700 ? 12 : 18), bas: innerHeight - un('.bas').getBoundingClientRect().top + (innerWidth < 700 ? 12 : 18), cote: parseFloat(getComputedStyle(corps).paddingLeft) };
+            n.cadrer();
+          };
+
+          // Portes et murs se déplacent aussi au clavier.
+          const lister = () => {
+            const garde = document.activeElement?.parentElement === touches ? [...touches.children].indexOf(document.activeElement) : -1;
+            const bouton = (nom: string, x1: number, y1: number, x2: number, y2: number, quoi: (e: KeyboardEvent) => boolean) => {
+              const b = document.createElement('button'), a = n.versEcran(Math.min(x1, x2), Math.min(y1, y2)), c = n.versEcran(Math.max(x1, x2), Math.max(y1, y2));
+              b.type = 'button'; b.textContent = nom;
+              b.style.cssText = `left:${a[0] - 12}px;top:${a[1] - 12}px;width:${c[0] - a[0] + 24}px;height:${c[1] - a[1] + 24}px`;
+              b.addEventListener('keydown', (e) => { if (quoi(e)) { e.preventDefault(); lister(); } });
+              return b;
+            };
+            const noms = { entree: 'Entrée', porte: 'Porte', sortie: 'Sortie' };
+            touches.replaceChildren(
+              ...n.battants().map((b) => {
+                const p = n.plan, a = p.xy(b.u, b.p.c - b.p.l / 2), c = p.xy(b.u, b.p.c + b.p.l / 2);
+                return bouton(noms[b.genre], a[0], a[1], c[0], c[1], (e) => {
+                  const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+                  if (d) n.glisser(b, b.p.c + d * 0.4);
+                  else if (e.key === '+' || e.key === '=') n.elargir(b, 1, b.p.c + b.p.l / 2 + 0.3);
+                  else if (e.key === '-') n.elargir(b, 1, b.p.c + b.p.l / 2 - 0.3);
+                  else return false;
+                  n.quandGeste('porte');
+                  return true;
+                });
+              }),
+              ...n.plan.murs.map((m) => bouton('Mur', m.x1, m.y1, m.x2, m.y2, (e) => {
+                const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
+                if (d) n.tirer({ p: { t: 'mur', m, cote: 0 }, x: 0, y: 0, x0: 0, y0: 0 }, d[0] * 0.5, d[1] * 0.5);
+                else if (e.key === 'Delete' || e.key === 'Backspace') n.abattre(m);
+                else return false;
+                return true;
+              })),
+            );
+            if (garde >= 0) (touches.children[Math.min(garde, touches.children.length - 1)] as HTMLElement | undefined)?.focus();
+          };
+          n.quandPlan = lister;
+
+          // Deux phrases, une à la fois, qui partent dès que le geste est fait.
+          let minuteur = 0;
+          const faits = new Set<string>();
+          const dire = (m = '') => { if (m) aide.textContent = m; aide.classList.toggle('la', !!m); };
+          minuteur = window.setTimeout(() => dire('Tracez un mur, poussez une porte'), 2200);
+          n.quandGeste = (q) => {
+            if (q === 'personne') { faits.add(q); clearTimeout(minuteur); dire(); return; }
+            if (faits.has('plan')) return;
+            faits.add('plan'); clearTimeout(minuteur); dire();
+            minuteur = window.setTimeout(() => { if (!faits.has('personne')) { dire('Touchez quelqu’un pour voir son chemin'); minuteur = window.setTimeout(dire, 9000); } }, 4500);
+          };
+
+          un('[data-suivre]').addEventListener('click', () => {
+            // Quelqu'un qui vient d'entrer, pour voir tout le trajet.
+            const g = n.gens, p = n.plan, ok: number[] = [];
+            for (let i = 0; i < g.n; i++) { const u = (p.debout ? g.y[i] : g.x[i]) / p.U; if (u > 0.01 && u < 0.28) ok.push(i); }
+            n.suivre(ok.length ? ok[Math.floor(Math.random() * ok.length)] : Math.floor(Math.random() * g.n));
+            n.quandGeste('personne');
+          });
+          un('[data-neuf]').addEventListener('click', () => n.recommencer());
+          glisse.addEventListener('input', () => { n.regler(+glisse.value / 100); glisse.style.setProperty('--part', `${glisse.value}%`); });
+          const pause = (oui: boolean) => { n.enPause = oui; bpause.setAttribute('aria-pressed', String(oui)); const l = oui ? 'Reprendre' : 'Pause'; bpause.ariaLabel = bpause.title = l; };
+          bpause.addEventListener('click', () => pause(!n.enPause));
+          bson.addEventListener('click', () => { const oui = bson.getAttribute('aria-pressed') !== 'true'; if (oui) n.son.allumer(); else n.son.couper(); bson.setAttribute('aria-pressed', String(oui)); });
+          un<HTMLButtonElement>('[data-photo]').addEventListener('click', async () => {
+            const b = await n.photo();
+            if (!b) return;
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'la-foule.png' });
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          });
+          let attente = 0;
+          addEventListener('resize', () => { clearTimeout(attente); attente = window.setTimeout(placer, 180); });
+
+          await n.vue.pret();
+          if (corps.dataset.etat === 'panne') return;
+          placer();
+          if (!n.gens.n) n.remplir();
+          lister();
+          if (calme) pause(true);
+          n.image(0);
+          etat('pret');
+          n.jouer();
+          setInterval(() => { un('[data-debit]').textContent = `${Math.round(n.nombre)} personnes par minute`; }, 2000);
+          corps.dataset.complet = '';
+        } catch (e) {
+          console.error(e);
+          f?.detruire();
+          panne();
+        }
+      };
+      void demarrer();
+    </script>
+
+    <style>
+      :global(html), body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+      body {
+        --encre: #4b1118;
+        --fond: #fff8ee;
+        --doux: #f8e0cf;
+        --jaune: #ffd654;
+        --focus: var(--encre);
+        margin: 0;
+        padding: 0 clamp(0.75rem, 2.4vw, 2.25rem);
+        background: var(--fond);
+        color: var(--encre);
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .plan { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 0.6s; }
+      [data-etat='pret'] .plan { opacity: 1; }
+
+      .touches { position: fixed; inset: 0; pointer-events: none; }
+      .touches :global(button) { position: absolute; border-radius: 0.75rem; color: transparent; font-size: 1px; pointer-events: none; }
+      .touches :global(button:focus-visible) { outline: 3px solid var(--encre); outline-offset: 0; box-shadow: 0 0 0 6px var(--fond); }
+
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: var(--radius-pill);
+        background: var(--doux);
+        color: var(--encre);
+        font-size: var(--step--1);
+        font-weight: 550;
+        white-space: nowrap;
+        transition: background-color var(--dur-2), color var(--dur-2);
+      }
+      .pastille--forte { background: var(--encre); color: var(--fond); }
+      @media (hover: hover) { .pastille:hover { background: var(--jaune); color: var(--encre); } }
+      .pastille svg { flex: none; width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .pastille--ronde { width: 2.75rem; padding: 0; }
+      [data-son] .ondes, [data-son][aria-pressed='true'] .muet, [data-pause] .un, [data-pause][aria-pressed='true'] .deux { display: none; }
+      [data-son][aria-pressed='true'] .ondes, [data-pause][aria-pressed='true'] .un { display: inline; }
+
+      .barre, .bas { position: fixed; right: clamp(0.75rem, 2.4vw, 2.25rem); left: clamp(0.75rem, 2.4vw, 2.25rem); z-index: 3; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+      .barre > *, .bas > :not(h1) { pointer-events: auto; }
+      .barre { top: max(var(--space-s), env(safe-area-inset-top)); }
+      .barre__droite, .outils { display: flex; gap: var(--space-2xs); }
+      .bas { bottom: max(var(--space-s), env(safe-area-inset-bottom)); gap: var(--space-s) var(--space-l); }
+
+      h1 { margin: 0; font: 800 clamp(3rem, 5vw, 4.5rem) / 0.8 'Big Shoulders Stencil Variable', 'Arial Narrow', sans-serif; letter-spacing: 0; white-space: nowrap; }
+
+      .monde { display: flex; flex: 0 1 22rem; align-items: center; gap: 0.7rem; margin-left: auto; }
+      .monde svg { flex: none; height: 1.25rem; fill: currentColor; }
+      .monde input {
+        --part: 50%;
+        flex: 1;
+        min-width: 0;
+        height: 2.75rem;
+        margin: 0;
+        background: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: grab;
+      }
+      .monde input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--encre) var(--part), var(--doux) var(--part)); }
+      .monde input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--encre) var(--part), var(--doux) var(--part)); }
+      .monde input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 1.5rem; margin-top: calc(2px - 0.75rem); border: 0; border-radius: 50%; background: var(--encre); transition: scale var(--dur-2); }
+      .monde input::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: var(--encre); }
+      .monde input:active::-webkit-slider-thumb { scale: 1.15; }
+
+      .aide {
+        position: fixed;
+        top: max(var(--space-s), env(safe-area-inset-top));
+        left: 50%;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: max-content;
+        min-height: 2.75rem;
+        margin: 0;
+        font-weight: 550;
+        opacity: 0;
+        transform: translate(-50%, -0.4rem);
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out);
+        pointer-events: none;
+      }
+      .aide.la { opacity: 1; transform: translate(-50%, 0); }
+
+      .panne { position: fixed; top: 50%; left: clamp(0.75rem, 2.4vw, 2.25rem); margin: 0; font-weight: 500; }
+      [data-etat='panne'] :is(.plan, .touches, .barre__droite, .monde, .outils) { display: none; }
+      [data-etat='panne'] h1 { font-size: min(30vw, 50svh); }
+
+      @media (max-width: 699px) {
+        .bas { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+        .outils { justify-content: flex-end; }
+        .monde { grid-column: 1 / -1; order: 3; margin: 0; }
+        h1 { font-size: 2.9rem; }
+        .pastille { padding-inline: 0.95rem; }
+        .pastille--ronde { padding: 0; }
+        [data-neuf] { width: 2.75rem; padding: 0; }
+        [data-neuf] span { display: none; }
+        .aide { top: calc(max(var(--space-s), env(safe-area-inset-top)) + 8.5rem); padding: 0 1rem; border-radius: var(--radius-pill); background: var(--fond); font-size: var(--step--1); }
+      }
+      @media (max-height: 479px) { h1 { font-size: 2.6rem; } }
+
+      @media (prefers-reduced-motion: reduce) { .plan, .aide { transition-duration: 1ms; } }
+    </style>
+  </body>
+</html>
