@@ -112,6 +112,8 @@ export class Nuit {
     if (!bas || !haut || !d) return;
     const marge = this.mode === 'eteinte' ? -0.5 : 0.25;
     this.troupe.bords = { cx: 0, cy: (bas.y + haut.y) / 2, x: Math.abs(d.x) + marge, y: (haut.y - bas.y) / 2 + marge };
+    // La lampe revient toujours dans l'image.
+    if (this.mode === 'lampe') this.contenir();
   }
 
   private auSol(nx: number, ny: number, z = 0): THREE.Vector3 | null {
