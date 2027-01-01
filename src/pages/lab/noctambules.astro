@@ -33,7 +33,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body data-etat="attente">
+  <body data-etat="attente" style={`--repli: url(${repli.src})`}>
     <canvas class="nuit" tabindex="0" aria-label="Des robots dans le noir, autour d’une lampe. Les flèches déplacent la lampe."></canvas>
     <ul class="visually-hidden" data-liste aria-label="Les robots"></ul>
 
@@ -198,6 +198,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
             setTimeout(() => URL.revokeObjectURL(a.href), 4000);
           });
 
+          // Les nuanceurs se préparent sans figer la page (sous Windows, c'est long).
+          await n.scene.rendu.compileAsync(n.scene.scene, n.scene.camera);
+          if (corps.dataset.etat === 'panne') return;
           n.image(0);
           ballumer.disabled = false;
           etat('seuil');
@@ -212,7 +215,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       void demarrer();
     </script>
 
-    <style define:vars={{ repli: `url(${repli.src})` }}>
+    <style>
       :global(html),
       body {
         height: 100%;
