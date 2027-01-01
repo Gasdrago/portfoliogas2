@@ -61,10 +61,14 @@ src/
   scripts/         interactions (révélations, en-tête, curseur, visionneuse…)
   scripts/abysse/       Les merveilles englouties : le monde sous-marin du Lab (Three.js)
   scripts/noctambules/  Noctambules : robots à deux capteurs, lampe, ombres calculées dans le nuanceur (Three.js)
+  scripts/tension/      Sous tension : lettres de verre, éléments finis et allègement dans un fil à part (WebGL 2)
+  scripts/foule/        La foule : plan, champ de temps jusqu'à la sortie, A*, foule simulée (WebGL 2)
+  scripts/doute/        Le doute : réseau de neurones et recherche du trait qui suffit (Canvas 2D)
 public/
   cv/              CV PDF
   media/           vidéo d'ambiance compressée
 scripts/manette/   modèle 3D de la manette en pièces détachées (source de public/media/idf/eclate/manette.glb)
+scripts/doute/     apprentissage du réseau du Doute, sur MNIST (source de src/scripts/doute/poids.ts)
 scripts/pli/       chute des lettres du centre de tri, simulée dans Blender (source de public/media/laposte/chute.bin)
 sources/           originaux non publiés (vidéos brutes, visuels écartés)
 ```

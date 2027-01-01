@@ -1,0 +1,67 @@
+---
+/** Le doute, un écran entier dans le Lab : le vrai réseau hésite en direct dès qu'on arrive dessus. */
+import '@fontsource-variable/playwrite-fr-moderne';
+import { href } from '@/lib/url';
+---
+
+<section id="le-doute" class="ed" data-doute data-surface="light" data-entete-nu aria-labelledby="ed-titre">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ed__texte">
+    <h2 id="ed-titre">Le doute</h2>
+    <p>Un trait de plus,<br />et la machine change d’avis.</p>
+    <a class="ed__bouton" href={href('lab/doute/')}>Dessiner</a>
+  </div>
+</section>
+
+<script>
+  import type { Doute } from '@/scripts/doute/doute';
+
+  const s = document.querySelector<HTMLElement>('[data-doute]');
+  if (s) {
+    const c = s.querySelector('canvas')!, texte = s.querySelector<HTMLElement>('.ed__texte')!;
+    let d: Doute | undefined, charge = false;
+    const placer = () => {
+      if (!d) return;
+      const L = s.clientWidth, H = s.clientHeight, r = s.getBoundingClientRect(), t = texte.getBoundingClientRect(), g = parseFloat(getComputedStyle(texte).paddingLeft), haut = Math.min(100, Math.max(76, H * 0.1));
+      if (L < 900 && H > L) {
+        const bas = t.top - r.top - 18, h = Math.round((bas - haut) * 0.3), k = Math.min(L - 2 * g, bas - haut - h - 18);
+        d.cadrer({ bande: { x: 0, y: haut, l: L, h }, feuille: { x: (L - k) / 2, y: haut + h + 18 + (bas - haut - h - 18 - k) / 2, c: k } });
+      } else {
+        const x = Math.round(L * 0.56), bas = t.top - r.top - 20, k = Math.min(bas - haut, x - 2 * g);
+        d.cadrer({ bande: { x, y: haut, l: L - x, h: H - haut }, feuille: { x: (x - k) / 2, y: haut + (bas - haut - k) / 2, c: k } });
+      }
+      d.image(0);
+    };
+    new IntersectionObserver(async ([e]) => {
+      if (e.isIntersecting && !charge) {
+        charge = true;
+        const { Doute } = await import('@/scripts/doute/doute');
+        d = new Doute(c, matchMedia('(prefers-reduced-motion: reduce)').matches);
+        placer();
+        new ResizeObserver(placer).observe(s);
+        void d.jouerScene();
+      }
+      if (e.isIntersecting) d?.jouer(); else d?.arreter();
+    }, { rootMargin: '10% 0px' }).observe(s);
+  }
+</script>
+
+<style>
+  .ed { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; background: #f4ecdc; color: #161418; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .ed__texte { position: absolute; inset: auto 44% 0 0; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 var(--space-m); padding: 0 var(--gutter) clamp(1.25rem, 4svh, 2.5rem); }
+  h2 { grid-column: 1 / -1; margin: 0; font: 400 clamp(2.1rem, 3.6vw, 3.9rem) / 1.3 'Playwrite FR Moderne Variable', cursive; letter-spacing: 0; white-space: nowrap; }
+  p { margin: 0; font-size: clamp(1.1rem, 0.9rem + 0.7vw, 1.6rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+
+  .ed__bouton { display: inline-flex; align-items: center; min-height: 3.75rem; padding: 0 2.4rem; border-radius: var(--radius-pill); background: #161418; color: #f4ecdc; font-size: var(--step-1); font-weight: 600; transition: background-color var(--dur-2) var(--ease-out); }
+  .ed__bouton::after { content: ''; position: absolute; inset: -100svh -100vw 0 0; }
+  .ed__bouton:focus-visible { outline: 3px solid #0054d8; outline-offset: 4px; }
+  .ed:hover .ed__bouton { background: #0054d8; color: #fff; }
+
+  @media (max-width: 899px) and (orientation: portrait) {
+    .ed__texte { right: 0; align-items: center; gap: 0 var(--space-s); }
+    h2 { font-size: 2.1rem; }
+    .ed__bouton { min-height: 3.5rem; padding: 0 1.7rem; }
+  }
+</style>

@@ -5,11 +5,14 @@ import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans
 import fontTitre from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
+import { getImage } from 'astro:assets';
+import vue from '@/assets/lab/tension-large.jpg';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
 
 const titre = 'Sous tension';
 const description = 'Des lettres de verre qu’on pince et qu’on tire : les couleurs montrent où elles forcent. Un vrai calcul de structure, en direct. Une expérience de Gaspard Bayle.';
+const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'contain', background: '#f3f4f2', format: 'jpg', quality: 82 });
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
@@ -29,6 +32,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body data-etat="attente" data-filtre="clair">

@@ -1,0 +1,230 @@
+---
+import '@fontsource-variable/instrument-sans/standard.css';
+import '@fontsource-variable/playwrite-fr-moderne';
+import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { getImage } from 'astro:assets';
+import vue from '@/assets/lab/doute.jpg';
+import { site } from '@/data/site';
+import { href } from '@/lib/url';
+
+const titre = 'Le doute';
+const description = 'On dessine un chiffre, un petit réseau de neurones hésite, et l’on voit quel trait le fait changer d’avis. Une expérience de Gaspard Bayle.';
+const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${titre} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#f4ecdc" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-etat="attente">
+    <canvas class="toile" aria-hidden="true"></canvas>
+
+    <div class="barre">
+      <a class="pastille" href={href('lab/')}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        Lab
+      </a>
+      <div class="barre__droite">
+        <button class="pastille pastille--ronde" type="button" data-photo aria-label="Garder l’image" title="Garder l’image">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9m-3.8-3.6L10 12.7l3.8-3.8M4 16.5h12" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-son aria-pressed="false" aria-label="Son" title="Son">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h2.8L10 15.2V4.8L6.3 8z" /><path class="ondes" d="M12.8 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" /><path class="muet" d="m13 8 4 4m0-4-4 4" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="milieu" data-milieu></div>
+
+    <div class="bas">
+      <h1>Le doute</h1>
+      <div class="outils">
+        <button class="pastille pastille--ronde" type="button" data-gomme aria-pressed="false" aria-label="Gomme" title="Gomme">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m11.6 3.9 4.6 4.6a1.2 1.2 0 0 1 0 1.7l-5.6 5.6H6.9l-3-3a1.2 1.2 0 0 1 0-1.7l6-7.2a1.2 1.2 0 0 1 1.7 0zM7.2 7.4l6.1 6.1M6.9 15.8h9.6" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-annuler aria-label="Annuler le dernier trait" title="Annuler le dernier trait">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.9 4.2 3.6 7.5l3.3 3.3M4 7.5h7.6a4.2 4.2 0 0 1 0 8.4H7.4" /></svg>
+        </button>
+        <button class="pastille pastille--ronde" type="button" data-effacer aria-label="Nouvelle feuille" title="Nouvelle feuille">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.2 2.8h6.4l3.2 3.4v11H5.2zM11.4 2.9v3.5h3.3" /></svg>
+        </button>
+        <button class="pastille pastille--forte" type="button" data-convaincre>Le faire changer d’avis</button>
+      </div>
+    </div>
+
+    <p class="aide" aria-hidden="true" data-aide></p>
+    <output class="sr-only" data-dit aria-live="polite"></output>
+    <p class="sr-only">Les touches 0 à 9 écrivent un chiffre.</p>
+
+    <script>
+      import { Doute } from '@/scripts/doute/doute';
+
+      const un = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const corps = document.body, toile = un<HTMLCanvasElement>('.toile'), aide = un<HTMLElement>('[data-aide]');
+      const bson = un<HTMLButtonElement>('[data-son]'), bgomme = un<HTMLButtonElement>('[data-gomme]'), bann = un<HTMLButtonElement>('[data-annuler]'), beff = un<HTMLButtonElement>('[data-effacer]'), bconv = un<HTMLButtonElement>('[data-convaincre]');
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const n = new Doute(toile, calme);
+      (window as unknown as { doute: Doute }).doute = n;
+
+      const placer = () => {
+        // Le papier et la bande se partagent l'écran ; la feuille prend le plus grand carré qui reste.
+        const L = innerWidth, H = innerHeight, debout = corps.clientWidth < 760 || H > L * 1.02, m = un('[data-milieu]').getBoundingClientRect();
+        corps.classList.toggle('debout', debout);
+        const q = un('[data-milieu]').getBoundingClientRect(), g = parseFloat(getComputedStyle(corps).getPropertyValue('--bord')) * 16 || 16;
+        if (debout) {
+          const c = Math.min(L - 2 * g, q.height * 0.72), h = q.height - c - 14;
+          n.cadrer({ feuille: { x: (L - c) / 2, y: q.top + h + 14, c }, bande: { x: 0, y: q.top, l: L, h } });
+        } else {
+          const c = Math.min(m.width, m.height), x = Math.round(L * 0.56);
+          n.cadrer({ feuille: { x: g + (x - 2 * g - c) / 2, y: m.top + (m.height - c) / 2, c }, bande: { x, y: 0, l: L - x, h: H } });
+        }
+      };
+      placer();
+      let attente = 0;
+      addEventListener('resize', () => { clearTimeout(attente); attente = window.setTimeout(placer, 120); });
+
+      let minuteur = 0;
+      const dire = (m = '') => { if (m) aide.textContent = m; aide.classList.toggle('la', !!m); };
+      n.quandGeste = () => { clearTimeout(minuteur); dire(); };
+      n.quandChange = () => {
+        bann.disabled = beff.disabled = !n.traits.length;
+        bconv.disabled = !n.traits.length;
+        un('[data-dit]').textContent = n.enScene ? '' : n.dire();
+      };
+      minuteur = window.setTimeout(() => dire('Dessinez un chiffre'), 3600);
+
+      const gommer = (oui: boolean) => { n.gomme = oui; bgomme.setAttribute('aria-pressed', String(oui)); };
+      bgomme.addEventListener('click', () => gommer(!n.gomme));
+      bann.addEventListener('click', () => { n.annuler(); n.quandGeste(); });
+      beff.addEventListener('click', () => { n.effacer(); gommer(false); dire('Dessinez un chiffre'); });
+      bconv.addEventListener('click', async () => {
+        if (!n.traits.length || n.cherche) return;
+        n.arreterScene(); n.quandGeste();
+        bconv.setAttribute('aria-busy', 'true');
+        const ok = await n.convaincre();
+        bconv.removeAttribute('aria-busy');
+        if (ok === false) { dire('Il n’en démord pas'); minuteur = window.setTimeout(dire, 2600); }
+      });
+      addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && n.traits.length) { e.preventDefault(); n.annuler(); } return; }
+        if (/^[0-9]$/.test(e.key)) { n.quandGeste(); void n.ecrire(+e.key).then(() => n.quandChange()); }
+      });
+      bson.addEventListener('click', () => { const oui = bson.getAttribute('aria-pressed') !== 'true'; if (oui) n.son.allumer(); else n.son.couper(); bson.setAttribute('aria-pressed', String(oui)); });
+      un<HTMLButtonElement>('[data-photo]').addEventListener('click', async () => {
+        const b = await n.photo();
+        if (!b) return;
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'le-doute.png' });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
+
+      n.image(0);
+      corps.dataset.etat = 'pret';
+      n.jouer();
+      void n.jouerScene();
+      n.quandChange();
+      corps.dataset.complet = '';
+    </script>
+
+    <style>
+      :global(html), body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+      body {
+        --encre: #161418;
+        --fond: #f4ecdc;
+        --doux: #e3d8c2;
+        --bleu: #0054d8;
+        --focus: var(--bleu);
+        --bord: 1.75;
+        --g: calc(var(--bord) * 1rem);
+        --papier: 56vw;
+        margin: 0;
+        background: var(--fond);
+        color: var(--encre);
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      body:global(.debout) { --bord: 1; --papier: 100vw; }
+
+      .toile { position: fixed; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+      .pastille {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: var(--radius-pill);
+        background: var(--doux);
+        color: var(--encre);
+        font-size: var(--step--1);
+        font-weight: 550;
+        white-space: nowrap;
+        transition: background-color var(--dur-2), color var(--dur-2), opacity var(--dur-2);
+      }
+      .pastille--forte, .pastille[aria-pressed='true'] { background: var(--encre); color: var(--fond); }
+      @media (hover: hover) { .pastille:not(:disabled):hover { background: var(--bleu); color: #fff; } }
+      .pastille:disabled { opacity: 0.4; cursor: default; }
+      .pastille[aria-busy='true'] { background: var(--bleu); color: #fff; }
+      .pastille svg { flex: none; width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .pastille--ronde { width: 2.75rem; padding: 0; }
+      [data-son] .ondes, [data-son][aria-pressed='true'] .muet { display: none; }
+      [data-son][aria-pressed='true'] .ondes { display: inline; }
+
+      .barre, .bas { position: fixed; left: var(--g); z-index: 2; display: flex; align-items: center; justify-content: space-between; width: calc(var(--papier) - 2 * var(--g)); pointer-events: none; }
+      .barre > *, .bas > :not(h1) { pointer-events: auto; }
+      .barre { top: max(var(--space-s), env(safe-area-inset-top)); }
+      .bas { bottom: max(var(--space-s), env(safe-area-inset-bottom)); gap: var(--space-s); }
+      .barre__droite, .outils { display: flex; gap: var(--space-2xs); }
+
+      .milieu { position: fixed; top: calc(max(var(--space-s), env(safe-area-inset-top)) + 2.75rem + var(--space-s)); bottom: calc(max(var(--space-s), env(safe-area-inset-bottom)) + 3rem + var(--space-s)); left: var(--g); width: calc(var(--papier) - 2 * var(--g)); pointer-events: none; }
+
+      h1 { margin: 0; font: 400 clamp(1.5rem, 2.3vw, 2.1rem) / 1.3 'Playwrite FR Moderne Variable', cursive; letter-spacing: 0; white-space: nowrap; }
+
+      .aide {
+        position: fixed;
+        top: max(var(--space-s), env(safe-area-inset-top));
+        left: calc(var(--papier) / 2);
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: max-content;
+        min-height: 2.75rem;
+        margin: 0;
+        font-weight: 550;
+        opacity: 0;
+        transform: translate(-50%, -0.4rem);
+        transition: opacity var(--dur-2), transform var(--dur-3) var(--ease-out);
+        pointer-events: none;
+      }
+      .aide.la { opacity: 1; transform: translate(-50%, 0); }
+
+      .debout h1 { position: fixed; top: calc(max(var(--space-s), env(safe-area-inset-top)) + 0.35rem); left: 50%; font-size: 1.35rem; translate: -50% 0; transition: opacity var(--dur-2); }
+      .debout:has(.aide:global(.la)) h1 { opacity: 0; }
+      .debout .pastille--forte { flex: 1; padding-inline: 0.75rem; }
+      .debout .outils { width: 100%; }
+
+      @media (prefers-reduced-motion: reduce) { .aide, .pastille { transition-duration: 1ms; } }
+    </style>
+  </body>
+</html>

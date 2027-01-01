@@ -5,11 +5,14 @@ import fontSans from '@fontsource-variable/instrument-sans/files/instrument-sans
 import fontTitre from '@fontsource-variable/big-shoulders-stencil/files/big-shoulders-stencil-latin-wght-normal.woff2?url';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
+import { getImage } from 'astro:assets';
+import vue from '@/assets/lab/foule-large.jpg';
 import { site } from '@/data/site';
 import { href } from '@/lib/url';
 
 const titre = 'La foule';
 const description = 'Un plan vu du ciel, des murs à tracer, des portes à pousser, et des centaines de personnes simulées qui cherchent leur chemin. Une expérience de Gaspard Bayle.';
+const og = await getImage({ src: vue, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
@@ -29,6 +32,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={Astro.site ? new URL(og.src, Astro.site).href : og.src} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body data-etat="attente">

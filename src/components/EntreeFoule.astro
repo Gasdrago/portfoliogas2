@@ -1,0 +1,51 @@
+---
+/** La foule, un écran entier dans le Lab : le plan vu du ciel dans son cadre de papier. */
+import '@fontsource-variable/big-shoulders-stencil/wght.css';
+import { Image, getImage } from 'astro:assets';
+import { href } from '@/lib/url';
+import large from '@/assets/lab/foule-large.jpg';
+import vueHaute from '@/assets/lab/foule-haut.jpg';
+
+const haut = await getImage({ src: vueHaute, widths: [480, 800, 1100], format: 'webp', quality: 84 });
+---
+
+<section id="la-foule" class="ef" data-surface="light" data-entete-nu aria-labelledby="ef-titre">
+  <picture>
+    <source media="(max-width: 899px) and (orientation: portrait)" type="image/webp" srcset={haut.srcSet.attribute} sizes="100vw" width="1100" height="1280" />
+    <Image
+      src={large}
+      alt="Un plan vu du ciel, sol orange et longues ombres : des dizaines de petites personnes se pressent devant une porte étroite."
+      widths={[1280, 1920, 2560]}
+      sizes="100vw"
+      format="webp"
+      quality={84}
+      loading="lazy"
+    />
+  </picture>
+  <div class="ef__texte">
+    <h2 id="ef-titre">La foule</h2>
+    <p>Poussez une porte,<br />tout le monde change de chemin.</p>
+    <a class="ef__bouton" href={href('lab/foule/')}>Entrer</a>
+  </div>
+</section>
+
+<style>
+  .ef { position: relative; display: flex; flex-direction: column; gap: clamp(0.9rem, 2.6svh, 1.75rem); height: 100svh; min-height: 34rem; padding: clamp(4.75rem, 10svh, 6.25rem) var(--gutter) clamp(1.25rem, 3.6svh, 2.25rem); overflow: hidden; background: #fff8ee; color: #4b1118; }
+  .ef picture { position: relative; flex: 1; min-height: 0; }
+  .ef :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .ef__texte { display: flex; align-items: flex-end; gap: var(--space-l); }
+  h2 { margin: 0 auto 0 -0.02em; font: 800 clamp(4rem, 11.5vw, 11.5rem) / 0.76 'Big Shoulders Stencil Variable', 'Arial Narrow', sans-serif; letter-spacing: -0.005em; }
+  p { margin: 0; font-size: clamp(1.1rem, 0.9rem + 0.7vw, 1.6rem); font-weight: 550; line-height: 1.2; letter-spacing: -0.01em; }
+
+  .ef__bouton { display: inline-flex; flex: none; align-items: center; min-height: 3.75rem; padding: 0 2.4rem; border-radius: var(--radius-pill); background: #4b1118; color: #fff8ee; font-size: var(--step-1); font-weight: 600; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+  .ef__bouton::after { content: ''; position: absolute; inset: 0; }
+  .ef__bouton:focus-visible { outline: 3px solid #4b1118; outline-offset: 4px; }
+  .ef:hover .ef__bouton { background: #ffd654; color: #4b1118; }
+
+  @media (max-width: 899px) {
+    .ef__texte { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: clamp(0.9rem, 2.4svh, 1.5rem) var(--space-s); }
+    h2 { grid-column: 1 / -1; font-size: min(25vw, 15svh); }
+    .ef__bouton { min-height: 3.5rem; padding: 0 1.9rem; }
+  }
+</style>
